@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { asyncHandler } from '../../utils/errors.js';
 import { validate } from '../../middleware/validate.js';
 import { authRateLimiter, requireCsrfProtection } from '../../middleware/security.js';
+import { requireSupabaseToken } from '../../middleware/auth.js';
 import * as controller from './auth.controller.js';
 
 const router = Router();
@@ -79,11 +80,31 @@ router.post(
   asyncHandler(controller.forgotPassword)
 );
 
+const supabaseSyncSchema = z.object({
+  fullName: z.string().trim().min(2, 'Enter your full name.').max(120),
+  dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter date of birth as YYYY-MM-DD.'),
+  preferredLanguage: z.string().trim().min(2).max(40).optional(),
+  dpdpConsent: z.literal(true, {
+    errorMap: () => ({ message: 'DPDP privacy consent is required.' }),
+  }),
+  riskDisclaimerAccepted: z.literal(true, {
+    errorMap: () => ({ message: 'You must acknowledge the educational risk disclaimer.' }),
+  }),
+});
+
 router.post(
   '/reset-password',
   authRateLimiter,
   validate({ body: resetPasswordSchema }),
   asyncHandler(controller.resetPassword)
+);
+
+router.post(
+  '/supabase/sync',
+  authRateLimiter,
+  requireSupabaseToken,
+  validate({ body: supabaseSyncSchema }),
+  asyncHandler(controller.syncSupabase)
 );
 
 export default router;

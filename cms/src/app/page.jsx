@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import * as Tabs from '@radix-ui/react-tabs';
 import * as Checkbox from '@radix-ui/react-checkbox';
 import {
@@ -18,7 +19,9 @@ import { DashboardSkeleton } from '../components/Skeleton';
 import MobileCarousel from '../components/MobileCarousel';
 import Pagination, { usePagination } from '../components/Pagination';
 import { useAuth } from '../lib/auth-context';
-import { apiRequest, peekApiCache, peekMemoryCache } from '../lib/api-client';
+import { apiRequest, peekApiCache, peekMemoryCache, setAccessToken } from '../lib/api-client';
+import { createClient as createSupabaseBrowserClient } from '../lib/supabase/client';
+import { isSupabaseConfigured, sanitizeNextPath } from '../lib/supabase/config';
 import { prefetchCourseBuilderData } from '../lib/route-prefetch';
 import cms from '../styles/cms.module.css';
 import desk from './page.module.css';
@@ -42,7 +45,8 @@ function formatInr(amount) {
  * Practice Desk Studio CMS Entry Auth & Role-Tailored Analytics Overview (/).
  */
 export default function StudioHomePage() {
-  const { user, loading, login } = useAuth();
+  const router = useRouter();
+  const { user, loading, login, refreshMe } = useAuth();
 
   // Login form state
   const [loginEmail, setLoginEmail] = useState('');
@@ -122,7 +126,21 @@ export default function StudioHomePage() {
     setAuthSubmitting(true);
     setAuthError('');
     try {
-      await login(loginEmail, loginPassword);
+      const account = await login(loginEmail, loginPassword);
+      if (!account) {
+        setAuthError(
+          'Your Supabase account needs an 18+ DPDP profile first. Complete signup on the main Practice Desk site.'
+        );
+        return;
+      }
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        const rawNext = params.get('next');
+        if (rawNext) {
+          const safeNext = sanitizeNextPath(rawNext, '/');
+          if (safeNext !== '/') router.push(safeNext);
+        }
+      }
     } catch (err) {
       setAuthError(err.message || 'Sign in failed.');
     } finally {
@@ -135,6 +153,49 @@ export default function StudioHomePage() {
     setAuthSubmitting(true);
     setAuthError('');
     try {
+      if (isSupabaseConfigured()) {
+        if (!dpdpConsent || !riskAccepted) {
+          setAuthError('Confirm both 18+ DPDP consent and the educational compliance policy.');
+          return;
+        }
+        const supabase = createSupabaseBrowserClient();
+        const { data, error } = await supabase.auth.signUp({
+          email: regEmail.trim(),
+          password: regPassword,
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=/`,
+            data: {
+              full_name: regName.trim(),
+              date_of_birth: regDob,
+              preferred_language: regLanguage,
+              dpdp_consent: true,
+              risk_disclaimer_accepted: true,
+            },
+          },
+        });
+        if (error) {
+          setAuthError(error.message || 'Registration failed.');
+          return;
+        }
+        if (data.session?.access_token) {
+          setAccessToken(data.session.access_token);
+          await apiRequest('/auth/supabase/sync', {
+            method: 'POST',
+            body: {
+              fullName: regName.trim(),
+              dateOfBirth: regDob,
+              preferredLanguage: regLanguage,
+              dpdpConsent,
+              riskDisclaimerAccepted: riskAccepted,
+            },
+          });
+          await refreshMe();
+          return;
+        }
+        setRegSuccessEmail(regEmail.trim());
+        return;
+      }
+
       const res = await apiRequest('/auth/register', {
         method: 'POST',
         body: {

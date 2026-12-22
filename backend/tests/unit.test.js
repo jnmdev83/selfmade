@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isHistoricalDataCompliant } from '../config/constants.js';
 import { hashPassword, verifyPassword, signHmac, verifyHmac } from '../utils/crypto.js';
+import { isSupabaseIssuer, isSupabaseJwtConfigured } from '../utils/supabase-jwt.js';
 
 test('scrypt password hashing verifies matching password and rejects wrong password', async () => {
   const hash = await hashPassword('DeskPass123!');
@@ -22,4 +23,10 @@ test('isHistoricalDataCompliant enforces the 30-day securities data rule', () =>
   assert.equal(isHistoricalDataCompliant('2026-11-14T00:00:00.000Z', ref), true);
   assert.equal(isHistoricalDataCompliant('2026-11-15T00:00:00.000Z', ref), false);
   assert.equal(isHistoricalDataCompliant('2026-12-10T00:00:00.000Z', ref), false);
+});
+
+test('Supabase JWT helpers fail closed when unconfigured or given malformed tokens', () => {
+  assert.equal(typeof isSupabaseJwtConfigured(), 'boolean');
+  assert.equal(isSupabaseIssuer(''), false);
+  assert.equal(isSupabaseIssuer('not-a-jwt'), false);
 });

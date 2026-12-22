@@ -5,6 +5,8 @@ import Link from 'next/link';
 import TopBar from '../../components/TopBar';
 import Footer from '../../components/Footer';
 import { apiRequest } from '../../lib/api-client';
+import { createClient as createSupabaseBrowserClient } from '../../lib/supabase/client';
+import { isSupabaseConfigured } from '../../lib/supabase/config';
 import ui from '../../styles/ui.module.css';
 
 export default function ForgotPasswordPage() {
@@ -19,6 +21,18 @@ export default function ForgotPasswordPage() {
     setErrorMsg('');
 
     try {
+      if (isSupabaseConfigured()) {
+        const supabase = createSupabaseBrowserClient();
+        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+        });
+        if (error) {
+          throw new Error(error.message || 'Could not process request.');
+        }
+        setSent(true);
+        return;
+      }
+
       await apiRequest('/auth/forgot-password', {
         method: 'POST',
         body: { email },

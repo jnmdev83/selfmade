@@ -1,23 +1,29 @@
 import { env } from '../../config/env.js';
 import * as authService from './auth.service.js';
 
-function setRefreshCookie(res, token, expiresAt) {
-  res.cookie(authService.REFRESH_COOKIE_NAME, token, {
+function getRefreshCookieOptions() {
+  return {
     httpOnly: true,
     secure: env.cookieSecure,
-    sameSite: 'lax',
+    sameSite: env.cookieSecure ? 'none' : 'lax',
     path: '/api/v1/auth',
+  };
+}
+
+function setRefreshCookie(res, token, expiresAt) {
+  res.cookie(authService.REFRESH_COOKIE_NAME, token, {
+    ...getRefreshCookieOptions(),
     expires: expiresAt,
   });
 }
 
 function clearRefreshCookie(res) {
-  res.clearCookie(authService.REFRESH_COOKIE_NAME, {
-    httpOnly: true,
-    secure: env.cookieSecure,
-    sameSite: 'lax',
-    path: '/api/v1/auth',
-  });
+  res.clearCookie(authService.REFRESH_COOKIE_NAME, getRefreshCookieOptions());
+}
+
+export async function syncSupabase(req, res) {
+  const result = await authService.syncSupabaseUser(req.supabaseUser, req.body, req.ip);
+  res.status(result.alreadyExists ? 200 : 201).json(result);
 }
 
 export async function register(req, res) {

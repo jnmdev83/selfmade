@@ -9,7 +9,7 @@ async function fetchJsonStrict(path) {
   try {
     const res = await fetch(`${SERVER_API_BASE}${path}`, {
       cache: 'no-store',
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(15000),
     });
     const body = await res.json().catch(() => null);
     if (!res.ok) {

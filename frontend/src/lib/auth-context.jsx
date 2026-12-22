@@ -14,6 +14,8 @@ import {
   refreshAccessToken,
   setAccessToken,
 } from './api-client';
+import { createClient as createSupabaseBrowserClient } from './supabase/client';
+import { isSupabaseConfigured } from './supabase/config';
 
 const AUTH_HINT_KEY = 'pd_auth_hint_v1';
 
@@ -50,23 +52,68 @@ function writeAuthHint(userObj) {
   }
 }
 
+function toHint(userObj) {
+  if (!userObj) return null;
+  return {
+    firstName: userObj.fullName ? userObj.fullName.trim().split(/\s+/)[0] : 'Account',
+  };
+}
+
+/**
+ * Attempts one-time server-side profile provisioning from non-authorization onboarding
+ * metadata collected during Supabase signup (validated again by Zod + 18+ DOB on backend).
+ */
+async function tryAutoSyncFromSupabaseMeta() {
+  const supabase = createSupabaseBrowserClient();
+  if (!supabase) return null;
+  const { data } = await supabase.auth.getUser();
+  const meta = data?.user?.user_metadata || {};
+  if (
+    !meta.full_name ||
+    !meta.date_of_birth ||
+    meta.dpdp_consent !== true ||
+    meta.risk_disclaimer_accepted !== true
+  ) {
+    return null;
+  }
+  try {
+    const synced = await apiRequest('/auth/supabase/sync', {
+      method: 'POST',
+      body: {
+        fullName: String(meta.full_name),
+        dateOfBirth: String(meta.date_of_birth),
+        preferredLanguage: meta.preferred_language ? String(meta.preferred_language) : 'English',
+        dpdpConsent: true,
+        riskDisclaimerAccepted: true,
+      },
+      skipAuthRefresh: true,
+    });
+    return synced?.user || null;
+  } catch {
+    return null;
+  }
+}
+
 const AuthContext = createContext({
   user: null,
   authHint: null,
   loading: true,
+  needsProfileCompletion: false,
   login: async () => {},
   logout: async () => {},
   refreshMe: async () => {},
+  completeSupabaseProfile: async () => {},
 });
 
 /**
- * Provides authenticated user state restored via rotating HttpOnly refresh cookies,
- * plus a non-sensitive display hint (`authHint`) so header chrome never flickers on reload.
+ * Provides authenticated user state via Supabase Auth (when configured) bridged
+ * to PostgreSQL Prisma RBAC, or via legacy rotating HttpOnly refresh cookies.
  */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [authHint, setAuthHint] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [needsProfileCompletion, setNeedsProfileCompletion] = useState(false);
 
   useIsomorphicLayoutEffect(() => {
     const hint = readAuthHint();
@@ -75,63 +122,112 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const refreshMe = useCallback(async () => {
+  const applyAuthenticatedUser = useCallback((account) => {
+    setUser(account);
+    setNeedsProfileCompletion(false);
+    writeAuthHint(account);
+    setAuthHint(toHint(account));
+  }, []);
+
+  const clearAuthState = useCallback((keepNeedsProfile = false) => {
+    setUser(null);
+    setNeedsProfileCompletion(keepNeedsProfile);
+    writeAuthHint(null);
+    setAuthHint(null);
+  }, []);
+
+  const refreshMe = useCallback(async ({ throwOnError = false } = {}) => {
     try {
       const data = await apiRequest('/users/me', { fresh: true });
-      setUser(data.user);
-      writeAuthHint(data.user);
-      setAuthHint(
-        data.user
-          ? {
-              firstName: data.user.fullName
-                ? data.user.fullName.trim().split(/\s+/)[0]
-                : 'Account',
-            }
-          : null
-      );
+      applyAuthenticatedUser(data.user);
       return data.user;
-    } catch {
-      setUser(null);
-      writeAuthHint(null);
-      setAuthHint(null);
+    } catch (err) {
+      if (isSupabaseConfigured() && err?.code === 'PROFILE_NOT_SYNCED') {
+        const synced = await tryAutoSyncFromSupabaseMeta();
+        if (synced) {
+          const freshData = await apiRequest('/users/me', { fresh: true });
+          applyAuthenticatedUser(freshData.user);
+          return freshData.user;
+        }
+        clearAuthState(true);
+        return null;
+      }
+      clearAuthState(false);
+      if (throwOnError) throw err;
       return null;
     }
-  }, []);
+  }, [applyAuthenticatedUser, clearAuthState]);
 
   useEffect(() => {
     let active = true;
+
     async function init() {
       const refreshed = await refreshAccessToken();
       if (!active) return;
       if (refreshed?.accessToken) {
         if (refreshed.user) {
-          setUser(refreshed.user);
-          writeAuthHint(refreshed.user);
-          setAuthHint({
-            firstName: refreshed.user.fullName
-              ? refreshed.user.fullName.trim().split(/\s+/)[0]
-              : 'Account',
-          });
+          applyAuthenticatedUser(refreshed.user);
         } else {
           await refreshMe();
         }
       } else {
-        setUser(null);
-        writeAuthHint(null);
-        setAuthHint(null);
+        clearAuthState(false);
       }
       if (active) {
         setLoading(false);
       }
     }
+
     init();
+
+    let subscription = null;
+    if (isSupabaseConfigured()) {
+      const supabase = createSupabaseBrowserClient();
+      if (supabase) {
+        const { data } = supabase.auth.onAuthStateChange((event, session) => {
+          if (!active) return;
+          if (event === 'SIGNED_OUT') {
+            setAccessToken(null);
+            clearUserApiCache();
+            clearAuthState(false);
+            return;
+          }
+          if (session?.access_token) {
+            setAccessToken(session.access_token);
+            if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+              refreshMe();
+            }
+          }
+        });
+        subscription = data?.subscription || null;
+      }
+    }
+
     return () => {
       active = false;
+      subscription?.unsubscribe();
     };
-  }, [refreshMe]);
+  }, [applyAuthenticatedUser, clearAuthState, refreshMe]);
 
   const login = useCallback(
     async (email, password) => {
+      if (isSupabaseConfigured()) {
+        const supabase = createSupabaseBrowserClient();
+        if (!supabase) {
+          throw new Error('Supabase client is not configured.');
+        }
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (error) {
+          throw new Error(error.message || 'Sign in failed.');
+        }
+        setAccessToken(data.session?.access_token || null);
+        const account = await refreshMe({ throwOnError: true });
+        return account;
+      }
+
       const data = await apiRequest('/auth/login', {
         method: 'POST',
         body: { email, password },
@@ -139,39 +235,57 @@ export function AuthProvider({ children }) {
       });
       setAccessToken(data.accessToken);
       if (data.user) {
-        setUser(data.user);
-        writeAuthHint(data.user);
-        setAuthHint({
-          firstName: data.user.fullName
-            ? data.user.fullName.trim().split(/\s+/)[0]
-            : 'Account',
-        });
+        applyAuthenticatedUser(data.user);
         return data.user;
       }
-      const account = await refreshMe();
-      return account;
+      return refreshMe();
+    },
+    [applyAuthenticatedUser, refreshMe]
+  );
+
+  const completeSupabaseProfile = useCallback(
+    async (payload) => {
+      await apiRequest('/auth/supabase/sync', {
+        method: 'POST',
+        body: payload,
+      });
+      return refreshMe();
     },
     [refreshMe]
   );
 
   const logout = useCallback(async () => {
     try {
-      await apiRequest('/auth/logout', {
-        method: 'POST',
-        headers: { 'X-Requested-With': 'PracticeDesk' },
-        skipAuthRefresh: true,
-      });
+      if (isSupabaseConfigured()) {
+        const supabase = createSupabaseBrowserClient();
+        await supabase?.auth.signOut();
+      } else {
+        await apiRequest('/auth/logout', {
+          method: 'POST',
+          headers: { 'X-Requested-With': 'PracticeDesk' },
+          skipAuthRefresh: true,
+        });
+      }
     } finally {
       setAccessToken(null);
       clearUserApiCache();
-      setUser(null);
-      writeAuthHint(null);
-      setAuthHint(null);
+      clearAuthState(false);
     }
-  }, []);
+  }, [clearAuthState]);
 
   return (
-    <AuthContext.Provider value={{ user, authHint, loading, login, logout, refreshMe }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        authHint,
+        loading,
+        needsProfileCompletion,
+        login,
+        logout,
+        refreshMe,
+        completeSupabaseProfile,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

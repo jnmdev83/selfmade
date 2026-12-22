@@ -7,36 +7,49 @@ import {
   refreshAccessToken,
   setAccessToken,
 } from './api-client';
+import { createClient as createSupabaseBrowserClient } from './supabase/client';
+import { isSupabaseConfigured } from './supabase/config';
 
 const AuthContext = createContext({
   user: null,
   loading: true,
+  needsProfileCompletion: false,
   login: async () => {},
   logout: async () => {},
   refreshMe: async () => {},
 });
 
 /**
- * Studio authentication provider keeping JWT access tokens in memory and
- * restoring sessions in a single hop via rotating HttpOnly refresh cookies.
+ * Studio authentication provider using Supabase Auth (when configured) bridged
+ * to PostgreSQL Prisma RBAC, or legacy rotating HttpOnly refresh cookies.
  */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [needsProfileCompletion, setNeedsProfileCompletion] = useState(false);
 
-  const refreshMe = useCallback(async () => {
+  const refreshMe = useCallback(async ({ throwOnError = false } = {}) => {
     try {
       const data = await apiRequest('/users/me', { fresh: true });
       setUser(data.user);
+      setNeedsProfileCompletion(false);
       return data.user;
-    } catch {
+    } catch (err) {
+      if (isSupabaseConfigured() && err?.code === 'PROFILE_NOT_SYNCED') {
+        setUser(null);
+        setNeedsProfileCompletion(true);
+        return null;
+      }
       setUser(null);
+      setNeedsProfileCompletion(false);
+      if (throwOnError) throw err;
       return null;
     }
   }, []);
 
   useEffect(() => {
     let active = true;
+
     async function init() {
       const refreshed = await refreshAccessToken();
       if (active && refreshed?.accessToken) {
@@ -50,14 +63,57 @@ export function AuthProvider({ children }) {
         setLoading(false);
       }
     }
+
     init();
+
+    let subscription = null;
+    if (isSupabaseConfigured()) {
+      const supabase = createSupabaseBrowserClient();
+      if (supabase) {
+        const { data } = supabase.auth.onAuthStateChange((event, session) => {
+          if (!active) return;
+          if (event === 'SIGNED_OUT') {
+            setAccessToken(null);
+            clearUserApiCache();
+            setUser(null);
+            setNeedsProfileCompletion(false);
+            return;
+          }
+          if (session?.access_token) {
+            setAccessToken(session.access_token);
+            if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+              refreshMe();
+            }
+          }
+        });
+        subscription = data?.subscription || null;
+      }
+    }
+
     return () => {
       active = false;
+      subscription?.unsubscribe();
     };
   }, [refreshMe]);
 
   const login = useCallback(
     async (email, password) => {
+      if (isSupabaseConfigured()) {
+        const supabase = createSupabaseBrowserClient();
+        if (!supabase) {
+          throw new Error('Supabase client is not configured.');
+        }
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (error) {
+          throw new Error(error.message || 'Sign in failed.');
+        }
+        setAccessToken(data.session?.access_token || null);
+        return refreshMe({ throwOnError: true });
+      }
+
       const data = await apiRequest('/auth/login', {
         method: 'POST',
         body: { email, password },
@@ -68,29 +124,34 @@ export function AuthProvider({ children }) {
         setUser(data.user);
         return data.user;
       }
-      const account = await refreshMe();
-      return account;
+      return refreshMe();
     },
     [refreshMe]
   );
 
   const logout = useCallback(async () => {
     try {
-      await apiRequest('/auth/logout', {
-        method: 'POST',
-        headers: { 'X-Requested-With': 'PracticeDesk' },
-        skipAuthRefresh: true,
-      });
+      if (isSupabaseConfigured()) {
+        const supabase = createSupabaseBrowserClient();
+        await supabase?.auth.signOut();
+      } else {
+        await apiRequest('/auth/logout', {
+          method: 'POST',
+          headers: { 'X-Requested-With': 'PracticeDesk' },
+          skipAuthRefresh: true,
+        });
+      }
     } finally {
       setAccessToken(null);
       clearUserApiCache();
       setUser(null);
+      setNeedsProfileCompletion(false);
     }
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, logout, refreshMe }),
-    [user, loading, login, logout, refreshMe]
+    () => ({ user, loading, needsProfileCompletion, login, logout, refreshMe }),
+    [user, loading, needsProfileCompletion, login, logout, refreshMe]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

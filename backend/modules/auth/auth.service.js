@@ -351,3 +351,75 @@ export async function resetPassword(plainToken, newPassword) {
 
   return { reset: true };
 }
+
+/**
+ * Links or provisions a Prisma User record for a verified Supabase Auth identity,
+ * enforcing 18+ DOB validation and DPDP/risk consent strictly on the server.
+ * Always assigns only the default STUDENT role for newly created accounts.
+ * @param {{ id: string, email: string }} supabaseUser
+ * @param {object} input
+ * @param {string|null} [ipAddress]
+ */
+export async function syncSupabaseUser(supabaseUser, input, ipAddress = null) {
+  const existingById = await authRepo.findUserByIdIncludingDeleted(supabaseUser.id);
+  const existing = existingById || (await authRepo.findUserByEmail(supabaseUser.email));
+
+  if (existing) {
+    if (existing.deletedAt || existing.status !== 'ACTIVE') {
+      throw new AppError(
+        403,
+        'ACCOUNT_SUSPENDED',
+        'Your account is currently suspended or closed. Contact support for assistance.'
+      );
+    }
+    await authRepo.updateLastLogin(existing.id);
+    return {
+      user: formatAuthUser(existing),
+      synced: true,
+      alreadyExists: true,
+    };
+  }
+
+  const dob = new Date(`${input.dateOfBirth}T00:00:00.000Z`);
+  if (Number.isNaN(dob.getTime()) || !isAdult(dob)) {
+    throw new AppError(
+      400,
+      'AGE_RESTRICTION',
+      'You must be 18 years or older to create an account.'
+    );
+  }
+
+  const studentRole = await authRepo.findRoleByCode('STUDENT');
+  if (!studentRole) {
+    throw new AppError(500, 'ROLE_NOT_SEEDED', 'Default STUDENT role is missing.');
+  }
+
+  // Random unusable local password hash since authentication is delegated to Supabase Auth.
+  const unusableHash = await hashPassword(randomToken(48));
+
+  const created = await authRepo.createSupabaseLinkedUser({
+    id: supabaseUser.id,
+    email: supabaseUser.email,
+    passwordHash: unusableHash,
+    dateOfBirth: dob,
+    fullName: input.fullName,
+    preferredLanguage: input.preferredLanguage,
+    studentRoleId: studentRole.id,
+    ipAddress,
+  });
+
+  await recordAuditLog({
+    actorId: created.id,
+    action: 'USER_REGISTERED',
+    entityType: 'USER',
+    entityId: created.id,
+    ipAddress,
+    metaJson: { provider: 'supabase' },
+  });
+
+  return {
+    user: formatAuthUser(created),
+    synced: true,
+    alreadyExists: false,
+  };
+}

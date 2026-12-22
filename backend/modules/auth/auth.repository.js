@@ -1,6 +1,20 @@
 import { prisma } from '../../config/db.js';
 
 /**
+ * Finds a user record by UUID including soft-deleted status for sync checks.
+ * @param {string} id
+ */
+export function findUserByIdIncludingDeleted(id) {
+  return prisma.user.findUnique({
+    where: { id },
+    include: {
+      profile: true,
+      userRoles: { include: { role: true } },
+    },
+  });
+}
+
+/**
  * Finds an active or suspended user by normalized email.
  * @param {string} email
  */
@@ -11,6 +25,65 @@ export function findUserByEmail(email) {
       profile: true,
       userRoles: { include: { role: true } },
     },
+  });
+}
+
+/**
+ * Creates a Prisma User linked to a Supabase Auth UUID with initial STUDENT role,
+ * profile, notification preferences, and DPDP/risk consent records.
+ */
+export function createSupabaseLinkedUser({
+  id,
+  email,
+  passwordHash,
+  dateOfBirth,
+  fullName,
+  preferredLanguage,
+  studentRoleId,
+  ipAddress,
+}) {
+  return prisma.$transaction(async (tx) => {
+    return tx.user.create({
+      data: {
+        id,
+        email: email.toLowerCase(),
+        passwordHash,
+        emailVerifiedAt: new Date(),
+        dateOfBirth,
+        profile: {
+          create: {
+            fullName,
+            preferredLanguage: preferredLanguage || 'English',
+          },
+        },
+        userRoles: {
+          create: { roleId: studentRoleId },
+        },
+        notificationPreference: {
+          create: {},
+        },
+        consentRecords: {
+          createMany: {
+            data: [
+              {
+                purpose: 'DPDP_PRIVACY_POLICY',
+                policyVersion: '2026-12',
+                ipAddress,
+              },
+              {
+                purpose: 'EDUCATIONAL_RISK_DISCLAIMER',
+                policyVersion: '2026-12',
+                ipAddress,
+              },
+            ],
+          },
+        },
+      },
+      include: {
+        profile: true,
+        userRoles: { include: { role: true } },
+      },
+    });
   });
 }
 

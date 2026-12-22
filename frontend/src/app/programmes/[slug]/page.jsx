@@ -10,7 +10,7 @@ async function fetchProgrammeBySlug(slug) {
   try {
     const res = await fetch(`${SERVER_API_BASE}/courses/${encodeURIComponent(slug)}`, {
       cache: 'no-store',
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(15000),
     });
     if (res.status === 404) {
       return { course: null, error: 'Programme not found.' };
@@ -29,7 +29,7 @@ async function fetchProgrammeDetailConfigStrict() {
   try {
     const res = await fetch(`${SERVER_API_BASE}/public/pages/programme-detail`, {
       cache: 'no-store',
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(15000),
     });
     const body = await res.json().catch(() => null);
     if (!res.ok || !body?.config) {

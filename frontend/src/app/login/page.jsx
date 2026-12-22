@@ -6,14 +6,21 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import TopBar from '../../components/TopBar';
 import Footer from '../../components/Footer';
 import { useAuth } from '../../lib/auth-context';
+import { sanitizeNextPath } from '../../lib/supabase/config';
 import ui from '../../styles/ui.module.css';
+
+const CALLBACK_ERRORS = {
+  auth_callback_failed: 'That sign-in or verification link is invalid or has expired. Please try again.',
+  supabase_not_configured: 'Supabase Auth environment variables are not configured yet.',
+};
 
 function LoginFormInner() {
   const { login } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawNext = searchParams.get('next') || '';
-  const safeNext = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/account';
+  const safeNext = sanitizeNextPath(rawNext, '/account');
+  const callbackErr = CALLBACK_ERRORS[searchParams.get('error') || ''] || '';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,7 +33,13 @@ function LoginFormInner() {
     setErrorMsg('');
 
     try {
-      await login(email, password);
+      const account = await login(email, password);
+      if (!account) {
+        router.push(
+          rawNext ? `/complete-profile?next=${encodeURIComponent(safeNext)}` : '/complete-profile'
+        );
+        return;
+      }
       router.push(safeNext);
     } catch (err) {
       setErrorMsg(err.message || 'Sign in failed.');
@@ -45,9 +58,9 @@ function LoginFormInner() {
             Access your study bag, profile, and DPDP privacy settings.
           </p>
 
-          {errorMsg && (
+          {(errorMsg || callbackErr) && (
             <div role="alert" className={ui.errorBox}>
-              {errorMsg}
+              {errorMsg || callbackErr}
             </div>
           )}
 

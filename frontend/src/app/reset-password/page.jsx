@@ -7,11 +7,14 @@ import TopBar from '../../components/TopBar';
 import Footer from '../../components/Footer';
 import { FormSkeleton } from '../../components/Skeleton';
 import { apiRequest } from '../../lib/api-client';
+import { createClient as createSupabaseBrowserClient } from '../../lib/supabase/client';
+import { isSupabaseConfigured } from '../../lib/supabase/config';
 import ui from '../../styles/ui.module.css';
 
 function ResetPasswordInner() {
   const searchParams = useSearchParams();
   const token = searchParams.get('token') || '';
+  const usingSupabase = isSupabaseConfigured();
 
   const [newPassword, setNewPassword] = useState('');
   const [done, setDone] = useState(false);
@@ -24,6 +27,16 @@ function ResetPasswordInner() {
     setErrorMsg('');
 
     try {
+      if (usingSupabase && !token) {
+        const supabase = createSupabaseBrowserClient();
+        const { error } = await supabase.auth.updateUser({ password: newPassword });
+        if (error) {
+          throw new Error(error.message || 'Could not reset password.');
+        }
+        setDone(true);
+        return;
+      }
+
       await apiRequest('/auth/reset-password', {
         method: 'POST',
         body: { token, newPassword },
@@ -37,7 +50,7 @@ function ResetPasswordInner() {
     }
   }
 
-  if (!token) {
+  if (!usingSupabase && !token) {
     return (
       <section className={ui.cardBox}>
         <div role="alert" className={ui.errorBox}>

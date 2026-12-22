@@ -1,3 +1,6 @@
+import { createClient as createSupabaseBrowserClient } from './supabase/client';
+import { isSupabaseConfigured } from './supabase/config';
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
 
 const PUB_FRESH_MS = 60000;
@@ -142,15 +145,35 @@ export class ApiError extends Error {
 }
 
 /**
- * Refreshes the in-memory JWT access token using the HttpOnly refresh cookie.
+ * Refreshes the in-memory access token via Supabase Auth (when configured) or
+ * via POST /auth/refresh using the legacy HttpOnly refresh cookie.
+ * @param {{ force?: boolean }} [opts]
  */
-export async function refreshAccessToken() {
+export async function refreshAccessToken({ force = false } = {}) {
   if (refreshInFlight) {
     return refreshInFlight;
   }
 
   refreshInFlight = (async () => {
     try {
+      if (isSupabaseConfigured()) {
+        const supabase = createSupabaseBrowserClient();
+        if (!supabase) {
+          setAccessToken(null);
+          return null;
+        }
+        const { data, error } = force
+          ? await supabase.auth.refreshSession()
+          : await supabase.auth.getSession();
+        const session = !error ? data?.session : null;
+        if (!session?.access_token) {
+          setAccessToken(null);
+          return null;
+        }
+        setAccessToken(session.access_token);
+        return { accessToken: session.access_token, supabaseUser: session.user || null };
+      }
+
       const response = await fetch(`${API_BASE}/auth/refresh`, {
         method: 'POST',
         credentials: 'include',
@@ -206,7 +229,7 @@ async function performFetch(path, options) {
     !path.startsWith('/auth/login') &&
     !path.startsWith('/auth/refresh')
   ) {
-    const refreshed = await refreshAccessToken();
+    const refreshed = await refreshAccessToken({ force: true });
     if (refreshed?.accessToken) {
       response = await execute();
     }

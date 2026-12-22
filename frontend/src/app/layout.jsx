@@ -15,7 +15,7 @@ async function fetchSiteConfigStrict() {
   try {
     const res = await fetch(`${SERVER_API_BASE}/public/site`, {
       cache: 'no-store',
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(15000),
     });
     const body = await res.json().catch(() => null);
     if (!res.ok || !body?.config) {
