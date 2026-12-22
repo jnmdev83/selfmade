@@ -1,0 +1,15 @@
+name = "practicedesk-b2-proxy"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Update these to match your Backblaze B2 bucket details
+B2_BUCKET = "Media-Files-83"
+B2_ENDPOINT = "https://s3.us-east-005.backblazeb2.com"
+B2_REGION = "us-east-005"
+ALLOWED_ORIGINS = "http://localhost:3000,http://localhost:3001"
+
+# Set these securely via `wrangler secret put` (never commit them):
+#   npx wrangler secret put B2_KEY_ID
+#   npx wrangler secret put B2_APPLICATION_KEY
+#   npx wrangler secret put CF_PROXY_SECRET

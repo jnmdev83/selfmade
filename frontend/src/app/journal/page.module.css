@@ -1,0 +1,146 @@
+.heroBand {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.summaryStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.metricBox {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  border-top: 3px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  padding: 15px 17px;
+}
+
+.metricLabel {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-on-surface-variant);
+  margin-bottom: 4px;
+}
+
+.metricVal {
+  display: block;
+  font-family: var(--font-headline);
+  font-size: 1.55rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.metricSub {
+  display: block;
+  font-size: 0.77rem;
+  color: var(--color-on-surface-variant);
+  margin-top: 3px;
+}
+
+.splitGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--color-outline-variant);
+  vertical-align: top;
+}
+
+.table th {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-on-surface-variant);
+  background-color: var(--color-surface-low);
+}
+
+.posText {
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.negText {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.wideDialog {
+  width: min(680px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+@media (max-width: 900px) {
+  .summaryStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .splitGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .heroBand {
+    margin-bottom: 16px;
+    gap: 12px;
+  }
+
+  .summaryStrip {
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .splitGrid {
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  .metricBox {
+    padding: 14px 15px;
+  }
+
+  .metricVal {
+    font-size: 1.38rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .summaryStrip {
+    grid-template-columns: 1fr;
+  }
+
+  .tableWrap {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .wideDialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 28px);
+    padding: 16px;
+  }
+}

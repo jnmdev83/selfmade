@@ -1,0 +1,732 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[NEW] Ultimate AWS Certified Cloud Practitioner CLF-C02 2027 | Udemy</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#5022C3',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#401B9C',
+        'primary-container': '#F5EEFF',
+        'on-primary-container': '#350097',
+        'secondary': '#1C1D1F',
+        'on-secondary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#1C1D1F',
+        'surface-container-low': '#F7F9FA',
+        'surface-container': '#EFF1F2',
+        'surface-container-high': '#E1E3E4',
+        'on-surface-variant': '#5C5F60',
+        'outline': '#6A6F73',
+        'outline-variant': '#D1D7DC',
+        'dark-surface': '#1C1D1F',
+        'on-dark-surface': '#FFFFFF',
+        'dark-surface-variant': '#2D2F31',
+        'on-dark-surface-variant': '#C7C6C8',
+        'rating': '#9D4314',
+        'rating-star': '#F69C08',
+        'bestseller': '#ECEB98',
+        'on-bestseller': '#3D3C0A',
+        'premium': '#5022C3',
+        'on-premium': '#FFFFFF',
+        'success': '#1E6F50',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Gelasio"', 'sans-serif'],
+        'headline': ['"Gelasio"', 'sans-serif'],
+        'title': ['"PT Sans"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@700&amp;family=PT+Sans:wght@400;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (Shell Parity) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant shadow-sm">
+      <div class="max-w-[1340px] mx-auto px-gutter-lg h-[72px] flex items-center gap-gutter-md">
+        <button data-component-id="button-icon-menu" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xs text-on-surface hover:bg-surface-container-low">
+          <span class="material-symbols-outlined text-[24px]">menu</span>
+        </button>
+
+        <a href="../udemy-homepage/UdemyHomepage.html" class="inline-flex items-center shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-xs" aria-label="Udemy Home">
+          <svg width="91" height="34" viewBox="0 0 91 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M14.05 8.112L7.024 4.056L0 8.112V4.056L7.024 0L14.05 4.056V8.112Z" fill="#5022C3"></path>
+            <path d="M0 10.67H3.648V18.89C3.648 21.14 5.21 22.36 7.024 22.36C8.838 22.36 10.4 21.14 10.4 18.89V10.67H14.05V19.07C14.05 23.22 10.97 25.63 7.024 25.63C3.078 25.63 0 23.22 0 19.07V10.67Z" fill="#1C1D1F"></path>
+            <text x="18" y="24" fill="#1C1D1F" font-family="PT Sans, sans-serif" font-weight="700" font-size="22" letter-spacing="-0.5">demy</text>
+          </svg>
+        </a>
+
+        <button type="button" class="hidden md:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">
+          <span data-design-text-token="body-md">Explore</span>
+        </button>
+
+        <div class="flex-1 min-w-0">
+          <!-- COMPONENT: searchbar-standard -->
+          <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative flex items-center w-full bg-surface-container-low border border-outline rounded-full px-gutter-md h-11 focus-within:border-primary focus-within:bg-surface transition-colors duration-state-change">
+            <button type="submit" aria-label="Submit search" class="inline-flex items-center justify-center text-on-surface-variant hover:text-on-surface mr-gutter-sm shrink-0">
+              <span class="material-symbols-outlined text-[20px]">search</span>
+            </button>
+            <input id="global-search" type="search" aria-label="Search for anything" placeholder="Search for anything" class="w-full bg-transparent border-none p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0">
+          </form>
+        </div>
+
+        <nav aria-label="Primary navigation" class="hidden xl:flex items-center gap-gutter-md shrink-0">
+          <a href="#business" class="text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap" data-design-text-token="body-md">Udemy Business</a>
+          <a href="#teach" class="text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap" data-design-text-token="body-md">Teach on Udemy</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="../shopping-cart/ShoppingCart.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Shopping cart" class="inline-flex items-center justify-center w-10 h-10 rounded-xs text-on-surface hover:bg-surface-container-low transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-[22px]">shopping_cart</span>
+          </a>
+
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="hidden sm:inline-flex items-center justify-center bg-surface hover:bg-primary-container text-primary border border-primary px-gutter-md h-10 rounded-xs font-label text-label-md transition-colors duration-state-change whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <span data-design-text-token="label-md">Log in</span>
+          </button>
+
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="hidden sm:inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary px-gutter-md h-10 rounded-xs font-label text-label-md transition-colors duration-state-change whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <span data-design-text-token="label-md">Sign up</span>
+          </button>
+
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Select language" class="hidden md:inline-flex items-center justify-center w-10 h-10 rounded-xs border border-outline-variant bg-surface hover:bg-surface-container-low text-on-surface transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-[20px]">language</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- Dark Course Header Banner -->
+      <section class="bg-dark-surface text-on-dark-surface">
+        <div class="max-w-[1340px] mx-auto px-gutter-lg py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+          <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+            <!-- Breadcrumb -->
+            <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-gutter-xs font-label text-label-md text-primary-container">
+              <a href="../udemy-homepage/UdemyHomepage.html" class="hover:underline" data-design-text-token="label-md">IT &amp; Software</a>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+              <a href="../cloud-engineer-career/CloudEngineerCareer.html" class="hover:underline" data-design-text-token="label-md">IT Certifications</a>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+              <span class="text-on-dark-surface" data-design-text-token="label-md">AWS Certified Cloud Practitioner</span>
+            </nav>
+
+            <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-dark-surface text-balance" data-design-text-token="headline-lg">
+              [NEW] Ultimate AWS Certified Cloud Practitioner CLF-C02 2027
+            </h1>
+            <p class="font-body text-body-lg text-on-dark-surface-variant text-pretty max-w-prose" data-design-text-token="body-lg">
+              Full Practice Exam included + explanations | Learn Cloud Computing | Pass the AWS Cloud Practitioner CLF-C02 exam!
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm tabular-nums">
+              <!-- COMPONENT: badge-bestseller -->
+              <span data-component-id="badge-bestseller" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-xs bg-bestseller text-on-bestseller">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Bestseller</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-rating-star" data-design-text-token="label-md">
+                4.7
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star_half</span>
+              </span>
+              <a href="#reviews" class="font-body text-body-md text-primary-container underline" data-design-text-token="body-md">(299,198 ratings)</a>
+              <span class="font-body text-body-md text-on-dark-surface" data-design-text-token="body-md">1,148,420 students</span>
+            </div>
+
+            <p class="font-body text-body-md text-on-dark-surface-variant" data-design-text-token="body-md">
+              Created by <a href="#instructor" class="text-primary-container underline">Stephane Maarek | AWS Certified Cloud Practitioner, Solutions Architect, Developer</a>
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md font-body text-body-sm text-on-dark-surface-variant tabular-nums">
+              <span class="inline-flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">new_releases</span>
+                <span data-design-text-token="body-sm">Last updated 12/2026</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">language</span>
+                <span data-design-text-token="body-sm">English</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">closed_caption</span>
+                <span data-design-text-token="body-sm">English [Auto], Spanish [Auto], +30 more</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Two-Column Course Body + Sticky Purchase Card -->
+      <section class="max-w-[1340px] mx-auto px-gutter-lg py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left Content Column -->
+        <div class="lg:col-span-8 flex flex-col gap-section">
+
+          <!-- What You'll Learn Box -->
+          <div class="border border-outline-variant rounded-xs p-gutter-lg bg-surface">
+            <h2 class="font-headline text-headline-md text-on-surface mb-gutter-md" data-design-text-token="headline-md">
+              What you&#39;ll learn
+            </h2>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-on-surface mt-0.5 shrink-0" aria-hidden="true">check</span>
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">FULLY UPDATED FOR CLF-C02: Pass the AWS Certified Cloud Practitioner Certification</span>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-on-surface mt-0.5 shrink-0" aria-hidden="true">check</span>
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Full Practice Exam with detailed explanations included</span>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-on-surface mt-0.5 shrink-0" aria-hidden="true">check</span>
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Learn the AWS Fundamentals (IAM, EC2, ELB, ASG, RDS, ElastiCache, S3)</span>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-on-surface mt-0.5 shrink-0" aria-hidden="true">check</span>
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">All 300+ slides available as downloadable PDF study reference</span>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-on-surface mt-0.5 shrink-0" aria-hidden="true">check</span>
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Understand the AWS Shared Responsibility Model &amp; Cloud Security</span>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-on-surface mt-0.5 shrink-0" aria-hidden="true">check</span>
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Master AWS pricing models, billing tools, and Well-Architected Framework</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Explore Related Topics -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Explore related topics</h2>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <a href="../cloud-engineer-career/CloudEngineerCareer.html" class="px-gutter-md py-gutter-xs rounded-full border border-on-surface font-label text-label-md text-on-surface hover:bg-surface-container-low" data-design-text-token="label-md">AWS Certified Cloud Practitioner</a>
+              <a href="../cloud-engineer-career/CloudEngineerCareer.html" class="px-gutter-md py-gutter-xs rounded-full border border-on-surface font-label text-label-md text-on-surface hover:bg-surface-container-low" data-design-text-token="label-md">Amazon AWS</a>
+              <a href="../udemy-homepage/UdemyHomepage.html" class="px-gutter-md py-gutter-xs rounded-full border border-on-surface font-label text-label-md text-on-surface hover:bg-surface-container-low" data-design-text-token="label-md">Cloud Computing</a>
+            </div>
+          </div>
+
+          <!-- Course Content Accordion -->
+          <div class="flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Course content</h2>
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <p class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">
+                23 sections • 276 lectures • 14h 26m total length
+              </p>
+              <button type="button" id="expand-all-btn" class="font-label text-label-md text-primary hover:text-primary-hover" data-design-text-token="label-md">
+                Expand all sections
+              </button>
+            </div>
+
+            <div class="border border-outline-variant rounded-xs divide-y divide-outline-variant">
+              <!-- Section 1 (Expanded) -->
+              <div>
+                <button type="button" data-section-toggle="sec-1" aria-expanded="true" class="w-full bg-surface-container-low px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-md text-left">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-on-surface">expand_less</span>
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Introduction</span>
+                  </div>
+                  <span class="font-body text-body-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="body-sm">5 lectures • 14min</span>
+                </button>
+                <ul id="sec-1" class="divide-y divide-outline-variant bg-surface">
+                  <li class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">play_circle</span>
+                      <span class="font-body text-body-md text-primary underline" data-design-text-token="body-md">Course Introduction</span>
+                    </div>
+                    <div class="flex items-center gap-gutter-md shrink-0 tabular-nums">
+                      <span class="font-body text-body-sm text-primary underline" data-design-text-token="body-sm">Preview</span>
+                      <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">03:42</span>
+                    </div>
+                  </li>
+                  <li class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">play_circle</span>
+                      <span class="font-body text-body-md text-primary underline" data-design-text-token="body-md">Creating an AWS Account</span>
+                    </div>
+                    <div class="flex items-center gap-gutter-md shrink-0 tabular-nums">
+                      <span class="font-body text-body-sm text-primary underline" data-design-text-token="body-sm">Preview</span>
+                      <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">05:18</span>
+                    </div>
+                  </li>
+                  <li class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">description</span>
+                      <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">AWS Account Activation Troubleshooting</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">01:30</span>
+                  </li>
+                  <li class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">play_circle</span>
+                      <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">About your instructor</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">02:15</span>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Section 2 -->
+              <div>
+                <button type="button" data-section-toggle="sec-2" aria-expanded="false" class="w-full bg-surface-container-low px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-md text-left">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-on-surface">expand_more</span>
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">What is Cloud Computing?</span>
+                  </div>
+                  <span class="font-body text-body-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="body-sm">6 lectures • 25min</span>
+                </button>
+                <ul id="sec-2" hidden class="divide-y divide-outline-variant bg-surface">
+                  <li class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">play_circle</span>
+                      <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Traditional IT vs Cloud Computing</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">06:14</span>
+                  </li>
+                  <li class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">play_circle</span>
+                      <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">AWS Global Infrastructure: Regions &amp; Availability Zones</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">08:40</span>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Section 3 -->
+              <div>
+                <button type="button" data-section-toggle="sec-3" aria-expanded="false" class="w-full bg-surface-container-low px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-md text-left">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-on-surface">expand_more</span>
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">IAM — Identity and Access Management</span>
+                  </div>
+                  <span class="font-body text-body-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="body-sm">12 lectures • 48min</span>
+                </button>
+                <ul id="sec-3" hidden class="divide-y divide-outline-variant bg-surface">
+                  <li class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">play_circle</span>
+                      <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">IAM Users, Groups, and Policies Hands-On</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">11:22</span>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Section 4 -->
+              <div>
+                <button type="button" data-section-toggle="sec-4" aria-expanded="false" class="w-full bg-surface-container-low px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-md text-left">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-on-surface">expand_more</span>
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">EC2, Load Balancing &amp; Auto Scaling</span>
+                  </div>
+                  <span class="font-body text-body-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="body-sm">29 lectures • 1h 56min</span>
+                </button>
+                <ul id="sec-4" hidden class="divide-y divide-outline-variant bg-surface">
+                  <li class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">play_circle</span>
+                      <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Launching your first EC2 Instance</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">09:45</span>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Section 5 -->
+              <div>
+                <button type="button" data-section-toggle="sec-5" aria-expanded="false" class="w-full bg-surface-container-low px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-md text-left">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-on-surface">expand_more</span>
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Amazon S3 &amp; Cloud Storage</span>
+                  </div>
+                  <span class="font-body text-body-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="body-sm">15 lectures • 58min</span>
+                </button>
+                <ul id="sec-5" hidden class="divide-y divide-outline-variant bg-surface">
+                  <li class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">play_circle</span>
+                      <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">S3 Buckets, Storage Classes &amp; Security</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">10:15</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Requirements -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Requirements</h2>
+            <ul class="list-disc pl-gutter-lg font-body text-body-md text-on-surface flex flex-col gap-gutter-xs">
+              <li data-design-text-token="body-md">No prior IT or AWS experience is required — beginners are welcome.</li>
+              <li data-design-text-token="body-md">A free AWS account (we walk through creating one step-by-step using the AWS Free Tier).</li>
+            </ul>
+          </div>
+
+          <!-- Instructor Section -->
+          <div id="instructor" class="flex flex-col gap-gutter-md pt-gutter-md border-t border-outline-variant">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Instructor</h2>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-lg text-primary underline" data-design-text-token="title-lg">Stephane Maarek | AWS Certified Cloud Practitioner, Solutions Architect, Developer</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">AWS Hero, 11x AWS Certified, Best-Selling Instructor</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-lg">
+              <div class="w-24 h-24 rounded-full bg-dark-surface text-on-dark-surface flex items-center justify-center font-headline text-headline-md shrink-0">
+                SM
+              </div>
+              <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-on-surface tabular-nums">
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface" aria-hidden="true">star</span>
+                  <span data-design-text-token="body-md">4.7 Instructor Rating</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface" aria-hidden="true">reviews</span>
+                  <span data-design-text-token="body-md">1,128,450 Reviews</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface" aria-hidden="true">group</span>
+                  <span data-design-text-token="body-md">3,725,951 Students</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface" aria-hidden="true">play_circle</span>
+                  <span data-design-text-token="body-md">32 Courses</span>
+                </li>
+              </ul>
+            </div>
+            <p class="font-body text-body-md text-on-surface max-w-prose text-pretty" data-design-text-token="body-md">
+              Stephane is a solutions architect, consultant, and software developer with a passion for AWS and distributed systems. He has helped over 3.7 million learners master cloud computing and earn AWS certifications through practical, hands-on instruction.
+            </p>
+          </div>
+
+          <!-- Student Reviews -->
+          <div id="reviews" class="flex flex-col gap-gutter-md pt-gutter-md border-t border-outline-variant">
+            <div class="flex items-center gap-gutter-sm tabular-nums">
+              <span class="material-symbols-outlined text-[24px] text-rating-star" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                4.7 course rating • 299K ratings
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
+              <article class="border-t border-outline-variant pt-gutter-md flex flex-col gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-label text-label-md shrink-0">GO</div>
+                  <div>
+                    <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Gideon Oppong</p>
+                    <div class="flex items-center gap-gutter-xs text-rating-star" aria-hidden="true">
+                      <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                      <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                      <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                      <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                      <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                    </div>
+                  </div>
+                </div>
+                <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                  Stephane bridges the gap between technical depth and clear, easy-to-understand learning, making this the ideal launchpad for clearing the CLF-C02 exam on the first try.
+                </p>
+              </article>
+
+              <article class="border-t border-outline-variant pt-gutter-md flex flex-col gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-label text-label-md shrink-0">WA</div>
+                  <div>
+                    <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Will A.</p>
+                    <div class="flex items-center gap-gutter-xs text-rating-star" aria-hidden="true">
+                      <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                      <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                      <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                      <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                      <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                    </div>
+                  </div>
+                </div>
+                <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                  I passed my exam and am now an AWS Certified Cloud Practitioner! The hands-on demos and end-of-course practice exam covered exactly what appeared on the real test.
+                </p>
+              </article>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Sticky Purchase Sidebar -->
+        <aside class="lg:col-span-4 bg-surface border border-outline-variant rounded-xs shadow-md overflow-hidden lg:sticky lg:top-[96px]">
+          <!-- Video Preview Thumbnail -->
+          <div class="relative aspect-video w-full bg-dark-surface overflow-hidden border-b border-outline-variant group cursor-pointer">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCAgLrN_fPo_OUr-p6C9iXObMAoGmrrkXCpCLr4e6PsOdQFUmKlGQ6feaBcXCHtk6p_Q9h6YGlobmCGAFssinbgabJGSLaBphmk69aQLAXz5HZNaH-CfOU7jC7Wd4TdHEataUBxhIWb8-WTSwmyR5n5PsFrVSkDsAHSc2YKkOT_UMqM4mA5A7lou6gJXmttdvEpzyJq8jkJbeh0IFQc6tR8RUwUwoMXCaXNPXN11PvBBE2WnNi_G650ZoA" alt="Preview Ultimate AWS Certified Cloud Practitioner CLF-C02 2027" class="w-full h-full object-cover opacity-85">
+            <div class="absolute inset-0 flex flex-col items-center justify-center gap-gutter-xs bg-dark-surface/70">
+              <span class="material-symbols-outlined text-[56px] text-on-dark-surface" style="font-variation-settings: &#39;FILL&#39; 1;">play_circle</span>
+              <span class="font-label text-label-md text-on-dark-surface" data-design-text-token="label-md">Preview this course</span>
+            </div>
+          </div>
+
+          <!-- Personal / Teams Tabs -->
+          <div class="grid grid-cols-2 border-b border-outline-variant">
+            <button type="button" class="py-gutter-sm border-b-2 border-on-surface font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Personal</button>
+            <button type="button" class="py-gutter-sm border-b-2 border-transparent font-label text-label-lg text-on-surface-variant hover:text-on-surface" data-design-text-token="label-lg">Teams</button>
+          </div>
+
+          <div class="p-gutter-lg flex flex-col gap-gutter-md">
+            <!-- Price & Discount -->
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-baseline gap-gutter-sm tabular-nums">
+                <span class="font-headline text-display-lg-mobile text-on-surface" data-design-text-token="display-lg-mobile">$19.99</span>
+                <span class="font-body text-body-lg text-on-surface-variant line-through" data-design-text-token="body-lg">$159.99</span>
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">88% off</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs text-rating">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">timer</span>
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">11 hours left at this price!</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col gap-gutter-sm">
+              <!-- COMPONENT: button-primary -->
+              <a href="../shopping-cart/ShoppingCart.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary px-gutter-lg py-gutter-sm min-h-[48px] rounded-xs font-label text-label-lg transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Add to cart</span>
+              </a>
+
+              <!-- COMPONENT: button-secondary -->
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center bg-surface hover:bg-primary-container text-primary border border-primary px-gutter-lg py-gutter-sm min-h-[44px] rounded-xs font-label text-label-lg transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Buy now</span>
+              </button>
+              <p class="font-body text-body-sm text-on-surface-variant text-center" data-design-text-token="body-sm">
+                30-Day Money-Back Guarantee • Full Lifetime Access
+              </p>
+            </div>
+
+            <!-- This Course Includes -->
+            <div class="pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-on-surface mb-gutter-xs" data-design-text-token="title-md">This course includes:</h3>
+              <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-on-surface tabular-nums">
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">ondemand_video</span>
+                  <span data-design-text-token="body-sm">14.5 hours on-demand video</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">quiz</span>
+                  <span data-design-text-token="body-sm">1 practice test</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">article</span>
+                  <span data-design-text-token="body-sm">18 articles &amp; 300+ PDF slides</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">devices</span>
+                  <span data-design-text-token="body-sm">Access on mobile and TV</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">workspace_premium</span>
+                  <span data-design-text-token="body-sm">Certificate of completion</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Applied Coupon -->
+            <div class="pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs border border-dashed border-outline rounded-xs bg-surface-container-low">
+                <div class="flex items-center gap-gutter-xs min-w-0">
+                  <span class="material-symbols-outlined text-[16px] text-success shrink-0" aria-hidden="true">check_circle</span>
+                  <span class="font-mono text-mono-sm text-on-surface truncate" data-design-text-token="mono-sm">UDEAFFHP352026</span>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">is applied</span>
+                </div>
+              </div>
+              <form class="flex items-stretch gap-gutter-xs">
+                <input type="text" aria-label="Enter Coupon" placeholder="Enter Coupon" class="flex-1 min-w-0 bg-surface border border-outline rounded-xs px-gutter-sm h-10 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+                <button type="submit" class="bg-secondary hover:bg-dark-surface-variant text-on-secondary px-gutter-md h-10 rounded-xs font-label text-label-md transition-colors shrink-0">
+                  <span data-design-text-token="label-md">Apply</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        </aside>
+
+      </section>
+
+    </main>
+
+    <!-- Dark Footer (Shell Parity) -->
+    <footer class="bg-dark-surface text-on-dark-surface">
+      <div class="border-b border-dark-surface-variant">
+        <div class="max-w-[1340px] mx-auto px-gutter-lg py-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+          <p class="font-title text-title-md text-on-dark-surface" data-design-text-token="title-md">
+            Top companies choose Udemy Business to build in-demand career skills.
+          </p>
+          <div class="flex flex-wrap items-center gap-gutter-lg text-on-dark-surface-variant font-label text-label-md">
+            <span data-design-text-token="label-md">Nasdaq</span>
+            <span data-design-text-token="label-md">Volkswagen</span>
+            <span data-design-text-token="label-md">NetApp</span>
+            <span data-design-text-token="label-md">Eventbrite</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-[1340px] mx-auto px-gutter-lg py-section">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter-xl mb-section">
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-lg text-on-dark-surface mb-gutter-xs" data-design-text-token="label-lg">About</h3>
+            <a href="#about" class="font-body text-body-md text-on-dark-surface-variant hover:text-on-dark-surface" data-design-text-token="body-md">About us</a>
+            <a href="#careers" class="font-body text-body-md text-on-dark-surface-variant hover:text-on-dark-surface" data-design-text-token="body-md">Careers</a>
+            <a href="#contact" class="font-body text-body-md text-on-dark-surface-variant hover:text-on-dark-surface" data-design-text-token="body-md">Contact us</a>
+            <a href="#blog" class="font-body text-body-md text-on-dark-surface-variant hover:text-on-dark-surface" data-design-text-token="body-md">Blog</a>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-lg text-on-dark-surface mb-gutter-xs" data-design-text-token="label-lg">Discover Udemy</h3>
+            <a href="#app" class="font-body text-body-md text-on-dark-surface-variant hover:text-on-dark-surface" data-design-text-token="body-md">Get the app</a>
+            <a href="#teach" class="font-body text-body-md text-on-dark-surface-variant hover:text-on-dark-surface" data-design-text-token="body-md">Teach on Udemy</a>
+            <a href="#plans" class="font-body text-body-md text-on-dark-surface-variant hover:text-on-dark-surface" data-design-text-token="body-md">Plans and Pricing</a>
+            <a href="#help" class="font-body text-body-md text-on-dark-surface-variant hover:text-on-dark-surface" data-design-text-token="body-md">Help and Support</a>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-lg text-on-dark-surface mb-gutter-xs" data-design-text-token="label-lg">Udemy for Business</h3>
+            <a href="#business" class="font-body text-body-md text-on-dark-surface-variant hover:text-on-dark-surface" data-design-text-token="body-md">Udemy Business</a>
+            <a href="#teams" class="font-body text-body-md text-on-dark-surface-variant hover:text-on-dark-surface" data-design-text-token="body-md">Team Plan</a>
+            <a href="#enterprise" class="font-body text-body-md text-on-dark-surface-variant hover:text-on-dark-surface" data-design-text-token="body-md">Enterprise</a>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-lg text-on-dark-surface mb-gutter-xs" data-design-text-token="label-lg">Legal &amp; Accessibility</h3>
+            <a href="#accessibility" class="font-body text-body-md text-on-dark-surface-variant hover:text-on-dark-surface" data-design-text-token="body-md">Accessibility statement</a>
+            <a href="#privacy" class="font-body text-body-md text-on-dark-surface-variant hover:text-on-dark-surface" data-design-text-token="body-md">Privacy policy</a>
+            <a href="#sitemap" class="font-body text-body-md text-on-dark-surface-variant hover:text-on-dark-surface" data-design-text-token="body-md">Sitemap</a>
+            <a href="#terms" class="font-body text-body-md text-on-dark-surface-variant hover:text-on-dark-surface" data-design-text-token="body-md">Terms</a>
+          </div>
+        </div>
+
+        <div class="pt-gutter-lg border-t border-dark-surface-variant flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-lg">
+            <span class="font-title text-title-lg text-on-dark-surface" data-design-text-token="title-lg">Udemy</span>
+            <span class="font-body text-body-sm text-on-dark-surface-variant" data-design-text-token="body-sm">© 2026 Udemy, Inc.</span>
+          </div>
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-dark-surface hover:bg-dark-surface-variant text-on-dark-surface border border-on-dark-surface-variant px-gutter-md py-gutter-sm min-h-[40px] rounded-xs font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">language</span>
+            <span data-design-text-token="label-md">English</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var toggles = Array.from(document.querySelectorAll('[data-section-toggle]'));
+      toggles.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.getAttribute('data-section-toggle');
+          var target = targetId ? document.getElementById(targetId) : null;
+          if (!target) return;
+          var expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+          target.hidden = expanded;
+          var icon = btn.querySelector('.material-symbols-outlined');
+          if (icon) icon.textContent = expanded ? 'expand_more' : 'expand_less';
+        });
+      });
+
+      var expandAllBtn = document.getElementById('expand-all-btn');
+      if (expandAllBtn) {
+        var allOpen = false;
+        expandAllBtn.addEventListener('click', function () {
+          allOpen = !allOpen;
+          toggles.forEach(function (btn) {
+            var targetId = btn.getAttribute('data-section-toggle');
+            var target = targetId ? document.getElementById(targetId) : null;
+            if (!target) return;
+            btn.setAttribute('aria-expanded', allOpen ? 'true' : 'false');
+            target.hidden = !allOpen;
+            var icon = btn.querySelector('.material-symbols-outlined');
+            if (icon) icon.textContent = allOpen ? 'expand_less' : 'expand_more';
+          });
+          expandAllBtn.textContent = allOpen ? 'Collapse all sections' : 'Expand all sections';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

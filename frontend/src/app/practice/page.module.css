@@ -1,0 +1,71 @@
+.labGrid {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1.55fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.exerciseList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exBtn {
+  text-align: left;
+  width: 100%;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  border-left: 3px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 13px 15px;
+  cursor: pointer;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.exBtn:hover {
+  background-color: var(--color-surface-low);
+}
+
+.exBtnActive {
+  border-color: var(--color-primary);
+  border-left-color: var(--color-accent);
+  background-color: var(--color-primary-container);
+}
+
+.optionRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  background-color: var(--color-surface);
+  cursor: pointer;
+}
+
+.optionRow input {
+  margin-top: 3px;
+  accent-color: var(--color-primary);
+}
+
+@media (max-width: 920px) {
+  .labGrid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .exerciseList {
+    gap: 12px;
+  }
+
+  .exBtn {
+    padding: 12px 13px;
+  }
+
+  .optionRow {
+    padding: 10px 12px;
+  }
+}

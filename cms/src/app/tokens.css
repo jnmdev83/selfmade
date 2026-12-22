@@ -1,0 +1,66 @@
+:root {
+  /* Practice Desk uniform design system (Manrope + Inter, Navy-Ink & Purple) */
+  --color-primary: #6a2cf0;
+  --color-on-primary: #ffffff;
+  --color-primary-hover: #5620cc;
+  --color-primary-container: #f2edff;
+  --color-on-primary-container: #4316a8;
+
+  --color-accent: #6a2cf0;
+  --color-accent-soft: #f2edff;
+  --color-on-accent-soft: #4316a8;
+
+  --color-secondary: #0c1020;
+  --color-on-secondary: #ffffff;
+
+  --color-surface: #ffffff;
+  --color-on-surface: #171b2e;
+  --color-surface-low: #f7f7fb;
+  --color-surface-container: #f1f2f7;
+  --color-surface-high: #e4e6ef;
+  --color-on-surface-variant: #5b6275;
+  --color-outline: #8b93a7;
+  --color-outline-variant: #e4e6ef;
+
+  --color-dark-surface: #0c1020;
+  --color-on-dark-surface: #ffffff;
+  --color-dark-surface-variant: #161c33;
+  --color-dark-surface-elevated: #1f2846;
+  --color-on-dark-surface-variant: rgba(255, 255, 255, 0.74);
+
+  --color-success: #0c7a53;
+  --color-success-bright: #14b57f;
+  --color-success-soft: #e5f8f0;
+  --color-warn: #7a5200;
+  --color-warn-soft: #fdf3d7;
+  --color-warn-border: #f2dca4;
+  --color-danger: #c8283a;
+  --color-danger-bright: #ef4a5b;
+  --color-danger-soft: #fef2f3;
+
+  --gradient-brand-mark: linear-gradient(140deg, #8a5cff, #6a2cf0);
+
+  /* Typography */
+  --font-headline: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Red Hat Mono', ui-monospace, monospace;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  /* Spacing & Layout */
+  --container-max: 1200px;
+  --gutter-xs: 4px;
+  --gutter-sm: 8px;
+  --gutter-md: 16px;
+  --gutter-lg: 24px;
+  --gutter-xl: 32px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px -2px rgba(12, 16, 32, 0.06);
+  --shadow-md: 0 18px 40px -22px rgba(12, 16, 32, 0.28);
+}

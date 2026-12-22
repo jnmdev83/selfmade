@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Learn how to trade: Indian equity study desk</title>
+<meta name="claude:search" content="A premium animated hero section for an Indian stock market education site. A bold headline and two buttons on the left, and an interactive practice-desk card on the right with an animated candlestick chart that walks through four steps: learn, practise, review and improve. Deep green with gold accents, light and dark mode.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF4F0;--ink:#0D2A22;--muted:#47645A;--gold:#A87A1E;--up:#1D8F68;--down:#C4473A;--line:rgba(13,42,34,.16);--glass:rgba(255,255,255,.78);--glow:rgba(15,92,77,.12);--btn:#0F5C4D;--btn-ink:#FFFFFF;--chart:#F6FAF7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#06201B;--ink:#F3F1EA;--muted:#A9C0B8;--gold:#D8B25A;--up:#2FBF8F;--down:#E4604F;--line:rgba(216,178,90,.3);--glass:rgba(255,255,255,.05);--glow:rgba(47,191,143,.17);--btn:#D8B25A;--btn-ink:#241A00;--chart:rgba(0,0,0,.22)}}
+:root[data-theme="dark"]{--bg:#06201B;--ink:#F3F1EA;--muted:#A9C0B8;--gold:#D8B25A;--up:#2FBF8F;--down:#E4604F;--line:rgba(216,178,90,.3);--glass:rgba(255,255,255,.05);--glow:rgba(47,191,143,.17);--btn:#D8B25A;--btn-ink:#241A00;--chart:rgba(0,0,0,.22)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(60% 55% at 82% 35%,var(--glow),transparent) no-repeat;color:var(--ink);font:400 1.0625rem/1.6 "Instrument Sans",system-ui,sans-serif}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.hero{max-width:1160px;margin:0 auto;padding:64px 22px;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;min-height:min(100vh,760px)}
+.pill{display:inline-block;border:1px solid var(--line);background:var(--glass);border-radius:999px;padding:5px 14px;font-size:.88rem;font-weight:600;margin-bottom:22px}
+h1{font:600 clamp(2.4rem,5.4vw,4.1rem)/1.05 Fraunces,Georgia,serif;margin:0 0 20px;letter-spacing:-.01em}
+.lead{color:var(--muted);max-width:50ch;margin:0 0 30px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:0}
+.btn{font:600 1rem "Instrument Sans",sans-serif;padding:14px 26px;border-radius:10px;text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.main{background:var(--btn);color:var(--btn-ink)}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.alt:hover{border-color:var(--gold)}
+.desk{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:22px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 24px 60px -30px rgba(0,0,0,.45)}
+.desk-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.desk-head b{font-family:Fraunces,Georgia,serif;font-size:1.1rem}
+.tag{font-size:.78rem;font-weight:600;color:var(--up);border:1px solid var(--up);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.step{position:relative;overflow:hidden;text-align:left;font:600 .92rem "Instrument Sans",sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.step small{display:block;font-weight:400;color:var(--muted);font-size:.76rem}
+.step[aria-pressed="true"]{border-color:var(--gold)}
+.step::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--gold)}
+.step[aria-pressed="true"]::after{animation:fill 3.6s linear forwards}
+.desk:hover .step[aria-pressed="true"]::after,.desk:focus-within .step[aria-pressed="true"]::after{animation-play-state:paused}
+@keyframes fill{to{width:100%}}
+.chart{background:var(--chart);border-radius:12px;padding:8px 6px 2px}
+svg{display:block;width:100%;height:auto}
+.candle{opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease}
+.in .candle{opacity:1;transform:none}
+.up{fill:var(--up);stroke:var(--up)}.down{fill:var(--down);stroke:var(--down)}
+.ov{opacity:0;transition:opacity .4s}.ov.on{opacity:1}
+.ov text{font:600 11px "Instrument Sans",sans-serif;fill:var(--ink)}
+.cap{margin:12px 2px 4px;font-weight:600;min-height:3.2em}
+.fine{margin:0 2px;font-size:.8rem;color:var(--muted);line-height:1.4}
+@media (max-width:900px){.hero{grid-template-columns:1fr;gap:36px;padding:40px 18px;min-height:0}.steps{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.candle{transition:none}.step[aria-pressed="true"]::after{animation:none;width:100%}.btn{transition:none}}
+</style>
+</head>
+<body>
+<main class="hero">
+  <section>
+    <span class="pill">Indian equity study desk · 18+</span>
+    <h1>Don’t just learn trading. Learn how to trade.</h1>
+    <p class="lead">Build disciplined stock market habits through verified programmes, historical NSE chart drills and honest educator feedback.</p>
+    <div class="cta">
+      <a class="btn main" href="#programmes">Browse programmes</a>
+      <a class="btn alt" href="#mentors">Meet top mentors</a>
+    </div>
+  </section>
+
+  <section class="desk" aria-label="Daily practice workflow">
+    <div class="desk-head"><b>Daily practice workflow</b><span class="tag">No live tips</span></div>
+    <div class="steps" id="steps">
+      <button class="step" aria-pressed="false"><small>Step 1</small>Learn</button>
+      <button class="step" aria-pressed="false"><small>Step 2</small>Practise</button>
+      <button class="step" aria-pressed="false"><small>Step 3</small>Review</button>
+      <button class="step" aria-pressed="false"><small>Step 4</small>Improve</button>
+    </div>
+    <div class="chart">
+      <svg id="chart" viewBox="0 0 520 240" role="img" aria-label="Illustrative candlestick chart in an uptrend, marked up for each practice step"></svg>
+    </div>
+    <p class="cap" id="cap" aria-live="polite">Four steps, repeated every day.</p>
+    <p class="fine">Illustrative chart. Real drills use delayed NSE data that is at least 30 days old. Educational use only.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('chart');
+var D=[[108,112,114,106],[112,110,115,108],[110,116,118,109],[116,121,123,115],[121,118,122,116],[118,124,126,117],[124,129,131,123],[129,126,130,124],[126,132,134,125],[132,137,139,131],[137,134,138,132],[134,141,143,133],[141,146,148,140],[146,152,154,145]];
+function X(i){return 24+i*34.5}function Y(p){return 214-(p-100)*3.2}
+var h='<g stroke="currentColor" stroke-opacity=".12" stroke-dasharray="3 5">';
+[110,130,150].forEach(function(p){h+='<line x1="10" x2="510" y1="'+Y(p)+'" y2="'+Y(p)+'"/>'});
+h+='</g><g class="candles" id="cs">';
+D.forEach(function(c,i){var o=c[0],cl=c[1],hi=c[2],lo=c[3],up=cl>=o,t=Y(Math.max(o,cl)),b=Y(Math.min(o,cl));
+h+='<g class="candle '+(up?'up':'down')+'" style="transition-delay:'+(i*80)+'ms"><line x1="'+X(i)+'" x2="'+X(i)+'" y1="'+Y(hi)+'" y2="'+Y(lo)+'" stroke-width="1.6"/><rect x="'+(X(i)-7)+'" y="'+t+'" width="14" height="'+Math.max(b-t,3)+'" rx="2" stroke="none"/></g>'});
+h+='</g>';
+h+='<g class="ov" data-s="0"><line x1="'+X(0)+'" y1="'+Y(103.7)+'" x2="'+X(13)+'" y2="'+Y(138.3)+'" stroke="var(--gold)" stroke-width="2" stroke-dasharray="6 5"/><text x="'+X(0)+'" y="'+(Y(103.7)+18)+'">Trend support</text></g>';
+h+='<g class="ov" data-s="1"><line x1="'+(X(11)-12)+'" x2="'+(X(13)+22)+'" y1="'+Y(133)+'" y2="'+Y(133)+'" stroke="var(--down)" stroke-width="2" stroke-dasharray="5 4"/><text x="'+(X(13)+22)+'" y="'+(Y(133)+15)+'" text-anchor="end">Stop-loss</text><circle cx="'+X(11)+'" cy="'+Y(141)+'" r="5.5" fill="var(--gold)" stroke="var(--bg)" stroke-width="2"/><text x="'+X(11)+'" y="'+(Y(147))+'" text-anchor="middle">Entry</text></g>';
+h+='<g class="ov" data-s="2"><rect x="'+(X(11)-12)+'" y="'+Y(154)+'" width="'+(X(13)-X(11)+26)+'" height="'+(Y(133)-Y(154))+'" rx="6" fill="var(--gold)" fill-opacity=".13" stroke="var(--gold)" stroke-opacity=".6"/><text x="'+(X(11)-18)+'" y="'+(Y(154)+14)+'" text-anchor="end">Scored against rubric</text></g>';
+h+='<g class="ov" data-s="3"><rect x="22" y="14" width="214" height="28" rx="8" fill="var(--gold)" fill-opacity=".16" stroke="var(--gold)" stroke-opacity=".6"/><text x="34" y="32">Journal: wait for the pullback</text></g>';
+svg.innerHTML=h;
+var caps=['Read the trend and mark where the idea stops being valid.','Place an entry and stop-loss on a past chart. No real money.','An educator scores your reasoning against a clear rubric.','Note what you missed, then repeat with a new chart.'];
+var steps=[].slice.call(document.querySelectorAll('.step')),ovs=[].slice.call(svg.querySelectorAll('.ov')),cap=document.getElementById('cap');
+function set(i){steps.forEach(function(s){s.setAttribute('aria-pressed','false')});void steps[i].offsetWidth;steps[i].setAttribute('aria-pressed','true');
+ovs.forEach(function(o){o.classList.toggle('on',+o.getAttribute('data-s')===i)});cap.textContent=caps[i]}
+steps.forEach(function(s,i){s.addEventListener('click',function(){set(i)});s.addEventListener('animationend',function(e){if(e.animationName==='fill')set((i+1)%4)})});
+requestAnimationFrame(function(){document.getElementById('cs').parentNode.classList.add('in');svg.classList.add('in')});
+var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+setTimeout(function(){set(0)},rm?0:1300);
+})();
+</script>
+</body>
+</html>

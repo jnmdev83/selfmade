@@ -1,0 +1,271 @@
+/* Role-tailored Analytics Workbench for Practice Desk Studio CMS */
+
+.deskHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--color-outline-variant);
+  margin-bottom: 20px;
+}
+
+.greeting {
+  font-family: var(--font-headline);
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  line-height: 1.15;
+  margin: 0 0 8px;
+}
+
+.identityMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--color-on-surface-variant);
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.agendaBanner {
+  background-color: var(--color-primary-container);
+  border: 1px solid rgba(106, 44, 240, 0.22);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  padding: 13px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.agendaText {
+  font-size: 0.9rem;
+  color: var(--color-on-accent-soft);
+  margin: 0;
+}
+
+/* Metric KPI Strip (aligned tabular numbers, varied purposeful spans) */
+.kpiStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.kpiTile {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpiTileAccent {
+  border-color: rgba(106, 44, 240, 0.35);
+  background-color: var(--color-primary-container);
+}
+
+.kpiLabel {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-on-surface-variant);
+}
+
+.kpiValue {
+  font-family: var(--font-headline);
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 800;
+  color: var(--color-dark-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpiHint {
+  font-size: 0.78rem;
+  color: var(--color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.workspaceGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.railStack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sectionPanel {
+  min-width: 0;
+  max-width: 100%;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+.panelHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-surface-container);
+  margin-bottom: 16px;
+}
+
+.panelTitle {
+  font-family: var(--font-headline);
+  font-size: 1.18rem;
+  margin: 0;
+}
+
+.progressTrack {
+  width: 92px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-container);
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+.progressFill {
+  height: 100%;
+  background-color: var(--color-primary);
+}
+
+.batchRow {
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-low);
+  padding: 13px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mentorIdentityRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.avatarSquare {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-headline);
+  font-weight: 700;
+  font-size: 1.02rem;
+  flex-shrink: 0;
+}
+
+.specPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 14px;
+}
+
+.specPill {
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-low);
+  border: 1px solid var(--color-outline-variant);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.ledgerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-surface-container);
+}
+
+.ledgerRow:first-of-type {
+  padding-top: 0;
+}
+
+.ledgerRow:last-of-type {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+@media (max-width: 1120px) {
+  .kpiStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workspaceGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .deskHeader {
+    margin-bottom: 16px;
+    gap: 12px;
+  }
+
+  .greeting {
+    font-size: 1.42rem;
+  }
+
+  .agendaBanner {
+    margin-bottom: 16px;
+  }
+
+  .kpiStrip {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .kpiTile {
+    padding: 14px 16px;
+  }
+
+  .kpiValue {
+    font-size: 1.48rem;
+  }
+
+  .workspaceGrid,
+  .railStack {
+    gap: 18px;
+  }
+
+  .sectionPanel {
+    padding: 16px;
+  }
+}
