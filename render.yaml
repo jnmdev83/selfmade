@@ -78,3 +78,9 @@ services:
         sync: false
       - key: EMAIL_FROM
         sync: false
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false

@@ -310,7 +310,7 @@ export default function StudioWebinarsPage() {
         </button>
       </div>
 
-      {!livekitConfigured && !fetching && (
+      {!livekitConfigured && !fetching && !errorMsg && (
         <div className={cms.warnBox} role="status">
           <strong>LiveKit Cloud not configured yet.</strong> Add <code>LIVEKIT_URL</code>,{' '}
           <code>LIVEKIT_API_KEY</code>, and <code>LIVEKIT_API_SECRET</code> on Render /{' '}
