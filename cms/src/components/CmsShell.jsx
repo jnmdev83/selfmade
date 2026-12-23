@@ -387,11 +387,6 @@ export default function CmsShell({ children }) {
                 ))}
               </nav>
             )}
-
-            <div className={styles.sidebarFoot}>
-              <span>30-day+ chart rule enforced</span>
-              <span>Backblaze B2 paid · YouTube free</span>
-            </div>
           </aside>
         ) : null}
 

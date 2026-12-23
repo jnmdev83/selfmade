@@ -1,7 +1,7 @@
 import * as usersService from './users.service.js';
 
 export async function getMe(req, res) {
-  const account = await usersService.getMyAccount(req.user.id);
+  const account = req.authAccount || (await usersService.getMyAccount(req.user.id));
   res.status(200).json({ user: account });
 }
 

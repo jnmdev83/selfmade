@@ -20,6 +20,31 @@ const ACTIVE_USER_SELECT = {
   },
 };
 
+const ACCOUNT_USER_SELECT = {
+  ...ACTIVE_USER_SELECT,
+  dateOfBirth: true,
+  lastLoginAt: true,
+  createdAt: true,
+  profile: true,
+  educatorProfile: {
+    select: {
+      id: true,
+      headline: true,
+      verificationStatus: true,
+      verifiedAt: true,
+    },
+  },
+  notificationPreference: true,
+};
+
+function isUsersMeGetRequest(req) {
+  return Boolean(
+    req &&
+      req.method === 'GET' &&
+      /^\/api\/v1\/users\/me(?:\?.*)?$/.test(req.originalUrl || '')
+  );
+}
+
 function mapActiveUser(user) {
   if (!user || user.status !== 'ACTIVE') {
     return null;
@@ -33,45 +58,85 @@ function mapActiveUser(user) {
   };
 }
 
-/**
- * Loads active user identity and assigned role codes from PostgreSQL by ID.
- * @param {string} userId
- */
-async function loadActiveUser(userId) {
-  const user = await prisma.user.findFirst({
-    where: { id: userId, deletedAt: null },
-    select: ACTIVE_USER_SELECT,
-  });
-  return mapActiveUser(user);
+function mapAccountDto(user) {
+  return {
+    id: user.id,
+    email: user.email,
+    status: user.status,
+    dateOfBirth: user.dateOfBirth,
+    emailVerifiedAt: user.emailVerifiedAt,
+    lastLoginAt: user.lastLoginAt,
+    createdAt: user.createdAt,
+    roles: user.userRoles.map((ur) => ur.role.code),
+    profile: user.profile,
+    educatorProfile: user.educatorProfile,
+    notificationPreference: user.notificationPreference,
+  };
 }
 
 /**
- * Maps a verified Supabase identity onto an existing Prisma User record by UUID first,
- * then by normalized email (preserving existing seeded records and foreign keys).
- * Returns { exists, activeUser }. Roles always come strictly from PostgreSQL.
- * @param {{ id: string, email: string }} supabaseUser
+ * Loads active user identity and assigned role codes from PostgreSQL by ID.
+ * When `includeAccount` is true, also returns the full `/users/me` DTO from the same query.
+ * @param {string} userId
+ * @param {boolean} [includeAccount=false]
  */
-async function loadPrismaUserForSupabase(supabaseUser) {
-  let user = await prisma.user.findUnique({
-    where: { id: supabaseUser.id },
-    select: { ...ACTIVE_USER_SELECT, deletedAt: true },
+async function loadActiveUser(userId, includeAccount = false) {
+  const user = await prisma.user.findFirst({
+    where: { id: userId, deletedAt: null },
+    select: includeAccount ? ACCOUNT_USER_SELECT : ACTIVE_USER_SELECT,
+  });
+  const activeUser = mapActiveUser(user);
+  return {
+    activeUser,
+    account: activeUser && includeAccount ? mapAccountDto(user) : null,
+  };
+}
+
+/**
+ * Maps a verified Supabase identity onto an existing Prisma User record in ONE query
+ * (`OR: [{ id }, { email }]`), preferring exact UUID match first, then non-deleted email match.
+ * When `includeAccount` is true, reuses that same query to populate the `/users/me` DTO.
+ * Roles always come strictly from PostgreSQL.
+ * @param {{ id: string, email: string }} supabaseUser
+ * @param {boolean} [includeAccount=false]
+ */
+async function loadPrismaUserForSupabase(supabaseUser, includeAccount = false) {
+  const normalizedEmail = supabaseUser.email ? supabaseUser.email.toLowerCase() : '';
+  const where = normalizedEmail
+    ? {
+        OR: [
+          { id: supabaseUser.id },
+          { email: normalizedEmail, deletedAt: null },
+        ],
+      }
+    : { id: supabaseUser.id };
+
+  const matches = await prisma.user.findMany({
+    where,
+    take: 2,
+    select: {
+      ...(includeAccount ? ACCOUNT_USER_SELECT : ACTIVE_USER_SELECT),
+      deletedAt: true,
+    },
   });
 
-  if (!user && supabaseUser.email) {
-    user = await prisma.user.findFirst({
-      where: { email: supabaseUser.email.toLowerCase(), deletedAt: null },
-      select: { ...ACTIVE_USER_SELECT, deletedAt: true },
-    });
-  }
+  const user =
+    matches.find((row) => row.id === supabaseUser.id) ||
+    matches.find((row) => !row.deletedAt) ||
+    null;
 
   if (!user) {
-    return { exists: false, activeUser: null };
+    return { exists: false, activeUser: null, account: null };
   }
   if (user.deletedAt || user.status !== 'ACTIVE') {
-    return { exists: true, activeUser: null };
+    return { exists: true, activeUser: null, account: null };
   }
 
-  return { exists: true, activeUser: mapActiveUser(user) };
+  return {
+    exists: true,
+    activeUser: mapActiveUser(user),
+    account: includeAccount ? mapAccountDto(user) : null,
+  };
 }
 
 /**
@@ -99,6 +164,8 @@ export async function requireAuth(req, _res, next) {
       return next(new AppError(401, 'UNAUTHORIZED', 'Authentication is required.'));
     }
 
+    const includeAccount = isUsersMeGetRequest(req);
+
     if (isSupabaseJwtConfigured() && isSupabaseIssuer(token)) {
       let supaUser;
       try {
@@ -109,7 +176,10 @@ export async function requireAuth(req, _res, next) {
         );
       }
 
-      const { exists, activeUser } = await loadPrismaUserForSupabase(supaUser);
+      const { exists, activeUser, account } = await loadPrismaUserForSupabase(
+        supaUser,
+        includeAccount
+      );
       if (!exists) {
         return next(
           new AppError(
@@ -124,6 +194,9 @@ export async function requireAuth(req, _res, next) {
       }
 
       req.user = activeUser;
+      if (account) {
+        req.authAccount = account;
+      }
       req.authProvider = 'supabase';
       return next();
     }
@@ -143,12 +216,15 @@ export async function requireAuth(req, _res, next) {
       );
     }
 
-    const activeUser = await loadActiveUser(payload.sub);
+    const { activeUser, account } = await loadActiveUser(payload.sub, includeAccount);
     if (!activeUser) {
       return next(new AppError(401, 'ACCOUNT_INACTIVE', 'Account is suspended or unavailable.'));
     }
 
     req.user = activeUser;
+    if (account) {
+      req.authAccount = account;
+    }
     req.authProvider = 'legacy';
     return next();
   } catch (err) {
@@ -223,7 +299,8 @@ export async function optionalAuth(req, _res, next) {
     }
 
     const payload = jwt.verify(token, env.jwtAccessSecret);
-    req.user = await loadActiveUser(payload.sub);
+    const { activeUser } = await loadActiveUser(payload.sub);
+    req.user = activeUser;
     return next();
   } catch {
     req.user = null;
