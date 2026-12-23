@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import HomeLiveChart from './HomeLiveChart';
+import UpcomingWebinarsStrip from './UpcomingWebinarsStrip';
 import TopBar from './TopBar';
 import Footer from './Footer';
 import MobileCarousel from './MobileCarousel';
@@ -96,6 +97,7 @@ export default function HomeClient({
   initialHomeConfigError = '',
   initialCategories = [],
   initialCourses = [],
+  initialWebinars = [],
 }) {
   const { user } = useAuth();
   const { isEnrolledCourse } = useCart();
@@ -367,6 +369,9 @@ export default function HomeClient({
             </div>
           </div>
         </section>
+
+        {/* Upcoming Live Webinars */}
+        <UpcomingWebinarsStrip initialWebinars={initialWebinars} />
 
         {/* Who it's for */}
         <section id="who" className={`${s.section} ${s.deferSection}`}>

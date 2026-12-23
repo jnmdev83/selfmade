@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   ArrowSquareOut,
   BookOpen,
+  Broadcast,
   CalendarCheck,
   ChartBar,
   ClipboardText,
@@ -43,6 +44,7 @@ function getPendingSkeletonVariant(href) {
   if (href.startsWith('/students')) return 'students';
   if (href.startsWith('/courses/')) return 'builder';
   if (href.startsWith('/courses')) return 'courses';
+  if (href.startsWith('/webinars')) return 'table';
   if (href.startsWith('/grading')) return 'tabs';
   if (href.startsWith('/mentorship')) return 'mentorship';
   if (href.startsWith('/revenue')) return 'revenue';
@@ -117,6 +119,7 @@ export default function CmsShell({ children }) {
                     items: [
                       { href: '/courses', label: 'Courses & Lessons', icon: BookOpen },
                       { href: '/batches', label: 'Batches & Live', icon: CalendarCheck },
+                      { href: '/webinars', label: 'Webinars', icon: Broadcast },
                       { href: '/students', label: 'Students & Progress', icon: UsersThree },
                       { href: '/grading', label: 'Grading & Feedback', icon: ClipboardText },
                       { href: '/mentorship', label: 'Mentorship Calendar', icon: Handshake },

@@ -216,6 +216,20 @@ enum MentorshipBookingStatus {
   CANCELLED
 }
 
+enum WebinarStatus {
+  SCHEDULED
+  LIVE
+  ENDED
+  CANCELLED
+}
+
+enum WebinarRegistrationStatus {
+  FREE_REGISTERED
+  PENDING_PAYMENT
+  PAID
+  CANCELLED
+}
+
 // ============================================================================
 // IDENTITY, ROLES & COMPLIANCE
 // ============================================================================
@@ -264,6 +278,8 @@ model User {
   certificates            Certificate[]
   mentorshipSlots         MentorshipSlot[]         @relation("EducatorMentorshipSlots")
   mentorshipBookings      MentorshipBooking[]      @relation("StudentMentorshipBookings")
+  webinarsHosted          Webinar[]                @relation("WebinarHost")
+  webinarRegistrations    WebinarRegistration[]
   auditLogs               AuditLog[]
 
   @@index([status, deletedAt])
@@ -1383,4 +1399,56 @@ model MentorshipBooking {
   @@unique([slotId, studentId])
   @@index([studentId, status])
   @@map("mentorship_bookings")
+}
+
+// ============================================================================
+// PUBLIC LIVE WEBINARS (LIVEKIT + FREE / PAID RAZORPAY REGISTRATION)
+// ============================================================================
+
+model Webinar {
+  id              String        @id @default(uuid()) @db.Uuid
+  hostId          String        @map("host_id") @db.Uuid
+  slug            String        @unique
+  title           String
+  description     String
+  topicTag        String        @default("EQUITY") @map("topic_tag")
+  coverImageUrl   String?       @map("cover_image_url")
+  startsAt        DateTime      @map("starts_at")
+  durationMin     Int           @map("duration_min")
+  endsAt          DateTime      @map("ends_at")
+  priceInr        Int           @default(0) @map("price_inr")
+  capacity        Int?
+  livekitRoomName String        @unique @map("livekit_room_name")
+  status          WebinarStatus @default(SCHEDULED)
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  deletedAt       DateTime?     @map("deleted_at")
+
+  host          User                  @relation("WebinarHost", fields: [hostId], references: [id], onDelete: Cascade)
+  registrations WebinarRegistration[]
+
+  @@index([status, endsAt, startsAt])
+  @@index([hostId, startsAt])
+  @@map("webinars")
+}
+
+model WebinarRegistration {
+  id                String                    @id @default(uuid()) @db.Uuid
+  webinarId         String                    @map("webinar_id") @db.Uuid
+  userId            String?                   @map("user_id") @db.Uuid
+  displayName       String                    @map("display_name")
+  email             String?
+  razorpayOrderId   String?                   @unique @map("razorpay_order_id")
+  razorpayPaymentId String?                   @unique @map("razorpay_payment_id")
+  amountPaise       Int                       @default(0) @map("amount_paise")
+  status            WebinarRegistrationStatus @default(FREE_REGISTERED)
+  createdAt         DateTime                  @default(now()) @map("created_at")
+  updatedAt         DateTime                  @updatedAt @map("updated_at")
+
+  webinar Webinar @relation(fields: [webinarId], references: [id], onDelete: Cascade)
+  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([webinarId, userId])
+  @@index([webinarId, status])
+  @@map("webinar_registrations")
 }

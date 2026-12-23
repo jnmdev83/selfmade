@@ -33,6 +33,7 @@ import revenueRoutes from './modules/revenue/revenue.routes.js';
 import reviewsRoutes from './modules/reviews/reviews.routes.js';
 import communityRoutes from './modules/community/community.routes.js';
 import mentorshipRoutes from './modules/mentorship/mentorship.routes.js';
+import webinarsRoutes from './modules/webinars/webinars.routes.js';
 
 /**
  * Builds and configures the Express application instance.
@@ -110,6 +111,7 @@ export function createApp() {
   app.use('/api/v1/reviews', reviewsRoutes);
   app.use('/api/v1/community', communityRoutes);
   app.use('/api/v1/mentorship', mentorshipRoutes);
+  app.use('/api/v1/webinars', webinarsRoutes);
   app.use('/api/v1/public', publicRoutes);
   app.use('/api/v1', publicRoutes); // Exposes GET /api/v1/search
 

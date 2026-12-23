@@ -32,10 +32,11 @@ async function fetchJsonStrict(path) {
  * directly from PostgreSQL on every request (`cache: 'no-store'`) with zero hardcoded fallbacks.
  */
 export default async function HomePage() {
-  const [homeRes, catRes, courseRes] = await Promise.all([
+  const [homeRes, catRes, courseRes, webinarRes] = await Promise.all([
     fetchJsonStrict('/public/pages/home'),
     fetchJsonStrict('/categories'),
     fetchJsonStrict('/courses?limit=30&sort=featured'),
+    fetchJsonStrict('/webinars/upcoming?limit=10'),
   ]);
 
   return (
@@ -44,6 +45,7 @@ export default async function HomePage() {
       initialHomeConfigError={homeRes.error || ''}
       initialCategories={catRes.data?.categories || []}
       initialCourses={courseRes.data?.courses || []}
+      initialWebinars={webinarRes.data?.webinars || []}
     />
   );
 }

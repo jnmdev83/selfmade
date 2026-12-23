@@ -62,5 +62,8 @@ export const env = Object.freeze({
   razorpayKeyId: process.env.RAZORPAY_KEY_ID || '',
   razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET || '',
   razorpayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
+  livekitUrl: (process.env.LIVEKIT_URL || '').trim().replace(/\/+$/, ''),
+  livekitApiKey: (process.env.LIVEKIT_API_KEY || '').trim(),
+  livekitApiSecret: (process.env.LIVEKIT_API_SECRET || '').trim(),
   uploadsDir: path.join(backendRoot, 'uploads'),
 });

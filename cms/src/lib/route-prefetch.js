@@ -13,6 +13,9 @@ const ROUTE_PREFETCH_MAP = {
     { path: '/batches?' },
     { path: '/courses/mine' },
   ],
+  '/webinars': [
+    { path: '/webinars/manage/list' },
+  ],
   '/students': [
     { path: '/studio/students?' },
     { path: '/journal/shared' },
