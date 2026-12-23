@@ -225,7 +225,6 @@ export default function HomeClient({
       const target = document.getElementById(id);
       if (target) {
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        window.history.replaceState(null, '', href);
       }
     }
   }

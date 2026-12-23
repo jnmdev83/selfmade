@@ -103,7 +103,6 @@ export default function TopBar({
     const target = document.getElementById(sectionId);
     if (target) {
       target.scrollIntoView({ behavior: 'smooth' });
-      window.history.replaceState(null, '', `#${sectionId}`);
     }
   };
 
