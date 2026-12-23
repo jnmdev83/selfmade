@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { asyncHandler, AppError } from '../../utils/errors.js';
 import { validate } from '../../middleware/validate.js';
 import { requireAuth } from '../../middleware/auth.js';
+import { env } from '../../config/env.js';
 import { prisma } from '../../config/db.js';
 import {
   createPresignedUpload,
@@ -144,6 +145,13 @@ async function canAccessKey(user, key) {
   return false;
 }
 
+function getEffectiveApiBaseUrl(req) {
+  if (env.apiPublicUrl && !(env.isProduction && env.apiPublicUrl.includes('localhost'))) {
+    return env.apiPublicUrl;
+  }
+  return `${req.protocol}://${req.get('host')}`;
+}
+
 router.post(
   '/presign-upload',
   requireAuth,
@@ -151,6 +159,7 @@ router.post(
   asyncHandler(async (req, res) => {
     const result = await createPresignedUpload({
       userId: req.user.id,
+      apiBaseUrl: getEffectiveApiBaseUrl(req),
       ...req.body,
     });
     res.status(200).json(result);
@@ -183,7 +192,7 @@ router.get(
     if (!allowed) {
       throw new AppError(403, 'FORBIDDEN', 'You do not have access to this file.');
     }
-    const result = await createPresignedDownload(key);
+    const result = await createPresignedDownload(key, getEffectiveApiBaseUrl(req));
     res.status(200).json(result);
   })
 );

@@ -126,7 +126,7 @@ async function authorizeB2Account(keyId, applicationKey) {
  * and S3-compatible endpoint, auto-discovering endpoint/bucket via b2_authorize_account
  * when omitted in env.
  */
-async function resolveBackblazeConfig() {
+export async function resolveBackblazeConfig() {
   const keyId = env.b2KeyId || (String(env.s3Endpoint || '').includes('backblazeb2.com') ? env.s3AccessKeyId : '');
   const applicationKey =
     env.b2ApplicationKey || (String(env.s3Endpoint || '').includes('backblazeb2.com') ? env.s3SecretAccessKey : '');

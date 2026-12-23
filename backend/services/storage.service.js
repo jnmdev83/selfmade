@@ -6,6 +6,8 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/errors.js';
 import { signHmac, verifyHmac } from '../utils/crypto.js';
+import { resolveBackblazeConfig } from '../modules/video/video.provider.js';
+import { logger } from '../utils/logger.js';
 
 const ALLOWED_MIME_TYPES = new Set([
   'image/jpeg',
@@ -37,7 +39,7 @@ function getS3Client() {
 }
 
 /**
- * Sanitizes and builds an S3 object key scoped to the uploading user and folder.
+ * Sanitizes and builds an object key scoped to the uploading user and folder.
  * @param {{ userId: string, folder: string, fileName: string }} input
  * @returns {string}
  */
@@ -48,12 +50,20 @@ function buildObjectKey({ userId, folder, fileName }) {
 }
 
 /**
- * Creates a signed upload URL (S3 pre-signed PUT or HMAC-signed local upload endpoint).
- * Enforces allowed MIME types and maximum upload size.
- * @param {{ userId: string, folder: 'avatars'|'educator-docs'|'submissions', fileName: string, mimeType: string, sizeBytes: number }} params
- * @returns {Promise<{ s3Key: string, uploadUrl: string, method: 'PUT', maxBytes: number, storageMode: 's3'|'local' }>}
+ * Creates a signed upload URL:
+ * 1. Explicit S3_* credentials -> direct S3 pre-signed PUT
+ * 2. Backblaze B2_* credentials -> HMAC-signed API proxy PUT directly into B2 (zero B2 CORS setup needed)
+ * 3. Neither -> HMAC-signed local disk upload (dev fallback)
+ * @param {{ userId: string, folder: string, fileName: string, mimeType: string, sizeBytes: number, apiBaseUrl?: string }} params
  */
-export async function createPresignedUpload({ userId, folder, fileName, mimeType, sizeBytes }) {
+export async function createPresignedUpload({
+  userId,
+  folder,
+  fileName,
+  mimeType,
+  sizeBytes,
+  apiBaseUrl = '',
+}) {
   if (!ALLOWED_MIME_TYPES.has(mimeType)) {
     throw new AppError(
       400,
@@ -79,18 +89,26 @@ export async function createPresignedUpload({ userId, folder, fileName, mimeType
     return { s3Key, uploadUrl, method: 'PUT', maxBytes: MAX_UPLOAD_BYTES, storageMode: 's3' };
   }
 
+  const b2 = await resolveBackblazeConfig();
+  const baseUrl = String(apiBaseUrl || env.apiPublicUrl).replace(/\/+$/, '');
   const sig = signHmac(`put:${s3Key}:${mimeType}:${exp}`, env.jwtAccessSecret);
-  const uploadUrl = `${env.apiPublicUrl}/api/v1/files/local-upload?key=${encodeURIComponent(
+  const uploadUrl = `${baseUrl}/api/v1/files/local-upload?key=${encodeURIComponent(
     s3Key
   )}&mime=${encodeURIComponent(mimeType)}&exp=${exp}&sig=${sig}`;
 
-  return { s3Key, uploadUrl, method: 'PUT', maxBytes: MAX_UPLOAD_BYTES, storageMode: 'local' };
+  return {
+    s3Key,
+    uploadUrl,
+    method: 'PUT',
+    maxBytes: MAX_UPLOAD_BYTES,
+    storageMode: b2.configured ? 'b2' : 'local',
+  };
 }
 
 /**
- * Saves a local dev upload after validating HMAC signature, expiry, MIME, and size.
+ * Saves an HMAC-signed upload (<= 5 MB) to Backblaze B2 when configured,
+ * or to local disk (`backend/uploads/`) as a dev fallback.
  * @param {{ s3Key: string, mimeType: string, exp: number, sig: string, buffer: Buffer }} params
- * @returns {Promise<{ s3Key: string, sizeBytes: number }>}
  */
 export async function saveLocalSignedUpload({ s3Key, mimeType, exp, sig, buffer }) {
   if (Date.now() / 1000 > Number(exp)) {
@@ -106,18 +124,39 @@ export async function saveLocalSignedUpload({ s3Key, mimeType, exp, sig, buffer 
     throw new AppError(400, 'FILE_TOO_LARGE', 'File exceeds 5 MB limit.');
   }
 
+  const b2 = await resolveBackblazeConfig();
+  if (b2.configured && b2.client) {
+    try {
+      await b2.client.send(
+        new PutObjectCommand({
+          Bucket: b2.bucket,
+          Key: s3Key,
+          Body: buffer,
+          ContentType: mimeType,
+          ContentLength: buffer.length,
+        })
+      );
+      logger.info({ s3Key, bucket: b2.bucket, sizeBytes: buffer.length }, 'File uploaded to Backblaze B2');
+      return { s3Key, sizeBytes: buffer.length, storageMode: 'b2' };
+    } catch (err) {
+      logger.error({ err, s3Key, bucket: b2.bucket }, 'Backblaze B2 file upload failed');
+      throw new AppError(502, 'STORAGE_UPLOAD_FAILED', 'Could not store file in cloud bucket.');
+    }
+  }
+
   const resolvedPath = resolveSafeLocalPath(s3Key);
   await fs.mkdir(path.dirname(resolvedPath), { recursive: true });
   await fs.writeFile(resolvedPath, buffer);
-  return { s3Key, sizeBytes: buffer.length };
+  return { s3Key, sizeBytes: buffer.length, storageMode: 'local' };
 }
 
 /**
- * Creates a short-lived signed download URL for an existing private object.
+ * Creates a short-lived signed download URL for an existing private object
+ * (S3, Backblaze B2, or HMAC-signed local download endpoint).
  * @param {string} s3Key
- * @returns {Promise<{ downloadUrl: string, expiresInSec: number }>}
+ * @param {string} [apiBaseUrl]
  */
-export async function createPresignedDownload(s3Key) {
+export async function createPresignedDownload(s3Key, apiBaseUrl = '') {
   const expiresInSec = 300;
   if (isS3Configured()) {
     const command = new GetObjectCommand({
@@ -128,9 +167,20 @@ export async function createPresignedDownload(s3Key) {
     return { downloadUrl, expiresInSec };
   }
 
+  const b2 = await resolveBackblazeConfig();
+  if (b2.configured && b2.client) {
+    const command = new GetObjectCommand({
+      Bucket: b2.bucket,
+      Key: s3Key,
+    });
+    const downloadUrl = await getSignedUrl(b2.client, command, { expiresIn: expiresInSec });
+    return { downloadUrl, expiresInSec };
+  }
+
+  const baseUrl = String(apiBaseUrl || env.apiPublicUrl).replace(/\/+$/, '');
   const exp = Math.floor(Date.now() / 1000) + expiresInSec;
   const sig = signHmac(`get:${s3Key}:${exp}`, env.jwtAccessSecret);
-  const downloadUrl = `${env.apiPublicUrl}/api/v1/files/local-download?key=${encodeURIComponent(
+  const downloadUrl = `${baseUrl}/api/v1/files/local-download?key=${encodeURIComponent(
     s3Key
   )}&exp=${exp}&sig=${sig}`;
   return { downloadUrl, expiresInSec };
