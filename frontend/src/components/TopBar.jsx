@@ -159,7 +159,11 @@ export default function TopBar({
             const active =
               lnk.matchPrefix &&
               (pathname?.startsWith(lnk.matchPrefix) ||
-                (lnk.matchPrefix === '/my-learning' && pathname?.startsWith('/learn/')));
+                (lnk.matchPrefix === '/my-learning' &&
+                  (pathname?.startsWith('/learn/') ||
+                    pathname?.startsWith('/journal') ||
+                    pathname?.startsWith('/practice') ||
+                    pathname?.startsWith('/performance'))));
             return (
               <Link
                 key={`${lnk.label}-${lnk.href}`}
