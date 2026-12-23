@@ -992,6 +992,22 @@
     border-bottom: none;
   }
 
+  .stepsBand {
+    padding: 28px 0 28px;
+    border-bottom: 1px solid var(--color-outline-variant);
+  }
+
+  .stepsBand .headlineLg {
+    font-size: 1.32rem;
+    line-height: 1.24;
+    margin-bottom: 14px;
+  }
+
+  .stepCard {
+    padding: 18px 16px;
+    gap: 12px;
+  }
+
   .bandWhite > div {
     padding-left: 14px;
     padding-right: 14px;

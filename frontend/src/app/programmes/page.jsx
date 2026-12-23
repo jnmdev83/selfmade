@@ -560,7 +560,7 @@ function ListingInner() {
         {/* 2. Three-Stage Path (global catalog view only) */}
         {!isPathView && !pageConfig && !pageConfigError && <ProgrammesStepsSkeleton />}
         {!isPathView && pageConfig?.steps?.length > 0 && (
-          <section className={listing.bandWhite} aria-labelledby="step-path-heading">
+          <section className={`${listing.bandWhite} ${listing.stepsBand}`} aria-labelledby="step-path-heading">
             <div className={ui.container}>
               <h2 id="step-path-heading" className={listing.headlineLg}>
                 {pageConfig.stepsHeading}

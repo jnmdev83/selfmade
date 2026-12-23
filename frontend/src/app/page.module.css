@@ -1039,10 +1039,21 @@
   }
   .heroActions {
     margin-top: 22px;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .heroActions .btn {
-    width: 100%;
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    gap: 6px;
+  }
+  .heroActions .btn svg {
+    width: 15px;
+    height: 15px;
   }
   .chartLive {
     height: 280px;
