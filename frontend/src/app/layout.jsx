@@ -5,6 +5,7 @@ import { CartProvider } from '../lib/cart-context';
 import { SiteConfigProvider } from '../lib/site-config-context';
 import ScrollRestorationManager from '../components/ScrollRestorationManager';
 import MobileBottomNav from '../components/MobileBottomNav';
+import { logger } from '../lib/logger';
 
 const SERVER_API_BASE =
   process.env.INTERNAL_API_URL ||
@@ -19,13 +20,15 @@ async function fetchSiteConfigStrict() {
     });
     const body = await res.json().catch(() => null);
     if (!res.ok || !body?.config) {
-      return {
-        config: null,
-        error: body?.error?.message || `Failed to load site configuration (${res.status}).`,
-      };
+      const error = body?.error?.message || `Failed to load site configuration (${res.status}).`;
+      logger.warn('SSR site config fetch failed', { status: res.status, error });
+      return { config: null, error };
     }
     return { config: body.config, error: '' };
   } catch (err) {
+    if (err?.digest !== 'DYNAMIC_SERVER_USAGE') {
+      logger.warn('SSR site config unreachable', { error: err?.message });
+    }
     return { config: null, error: err?.message || 'Site configuration API unreachable.' };
   }
 }

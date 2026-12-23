@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
 import { generalRateLimiter } from './middleware/security.js';
 import { publicReadCacheMiddleware } from './utils/ttl-cache.js';
+import { httpLogger } from './utils/logger.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
 import authRoutes from './modules/auth/auth.routes.js';
@@ -63,6 +64,7 @@ export function createApp() {
   );
 
   app.use(cookieParser());
+  app.use(httpLogger);
   app.use((req, res, next) => {
     if (
       req.path === '/api/v1/files/local-upload' ||

@@ -20,6 +20,9 @@ const allowedOrigins = Array.from(
 export const env = Object.freeze({
   nodeEnv: process.env.NODE_ENV || 'development',
   isProduction: process.env.NODE_ENV === 'production',
+  logLevel:
+    (process.env.LOG_LEVEL || '').trim() ||
+    (process.env.NODE_ENV === 'test' ? 'silent' : 'info'),
   port: Number(process.env.PORT || 4000),
   webOrigin,
   cmsOrigin,

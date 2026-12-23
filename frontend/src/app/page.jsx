@@ -1,4 +1,5 @@
 import HomeClient from '../components/HomeClient';
+import { logger } from '../lib/logger';
 
 const SERVER_API_BASE =
   process.env.INTERNAL_API_URL ||
@@ -13,13 +14,15 @@ async function fetchJsonStrict(path) {
     });
     const body = await res.json().catch(() => null);
     if (!res.ok) {
-      return {
-        data: null,
-        error: body?.error?.message || `API request failed for ${path} (${res.status}).`,
-      };
+      const error = body?.error?.message || `API request failed for ${path} (${res.status}).`;
+      logger.warn('SSR homepage fetch failed', { path, status: res.status, error });
+      return { data: null, error };
     }
     return { data: body, error: '' };
   } catch (err) {
+    if (err?.digest !== 'DYNAMIC_SERVER_USAGE') {
+      logger.warn('SSR homepage fetch unreachable', { path, error: err?.message });
+    }
     return { data: null, error: err?.message || `Could not reach ${path}.` };
   }
 }
