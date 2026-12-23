@@ -17,6 +17,7 @@ import {
 } from '@phosphor-icons/react';
 import { DashboardSkeleton } from '../components/Skeleton';
 import MobileCarousel from '../components/MobileCarousel';
+import PasswordInput from '../components/PasswordInput';
 import Pagination, { usePagination } from '../components/Pagination';
 import { useAuth } from '../lib/auth-context';
 import { apiRequest, peekApiCache, peekMemoryCache, setAccessToken } from '../lib/api-client';
@@ -899,11 +900,11 @@ export default function StudioHomePage() {
                       </div>
                       <div className={cms.field}>
                         <label htmlFor="cms-login-password">Password</label>
-                        <input
+                        <PasswordInput
                           id="cms-login-password"
-                          type="password"
                           value={loginPassword}
                           onChange={(e) => setLoginPassword(e.target.value)}
+                          autoComplete="current-password"
                           required
                         />
                       </div>
@@ -978,11 +979,11 @@ export default function StudioHomePage() {
                         <label htmlFor="cms-reg-pass">
                           Password (min 8 chars, mixed case + digit)
                         </label>
-                        <input
+                        <PasswordInput
                           id="cms-reg-pass"
-                          type="password"
                           value={regPassword}
                           onChange={(e) => setRegPassword(e.target.value)}
+                          autoComplete="new-password"
                           required
                         />
                       </div>

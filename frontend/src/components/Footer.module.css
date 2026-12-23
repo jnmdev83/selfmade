@@ -55,13 +55,14 @@
   color: rgba(255, 255, 255, 0.66);
 }
 
-.footer h4 {
+.footer .colHeading {
   font-family: var(--font-headline);
   font-size: 14px;
   font-weight: 800;
   color: var(--color-on-dark-surface);
   margin: 0 0 16px;
   letter-spacing: 0.02em;
+  line-height: 1.3;
 }
 
 .footer ul {
@@ -72,15 +73,39 @@
   padding: 0;
 }
 
-.footer ul a {
+.footer ul li {
+  margin: 0;
+  padding: 0;
+  line-height: 1.45;
+}
+
+.footer ul a,
+.footerLinkBtn {
   color: rgba(255, 255, 255, 0.66);
   text-decoration: none;
+  font-size: 15px;
+  font-family: inherit;
+  font-weight: 400;
+  line-height: 1.45;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
   transition: color 150ms ease;
 }
 
-.footer ul a:hover {
+.footer ul a:hover,
+.footerLinkBtn:hover {
   color: #fff;
   text-decoration: none;
+}
+
+.footerLinkBtn:focus-visible,
+.footer ul a:focus-visible {
+  outline: none;
+  text-decoration: underline;
+  color: #fff;
 }
 
 .legal {

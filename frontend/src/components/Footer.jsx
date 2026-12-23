@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../lib/auth-context';
 import { useSiteConfig } from '../lib/site-config-context';
 import styles from './Footer.module.css';
@@ -27,8 +28,11 @@ function BrandMark() {
 
 /**
  * Shared dark footer strictly driven by CMS `site:global` (no hardcoded fallbacks).
+ * Handles `/#section` links as buttons so homepage URLs stay clean without `#` hashes.
  */
 export default function Footer() {
+  const pathname = usePathname();
+  const router = useRouter();
   const { user } = useAuth();
   const { siteConfig } = useSiteConfig();
 
@@ -37,6 +41,27 @@ export default function Footer() {
   }
 
   const { brandName, footer } = siteConfig;
+  const isHome = pathname === '/';
+
+  function handleSectionClick(sectionId) {
+    if (!sectionId) return;
+    if (!isHome) {
+      try {
+        window.sessionStorage.setItem('pd_pending_section', sectionId);
+      } catch {
+        // Ignore storage restrictions cleanly.
+      }
+      router.push('/');
+      return;
+    }
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    const target = document.getElementById(sectionId);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
 
   return (
     <footer className={styles.footer}>
@@ -52,7 +77,7 @@ export default function Footer() {
 
           {footer.columns.map((col) => (
             <div key={col.heading}>
-              <h4>{col.heading}</h4>
+              <h4 className={styles.colHeading}>{col.heading}</h4>
               <ul>
                 {col.links
                   .filter((lnk) => {
@@ -60,11 +85,28 @@ export default function Footer() {
                     if (lnk.authVisibility === 'guest') return !user;
                     return true;
                   })
-                  .map((lnk) => (
-                    <li key={`${col.heading}-${lnk.label}-${lnk.href}`}>
-                      <Link href={lnk.href}>{lnk.label}</Link>
-                    </li>
-                  ))}
+                  .map((lnk) => {
+                    const isHashLink =
+                      typeof lnk.href === 'string' &&
+                      (lnk.href.startsWith('#') || lnk.href.startsWith('/#'));
+                    return (
+                      <li key={`${col.heading}-${lnk.label}-${lnk.href}`}>
+                        {isHashLink ? (
+                          <button
+                            type="button"
+                            className={styles.footerLinkBtn}
+                            onClick={() =>
+                              handleSectionClick(lnk.href.replace(/^\/?#/, ''))
+                            }
+                          >
+                            {lnk.label}
+                          </button>
+                        ) : (
+                          <Link href={lnk.href}>{lnk.label}</Link>
+                        )}
+                      </li>
+                    );
+                  })}
               </ul>
             </div>
           ))}

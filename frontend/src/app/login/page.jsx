@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import TopBar from '../../components/TopBar';
 import Footer from '../../components/Footer';
+import PasswordInput from '../../components/PasswordInput';
 import { useAuth } from '../../lib/auth-context';
 import { sanitizeNextPath } from '../../lib/supabase/config';
 import ui from '../../styles/ui.module.css';
@@ -78,11 +79,11 @@ function LoginFormInner() {
 
             <div className={ui.field}>
               <label htmlFor="login-password">Password</label>
-              <input
+              <PasswordInput
                 id="login-password"
-                type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
                 required
               />
             </div>

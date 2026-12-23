@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import TopBar from '../../components/TopBar';
 import Footer from '../../components/Footer';
+import PasswordInput from '../../components/PasswordInput';
 import { FormSkeleton } from '../../components/Skeleton';
 import { apiRequest } from '../../lib/api-client';
 import { createClient as createSupabaseBrowserClient } from '../../lib/supabase/client';
@@ -84,11 +85,11 @@ function ResetPasswordInner() {
           )}
           <div className={ui.field}>
             <label htmlFor="new-pw">New password</label>
-            <input
+            <PasswordInput
               id="new-pw"
-              type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
+              autoComplete="new-password"
               required
             />
             <span className={ui.muted} style={{ fontSize: '0.8rem' }}>

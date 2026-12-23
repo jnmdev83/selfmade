@@ -7,6 +7,7 @@ import * as Checkbox from '@radix-ui/react-checkbox';
 import { Check } from '@phosphor-icons/react';
 import TopBar from '../../components/TopBar';
 import Footer from '../../components/Footer';
+import PasswordInput from '../../components/PasswordInput';
 import { FormSkeleton } from '../../components/Skeleton';
 import { apiRequest, setAccessToken } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth-context';
@@ -255,11 +256,11 @@ function RegisterFormInner() {
 
             <div className={ui.field}>
               <label htmlFor="password">Password</label>
-              <input
+              <PasswordInput
                 id="password"
-                type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                autoComplete="new-password"
                 required
               />
               <span className={ui.muted} style={{ fontSize: '0.8rem' }}>
