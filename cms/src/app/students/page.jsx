@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import * as Checkbox from '@radix-ui/react-checkbox';
-import { Check, MagnifyingGlass } from '@phosphor-icons/react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { ArrowSquareOut, Check, Image as ImageIcon, MagnifyingGlass, X } from '@phosphor-icons/react';
 import { TableSkeleton } from '../../components/Skeleton';
 import Pagination, { usePagination } from '../../components/Pagination';
 import { useAuth } from '../../lib/auth-context';
@@ -38,6 +39,38 @@ export default function StudioStudentsPage() {
   const [hasLoaded, setHasLoaded] = useState(() => Boolean(peekMemoryCache('/studio/students?')));
   const [notice, setNotice] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [reviewJournal, setReviewJournal] = useState(null);
+  const [reviewImages, setReviewImages] = useState([]);
+  const [reviewLoading, setReviewLoading] = useState(false);
+
+  async function openJournalReview(journalEntry) {
+    setReviewJournal(journalEntry);
+    setReviewImages([]);
+    const list = journalEntry?.attachments || [];
+    if (list.length === 0) {
+      setReviewLoading(false);
+      return;
+    }
+    setReviewLoading(true);
+    try {
+      const resolved = await Promise.all(
+        list.map(async (att) => {
+          try {
+            const res = await apiRequest(
+              `/files/presign-download?key=${encodeURIComponent(att.s3Key)}`,
+              { fresh: true }
+            );
+            return { ...att, downloadUrl: res.downloadUrl || '', error: '' };
+          } catch (err) {
+            return { ...att, downloadUrl: '', error: err.message || 'Could not load image.' };
+          }
+        })
+      );
+      setReviewImages(resolved);
+    } finally {
+      setReviewLoading(false);
+    }
+  }
 
   const studentsPg = usePagination(students, {
     initialPageSize: 8,
@@ -414,6 +447,7 @@ export default function StudioStudentsPage() {
                           <th>Date &amp; Symbol</th>
                           <th>Setup &amp; Plan</th>
                           <th>Lessons Learned</th>
+                          <th>Screenshots</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -440,6 +474,23 @@ export default function StudioStudentsPage() {
                               </span>
                             </td>
                             <td>{j.lessonsLearned || j.entryReason}</td>
+                            <td>
+                              {j.attachments?.length > 0 ? (
+                                <button
+                                  type="button"
+                                  className={`${cms.btn} ${cms.btnSecondary} ${cms.btnSm}`}
+                                  onClick={() => openJournalReview(j)}
+                                >
+                                  <ImageIcon size={14} aria-hidden="true" />
+                                  <span>
+                                    View {j.attachments.length}{' '}
+                                    {j.attachments.length === 1 ? 'chart' : 'charts'}
+                                  </span>
+                                </button>
+                              ) : (
+                                <span className={cms.muted}>—</span>
+                              )}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -459,6 +510,103 @@ export default function StudioStudentsPage() {
                 </>
               )}
             </section>
+
+            <Dialog.Root
+              open={Boolean(reviewJournal)}
+              onOpenChange={(open) => {
+                if (!open) {
+                  setReviewJournal(null);
+                  setReviewImages([]);
+                }
+              }}
+            >
+              <Dialog.Portal>
+                <Dialog.Overlay className={cms.dialogOverlay} />
+                <Dialog.Content
+                  className={cms.dialogContent}
+                  style={{ width: 'min(720px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 48px)', overflowY: 'auto' }}
+                >
+                  {reviewJournal && (
+                    <>
+                      <div className={cms.rowBetween} style={{ marginBottom: '12px' }}>
+                        <div>
+                          <Dialog.Title style={{ margin: 0, fontSize: '1.22rem' }}>
+                            {reviewJournal.exchange}:{reviewJournal.symbol} — {reviewJournal.studentName}
+                          </Dialog.Title>
+                          <div className={cms.muted} style={{ fontSize: '0.8rem' }}>
+                            {new Date(reviewJournal.tradeDate).toLocaleDateString('en-IN')} ·{' '}
+                            {reviewJournal.setupName} · R:R 1:{reviewJournal.plannedRiskReward}
+                          </div>
+                        </div>
+                        <Dialog.Close asChild>
+                          <button type="button" className={`${cms.btn} ${cms.btnSecondary} ${cms.btnSm}`} aria-label="Close">
+                            <X size={15} />
+                          </button>
+                        </Dialog.Close>
+                      </div>
+
+                      <p style={{ fontSize: '0.9rem', marginBottom: '12px' }}>
+                        <strong>Entry reason:</strong> {reviewJournal.entryReason}
+                        {reviewJournal.lessonsLearned ? (
+                          <>
+                            <br />
+                            <strong>Lessons:</strong> {reviewJournal.lessonsLearned}
+                          </>
+                        ) : null}
+                      </p>
+
+                      {reviewLoading ? (
+                        <p className={cms.muted}>Loading screenshots…</p>
+                      ) : (
+                        <div style={{ display: 'grid', gap: '12px' }}>
+                          {reviewImages.map((img) => (
+                            <div
+                              key={img.s3Key}
+                              style={{
+                                border: '1px solid var(--color-outline-variant)',
+                                borderRadius: 'var(--radius-sm)',
+                                overflow: 'hidden',
+                              }}
+                            >
+                              {img.downloadUrl ? (
+                                <img
+                                  src={img.downloadUrl}
+                                  alt="Student trade chart screenshot"
+                                  style={{
+                                    width: '100%',
+                                    maxHeight: '420px',
+                                    objectFit: 'contain',
+                                    display: 'block',
+                                    backgroundColor: '#0c1020',
+                                  }}
+                                />
+                              ) : (
+                                <div style={{ padding: '14px', fontSize: '0.85rem', color: 'var(--color-danger)' }}>
+                                  {img.error || 'Screenshot unavailable.'}
+                                </div>
+                              )}
+                              {img.downloadUrl && (
+                                <div style={{ padding: '8px 12px', display: 'flex', justifyContent: 'flex-end' }}>
+                                  <a
+                                    href={img.downloadUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={`${cms.btn} ${cms.btnSecondary} ${cms.btnSm}`}
+                                  >
+                                    <span>Open full size</span>
+                                    <ArrowSquareOut size={14} aria-hidden="true" />
+                                  </a>
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </Dialog.Content>
+              </Dialog.Portal>
+            </Dialog.Root>
           </>
         )}
     </div>

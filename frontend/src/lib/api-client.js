@@ -326,22 +326,68 @@ export function prefetchApiGet(path, options = {}) {
 
 /**
  * Requests a pre-signed upload URL from /files/presign-upload and uploads the File binary.
+ * Pass `{ onProgress }` (0-100) to track real byte-level upload progress via XMLHttpRequest.
+ * @param {File} file
+ * @param {string} folder
+ * @param {{ onProgress?: (pct: number) => void }} [options]
  */
-export async function uploadFileWithPresign(file, folder) {
+export async function uploadFileWithPresign(file, folder, options = {}) {
+  const { onProgress } = options;
+  const mimeType = file.type || 'application/octet-stream';
+
+  if (typeof onProgress === 'function') {
+    onProgress(0);
+  }
+
   const presign = await apiRequest('/files/presign-upload', {
     method: 'POST',
     body: {
       folder,
       fileName: file.name,
-      mimeType: file.type || 'application/octet-stream',
+      mimeType,
       sizeBytes: file.size,
     },
   });
 
+  if (typeof onProgress === 'function') {
+    await new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('PUT', presign.uploadUrl, true);
+      xhr.setRequestHeader('Content-Type', mimeType);
+      if (xhr.upload) {
+        xhr.upload.onprogress = (evt) => {
+          if (evt.lengthComputable && evt.total > 0) {
+            onProgress(Math.min(99, Math.round((evt.loaded / evt.total) * 100)));
+          }
+        };
+      }
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          onProgress(100);
+          resolve();
+          return;
+        }
+        let msg = 'File upload failed. Please try again.';
+        try {
+          const parsed = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+          if (parsed?.error?.message) msg = parsed.error.message;
+        } catch {
+          // Ignore non-JSON error bodies cleanly.
+        }
+        reject(new ApiError(xhr.status || 502, 'UPLOAD_FAILED', msg));
+      };
+      xhr.onerror = () => {
+        reject(new ApiError(0, 'UPLOAD_FAILED', 'Network error while uploading file.'));
+      };
+      xhr.send(file);
+    });
+    return presign.s3Key;
+  }
+
   const putRes = await fetch(presign.uploadUrl, {
     method: 'PUT',
     headers: {
-      'Content-Type': file.type || 'application/octet-stream',
+      'Content-Type': mimeType,
     },
     body: file,
   });

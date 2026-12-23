@@ -60,22 +60,68 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+}
+
+.logbookTable {
+  min-width: 960px;
 }
 
 .table th,
 .table td {
   text-align: left;
-  padding: 11px 12px;
+  padding: 13px 12px;
   border-bottom: 1px solid var(--color-outline-variant);
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 .table th {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   color: var(--color-on-surface-variant);
   background-color: var(--color-surface-low);
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.setupTitle {
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 5px;
+}
+
+.badgeNoWrap {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.centerCell {
+  text-align: center !important;
+  white-space: nowrap;
+}
+
+.actionsCell {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.actionsRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.iconActionBtn {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 9px;
+  flex: none;
 }
 
 .posText {
@@ -92,6 +138,192 @@
   width: min(680px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
   overflow-y: auto;
+}
+
+.thumbGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.thumbCard {
+  position: relative;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background-color: var(--color-surface-low);
+}
+
+.thumbImg {
+  width: 100%;
+  height: 104px;
+  object-fit: cover;
+  display: block;
+  background-color: var(--color-surface-container);
+}
+
+.thumbMeta {
+  padding: 6px 8px;
+  font-size: 0.74rem;
+  color: var(--color-on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.thumbRemove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(12, 16, 32, 0.78);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.thumbRemove:hover {
+  background: var(--color-danger);
+}
+
+.uploadStatusCard {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-outline-variant);
+  background-color: var(--color-surface-low);
+}
+
+.uploadStatusUploading {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-container);
+}
+
+.uploadStatusSuccess {
+  border-color: var(--color-success);
+  background-color: var(--color-success-soft, #e8f8f1);
+}
+
+.uploadStatusError {
+  border-color: var(--color-danger);
+  background-color: #fef2f2;
+}
+
+.uploadStatusTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-on-surface);
+  margin-bottom: 6px;
+}
+
+.uploadStatusName {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uploadTrack {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background-color: rgba(12, 16, 32, 0.1);
+  overflow: hidden;
+}
+
+.uploadFill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 160ms ease-out;
+}
+
+.uploadFillUploading {
+  background-color: var(--color-primary);
+}
+
+.uploadFillSuccess {
+  background-color: var(--color-success);
+}
+
+.uploadFillError {
+  background-color: var(--color-danger);
+}
+
+.uploadHint {
+  margin-top: 5px;
+  font-size: 0.75rem;
+  color: var(--color-on-surface-variant);
+}
+
+.reviewMetaGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.reviewMetaBox {
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-low);
+  padding: 10px 12px;
+  font-size: 0.86rem;
+}
+
+.reviewMetaLabel {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-on-surface-variant);
+  margin-bottom: 3px;
+}
+
+.reviewGallery {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.reviewImageCard {
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background-color: var(--color-surface-low);
+}
+
+.reviewImage {
+  width: 100%;
+  max-height: 440px;
+  object-fit: contain;
+  display: block;
+  background-color: #0c1020;
+}
+
+.reviewImageFoot {
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--color-on-surface-variant);
 }
 
 @media (max-width: 900px) {

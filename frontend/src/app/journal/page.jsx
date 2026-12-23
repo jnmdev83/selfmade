@@ -5,7 +5,9 @@ import Link from 'next/link';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Checkbox from '@radix-ui/react-checkbox';
 import {
+  ArrowSquareOut,
   Check,
+  Image as ImageIcon,
   Lock,
   Plus,
   Trash,
@@ -27,6 +29,18 @@ function isOlderThan30Days(dateStr) {
   const ts = new Date(dateStr).getTime();
   if (!Number.isFinite(ts)) return false;
   return Date.now() - ts >= 30 * 24 * 60 * 60 * 1000;
+}
+
+function formatFileSize(bytes) {
+  const n = Number(bytes || 0);
+  if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+  if (n >= 1024) return `${Math.round(n / 1024)} KB`;
+  return `${n} B`;
+}
+
+function getKeyFileName(s3Key) {
+  const base = String(s3Key || '').split('/').pop() || 'screenshot';
+  return base.replace(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-/i, '');
 }
 
 function signedInr(val) {
@@ -76,8 +90,21 @@ export default function TradingJournalPage() {
   const [lessonsLearned, setLessonsLearned] = useState('');
   const [shareWithEducator, setShareWithEducator] = useState(false);
   const [attachments, setAttachments] = useState([]);
+  const [existingAttachments, setExistingAttachments] = useState([]);
   const [uploadingFile, setUploadingFile] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState({
+    state: 'idle',
+    fileName: '',
+    progress: 0,
+    message: '',
+  });
   const [saving, setSaving] = useState(false);
+
+  // Review / Screenshot Viewer modal state
+  const [reviewEntry, setReviewEntry] = useState(null);
+  const [reviewImages, setReviewImages] = useState([]);
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const [reviewError, setReviewError] = useState('');
 
   const loadJournal = useCallback(async () => {
     const qs = new URLSearchParams();
@@ -122,6 +149,18 @@ export default function TradingJournalPage() {
     }
   }, [dateOlderThan30Days, shareWithEducator]);
 
+  function revokePreviewUrls(list) {
+    list.forEach((a) => {
+      if (a?.previewUrl) {
+        try {
+          URL.revokeObjectURL(a.previewUrl);
+        } catch {
+          // Ignore cleanup errors cleanly.
+        }
+      }
+    });
+  }
+
   function openNewModal() {
     setEditingEntry(null);
     setSymbol('');
@@ -143,7 +182,10 @@ export default function TradingJournalPage() {
     setMistakes('');
     setLessonsLearned('');
     setShareWithEducator(false);
+    revokePreviewUrls(attachments);
     setAttachments([]);
+    setExistingAttachments([]);
+    setUploadStatus({ state: 'idle', fileName: '', progress: 0, message: '' });
     setModalOpen(true);
   }
 
@@ -165,30 +207,133 @@ export default function TradingJournalPage() {
     setMistakes(entry.mistakes || '');
     setLessonsLearned(entry.lessonsLearned || '');
     setShareWithEducator(Boolean(entry.isSharedWithEducator));
+    revokePreviewUrls(attachments);
     setAttachments([]);
+    setExistingAttachments(entry.attachments || []);
+    setUploadStatus({ state: 'idle', fileName: '', progress: 0, message: '' });
     setModalOpen(true);
+  }
+
+  async function openReviewModal(entry) {
+    setReviewEntry(entry);
+    setReviewImages([]);
+    setReviewError('');
+    const list = entry?.attachments || [];
+    if (list.length === 0) {
+      setReviewLoading(false);
+      return;
+    }
+    setReviewLoading(true);
+    try {
+      const resolved = await Promise.all(
+        list.map(async (att) => {
+          try {
+            const res = await apiRequest(
+              `/files/presign-download?key=${encodeURIComponent(att.s3Key)}`,
+              { fresh: true }
+            );
+            return {
+              ...att,
+              downloadUrl: res.downloadUrl || '',
+              fileName: getKeyFileName(att.s3Key),
+              error: '',
+            };
+          } catch (err) {
+            return {
+              ...att,
+              downloadUrl: '',
+              fileName: getKeyFileName(att.s3Key),
+              error: err.message || 'Could not load screenshot.',
+            };
+          }
+        })
+      );
+      setReviewImages(resolved);
+    } catch (err) {
+      setReviewError(err.message || 'Could not load uploaded screenshots.');
+    } finally {
+      setReviewLoading(false);
+    }
   }
 
   async function handleScreenshotUpload(file) {
     if (!file) return;
+    if (existingAttachments.length + attachments.length >= 4) {
+      setUploadStatus({
+        state: 'error',
+        fileName: file.name,
+        progress: 0,
+        message: 'Maximum 4 chart screenshots per journal entry.',
+      });
+      setErrorMsg('You can attach up to 4 chart screenshots per journal entry.');
+      return;
+    }
     setUploadingFile(true);
     setErrorMsg('');
+    setUploadStatus({
+      state: 'uploading',
+      fileName: file.name,
+      progress: 0,
+      message: 'Preparing upload…',
+    });
     try {
-      const uploaded = await uploadFileWithPresign(file, 'journal');
+      const uploaded = await uploadFileWithPresign(file, 'journal', {
+        onProgress: (pct) => {
+          setUploadStatus({
+            state: 'uploading',
+            fileName: file.name,
+            progress: pct,
+            message: pct >= 99 ? 'Saving to cloud bucket…' : 'Uploading image…',
+          });
+        },
+      });
+      const s3Key = typeof uploaded === 'string' ? uploaded : uploaded?.s3Key;
+      if (!s3Key) {
+        throw new Error('Upload succeeded but no file key was returned.');
+      }
+      const previewUrl = file.type?.startsWith('image/') ? URL.createObjectURL(file) : '';
       setAttachments((prev) => [
         ...prev,
         {
-          s3Key: uploaded.s3Key,
-          mimeType: uploaded.mimeType,
-          sizeBytes: uploaded.sizeBytes,
-          fileName: uploaded.fileName,
+          s3Key,
+          mimeType: file.type || 'image/png',
+          sizeBytes: file.size,
+          fileName: file.name,
+          previewUrl,
         },
       ]);
+      setUploadStatus({
+        state: 'success',
+        fileName: file.name,
+        progress: 100,
+        message: 'Uploaded — click Save Journal Entry to attach it.',
+      });
     } catch (err) {
-      setErrorMsg(err.message || 'Could not upload chart screenshot.');
+      const message = err.message || 'Could not upload chart screenshot.';
+      setUploadStatus({
+        state: 'error',
+        fileName: file.name,
+        progress: 100,
+        message,
+      });
+      setErrorMsg(message);
     } finally {
       setUploadingFile(false);
     }
+  }
+
+  function removePendingAttachment(index) {
+    setAttachments((prev) => {
+      const target = prev[index];
+      if (target?.previewUrl) {
+        try {
+          URL.revokeObjectURL(target.previewUrl);
+        } catch {
+          // Ignore cleanup errors cleanly.
+        }
+      }
+      return prev.filter((_, i) => i !== index);
+    });
   }
 
   async function handleSave(e) {
@@ -232,6 +377,8 @@ export default function TradingJournalPage() {
         await apiRequest('/journal', { method: 'POST', body: payload });
         setNotice('Trade logged to your journal.');
       }
+      revokePreviewUrls(attachments);
+      setAttachments([]);
       setModalOpen(false);
       await loadJournal();
     } catch (err) {
@@ -455,44 +602,49 @@ export default function TradingJournalPage() {
                 </p>
               ) : (
                 <div className={jrn.tableWrap}>
-                  <table className={jrn.table}>
+                  <table className={`${jrn.table} ${jrn.logbookTable}`}>
                     <thead>
                       <tr>
                         <th>Date &amp; Symbol</th>
                         <th>Setup &amp; Style</th>
                         <th>Plan (Entry / SL / Target)</th>
-                        <th>Result (Self-reported)</th>
+                        <th>Result</th>
+                        <th className={jrn.centerCell}>Charts</th>
                         <th>Privacy</th>
-                        <th>Actions</th>
+                        <th className={jrn.actionsCell}>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {entriesPg.pageItems.map((entry) => (
                         <tr key={entry.id}>
-                          <td>
+                          <td className={jrn.nowrap}>
                             <strong>
                               {entry.exchange}:{entry.symbol}
                             </strong>
-                            <div className={ui.muted} style={{ fontSize: '0.78rem' }}>
+                            <div className={ui.muted} style={{ fontSize: '0.78rem', marginTop: '3px' }}>
                               {new Date(entry.tradeDate).toLocaleDateString('en-IN')} ·{' '}
                               {entry.direction}
                             </div>
                           </td>
                           <td>
-                            <div>{entry.setupName}</div>
-                            <span className={`${ui.badge} ${ui.badgeOutline}`}>{entry.style}</span>
+                            <div className={jrn.setupTitle}>{entry.setupName}</div>
+                            <span className={`${ui.badge} ${ui.badgeOutline} ${jrn.badgeNoWrap}`}>
+                              {entry.style}
+                            </span>
                           </td>
-                          <td className="tabular">
-                            <div>
+                          <td className={`tabular ${jrn.nowrap}`}>
+                            <div style={{ fontWeight: 500 }}>
                               Entry {entry.entryPrice} · SL {entry.stopLoss} · Tgt {entry.targetPrice}
                             </div>
-                            <div className={ui.muted} style={{ fontSize: '0.78rem' }}>
+                            <div className={ui.muted} style={{ fontSize: '0.78rem', marginTop: '3px' }}>
                               Qty {entry.quantity} · R:R 1:{entry.plannedRiskReward}
                             </div>
                           </td>
-                          <td className="tabular">
+                          <td className={`tabular ${jrn.nowrap}`}>
                             {entry.resultStatus === 'OPEN' ? (
-                              <span className={`${ui.badge} ${ui.badgeOutline}`}>OPEN</span>
+                              <span className={`${ui.badge} ${ui.badgeOutline} ${jrn.badgeNoWrap}`}>
+                                OPEN
+                              </span>
                             ) : (
                               <div>
                                 <span
@@ -506,28 +658,58 @@ export default function TradingJournalPage() {
                                 >
                                   {signedInr(entry.realisedPnlInr)}
                                 </span>
-                                <div className={ui.muted} style={{ fontSize: '0.76rem' }}>
+                                <div className={ui.muted} style={{ fontSize: '0.76rem', marginTop: '3px' }}>
                                   {entry.resultStatus} · Exit {entry.exitPrice}
                                 </div>
                               </div>
                             )}
                           </td>
-                          <td>
+                          <td className={jrn.centerCell}>
+                            {entry.attachments?.length > 0 ? (
+                              <button
+                                type="button"
+                                onClick={() => openReviewModal(entry)}
+                                className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
+                                style={{ whiteSpace: 'nowrap' }}
+                              >
+                                <ImageIcon size={14} aria-hidden="true" />
+                                <span>
+                                  {entry.attachments.length}{' '}
+                                  {entry.attachments.length === 1 ? 'chart' : 'charts'}
+                                </span>
+                              </button>
+                            ) : (
+                              <span className={ui.muted}>—</span>
+                            )}
+                          </td>
+                          <td className={jrn.nowrap}>
                             {!entry.canShare ? (
-                              <span className={`${ui.badge} ${ui.badgeOutline}`}>
+                              <span className={`${ui.badge} ${ui.badgeOutline} ${jrn.badgeNoWrap}`}>
                                 <Lock size={12} aria-hidden="true" />
                                 <span>Private (&lt;30d)</span>
                               </span>
                             ) : entry.isSharedWithEducator ? (
-                              <span className={`${ui.badge} ${ui.badgeSuccess}`}>
+                              <span
+                                className={`${ui.badge} ${ui.badgeSuccess} ${jrn.badgeNoWrap}`}
+                                title="Shared with your course educator"
+                              >
                                 Shared w/ Educator
                               </span>
                             ) : (
-                              <span className={`${ui.badge} ${ui.badgeOutline}`}>Private</span>
+                              <span className={`${ui.badge} ${ui.badgeOutline} ${jrn.badgeNoWrap}`}>
+                                Private
+                              </span>
                             )}
                           </td>
-                          <td>
-                            <div style={{ display: 'flex', gap: '6px' }}>
+                          <td className={jrn.actionsCell}>
+                            <div className={jrn.actionsRow}>
+                              <button
+                                type="button"
+                                onClick={() => openReviewModal(entry)}
+                                className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
+                              >
+                                Review
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => openEditModal(entry)}
@@ -538,7 +720,7 @@ export default function TradingJournalPage() {
                               <button
                                 type="button"
                                 onClick={() => handleDelete(entry.id)}
-                                className={`${ui.btn} ${ui.btnDanger} ${ui.btnSm}`}
+                                className={`${ui.btn} ${ui.btnDanger} ${ui.btnSm} ${jrn.iconActionBtn}`}
                                 aria-label={`Delete ${entry.symbol} entry`}
                               >
                                 <Trash size={14} />
@@ -741,17 +923,123 @@ export default function TradingJournalPage() {
                     <div className={ui.field}>
                       <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
                         <UploadSimple size={16} />
-                        <span>{uploadingFile ? 'Uploading screenshot…' : 'Attach chart screenshot (PNG/JPEG)'}</span>
+                        <span>
+                          {uploadingFile
+                            ? 'Uploading screenshot…'
+                            : 'Attach chart screenshot (PNG/JPEG/WebP, max 4)'}
+                        </span>
                         <input
                           type="file"
                           accept="image/png,image/jpeg,image/webp"
                           style={{ display: 'none' }}
-                          onChange={(e) => handleScreenshotUpload(e.target.files?.[0])}
+                          disabled={uploadingFile || existingAttachments.length + attachments.length >= 4}
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            e.target.value = '';
+                            handleScreenshotUpload(f);
+                          }}
                         />
                       </label>
+
+                      {uploadStatus.state !== 'idle' && (
+                        <div
+                          className={`${jrn.uploadStatusCard} ${
+                            uploadStatus.state === 'uploading'
+                              ? jrn.uploadStatusUploading
+                              : uploadStatus.state === 'success'
+                              ? jrn.uploadStatusSuccess
+                              : jrn.uploadStatusError
+                          }`}
+                          role={uploadStatus.state === 'error' ? 'alert' : 'status'}
+                          aria-live="polite"
+                        >
+                          <div className={jrn.uploadStatusTop}>
+                            <span className={jrn.uploadStatusName} title={uploadStatus.fileName}>
+                              {uploadStatus.state === 'success' && (
+                                <Check size={14} weight="bold" aria-hidden="true" />
+                              )}
+                              {uploadStatus.state === 'error' && (
+                                <X size={14} weight="bold" aria-hidden="true" />
+                              )}
+                              <span>
+                                {uploadStatus.state === 'uploading'
+                                  ? `Uploading ${uploadStatus.fileName}…`
+                                  : uploadStatus.state === 'success'
+                                  ? `Uploaded: ${uploadStatus.fileName}`
+                                  : `Failed: ${uploadStatus.fileName}`}
+                              </span>
+                            </span>
+                            <span className="tabular">
+                              {uploadStatus.state === 'error'
+                                ? 'Error'
+                                : `${uploadStatus.progress}%`}
+                            </span>
+                          </div>
+
+                          <div
+                            className={jrn.uploadTrack}
+                            role="progressbar"
+                            aria-label="Chart screenshot upload status"
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={uploadStatus.state === 'error' ? 0 : uploadStatus.progress}
+                          >
+                            <div
+                              className={`${jrn.uploadFill} ${
+                                uploadStatus.state === 'uploading'
+                                  ? jrn.uploadFillUploading
+                                  : uploadStatus.state === 'success'
+                                  ? jrn.uploadFillSuccess
+                                  : jrn.uploadFillError
+                              }`}
+                              style={{ width: `${uploadStatus.progress}%` }}
+                            />
+                          </div>
+
+                          <div className={jrn.uploadHint}>{uploadStatus.message}</div>
+                        </div>
+                      )}
+
+                      {existingAttachments.length > 0 && editingEntry && (
+                        <div style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+                          <span className={ui.muted} style={{ fontSize: '0.8rem' }}>
+                            {existingAttachments.length} saved screenshot(s) attached
+                          </span>
+                          <button
+                            type="button"
+                            className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
+                            onClick={() => openReviewModal(editingEntry)}
+                          >
+                            <ImageIcon size={14} aria-hidden="true" />
+                            <span>View saved charts</span>
+                          </button>
+                        </div>
+                      )}
+
                       {attachments.length > 0 && (
-                        <div className={ui.muted} style={{ fontSize: '0.8rem' }}>
-                          {attachments.length} screenshot(s) ready to attach
+                        <div className={jrn.thumbGrid}>
+                          {attachments.map((att, idx) => (
+                            <div key={att.s3Key} className={jrn.thumbCard}>
+                              {att.previewUrl ? (
+                                <img
+                                  src={att.previewUrl}
+                                  alt={att.fileName || 'Uploaded chart screenshot'}
+                                  className={jrn.thumbImg}
+                                />
+                              ) : null}
+                              <button
+                                type="button"
+                                className={jrn.thumbRemove}
+                                aria-label={`Remove ${att.fileName || 'screenshot'}`}
+                                onClick={() => removePendingAttachment(idx)}
+                              >
+                                <X size={13} aria-hidden="true" />
+                              </button>
+                              <div className={jrn.thumbMeta} title={att.fileName}>
+                                {att.fileName || 'Screenshot'} · {formatFileSize(att.sizeBytes)}
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       )}
                     </div>
@@ -775,10 +1063,139 @@ export default function TradingJournalPage() {
                       </span>
                     </label>
 
-                    <button type="submit" className={`${ui.btn} ${ui.btnPrimary}`} disabled={saving}>
+                    <button type="submit" className={`${ui.btn} ${ui.btnPrimary}`} disabled={saving || uploadingFile}>
                       {saving ? 'Saving…' : 'Save Journal Entry'}
                     </button>
                   </form>
+                </Dialog.Content>
+              </Dialog.Portal>
+            </Dialog.Root>
+
+            {/* Review Trade & Uploaded Screenshots Dialog */}
+            <Dialog.Root
+              open={Boolean(reviewEntry)}
+              onOpenChange={(open) => {
+                if (!open) {
+                  setReviewEntry(null);
+                  setReviewImages([]);
+                  setReviewError('');
+                }
+              }}
+            >
+              <Dialog.Portal>
+                <Dialog.Overlay className={ui.dialogOverlay} />
+                <Dialog.Content className={`${ui.dialogContent} ${jrn.wideDialog}`}>
+                  {reviewEntry && (
+                    <>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', marginBottom: '14px' }}>
+                        <div>
+                          <Dialog.Title style={{ margin: 0, fontSize: '1.3rem' }}>
+                            {reviewEntry.exchange}:{reviewEntry.symbol} — Trade Review
+                          </Dialog.Title>
+                          <div className={ui.muted} style={{ fontSize: '0.82rem', marginTop: '2px' }}>
+                            {new Date(reviewEntry.tradeDate).toLocaleDateString('en-IN')} ·{' '}
+                            {reviewEntry.style} · {reviewEntry.direction} · {reviewEntry.setupName}
+                          </div>
+                        </div>
+                        <Dialog.Close asChild>
+                          <button type="button" className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`} aria-label="Close review">
+                            <X size={15} />
+                          </button>
+                        </Dialog.Close>
+                      </div>
+
+                      <div className={jrn.reviewMetaGrid}>
+                        <div className={jrn.reviewMetaBox}>
+                          <span className={jrn.reviewMetaLabel}>Execution Plan</span>
+                          <span className="tabular">
+                            Entry {reviewEntry.entryPrice} · SL {reviewEntry.stopLoss} · Tgt {reviewEntry.targetPrice}
+                            {reviewEntry.exitPrice !== null && reviewEntry.exitPrice !== undefined
+                              ? ` · Exit ${reviewEntry.exitPrice}`
+                              : ''}
+                          </span>
+                        </div>
+                        <div className={jrn.reviewMetaBox}>
+                          <span className={jrn.reviewMetaLabel}>Outcome (Self-reported)</span>
+                          <span className="tabular">
+                            {reviewEntry.resultStatus === 'OPEN'
+                              ? `OPEN · Qty ${reviewEntry.quantity} · R:R 1:${reviewEntry.plannedRiskReward}`
+                              : `${signedInr(reviewEntry.realisedPnlInr)} (${reviewEntry.resultStatus}) · R:R 1:${reviewEntry.plannedRiskReward}`}
+                          </span>
+                        </div>
+                        <div className={jrn.reviewMetaBox}>
+                          <span className={jrn.reviewMetaLabel}>Entry Reasoning</span>
+                          <span>{reviewEntry.entryReason}</span>
+                        </div>
+                        <div className={jrn.reviewMetaBox}>
+                          <span className={jrn.reviewMetaLabel}>Lessons &amp; Exit Notes</span>
+                          <span>
+                            {reviewEntry.lessonsLearned || reviewEntry.exitReason || 'Not documented yet.'}
+                          </span>
+                        </div>
+                      </div>
+
+                      {reviewEntry.mistakes && (
+                        <div className={jrn.reviewMetaBox} style={{ marginBottom: '14px' }}>
+                          <span className={jrn.reviewMetaLabel}>Mistakes Tagged</span>
+                          <span>{reviewEntry.mistakes}</span>
+                        </div>
+                      )}
+
+                      <div>
+                        <h3 style={{ fontSize: '1.02rem', margin: '0 0 6px' }}>
+                          Uploaded Chart Screenshots ({reviewEntry.attachments?.length || 0})
+                        </h3>
+                        {reviewError && (
+                          <div className={ui.errorBox} role="alert">
+                            {reviewError}
+                          </div>
+                        )}
+                        {reviewLoading ? (
+                          <p className={ui.muted} style={{ marginBottom: 0 }}>
+                            Loading signed screenshot links…
+                          </p>
+                        ) : !reviewEntry.attachments?.length ? (
+                          <p className={ui.muted} style={{ marginBottom: 0 }}>
+                            No chart screenshots attached to this trade yet. Click Edit to upload up to 4 charts.
+                          </p>
+                        ) : (
+                          <div className={jrn.reviewGallery}>
+                            {reviewImages.map((img) => (
+                              <div key={img.s3Key} className={jrn.reviewImageCard}>
+                                {img.downloadUrl ? (
+                                  <img
+                                    src={img.downloadUrl}
+                                    alt={img.fileName || 'Trade chart screenshot'}
+                                    className={jrn.reviewImage}
+                                  />
+                                ) : (
+                                  <div style={{ padding: '18px', fontSize: '0.86rem', color: 'var(--color-danger)' }}>
+                                    {img.error || 'Could not load image preview.'}
+                                  </div>
+                                )}
+                                <div className={jrn.reviewImageFoot}>
+                                  <span>
+                                    {img.fileName} · {formatFileSize(img.sizeBytes)}
+                                  </span>
+                                  {img.downloadUrl && (
+                                    <a
+                                      href={img.downloadUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className={`${ui.btn} ${ui.btnSecondary} ${ui.btnSm}`}
+                                    >
+                                      <span>Open full size</span>
+                                      <ArrowSquareOut size={14} aria-hidden="true" />
+                                    </a>
+                                  )}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </Dialog.Content>
               </Dialog.Portal>
             </Dialog.Root>
