@@ -218,9 +218,35 @@ export default function HomeClient({
 
   const totalCoursesCount = courses.length || allTracks.reduce((sum, t) => sum + t.courseCount, 0);
 
+  useEffect(() => {
+    if (!homeConfig || typeof window === 'undefined') return;
+    let pendingId = '';
+    try {
+      pendingId = window.sessionStorage.getItem('pd_pending_section') || '';
+      if (pendingId) window.sessionStorage.removeItem('pd_pending_section');
+    } catch {
+      pendingId = '';
+    }
+    const rawHash = window.location.hash ? window.location.hash.slice(1) : '';
+    const targetId = pendingId || rawHash;
+    if (!targetId) return;
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    const target = document.getElementById(targetId);
+    if (target) {
+      requestAnimationFrame(() => {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  }, [homeConfig]);
+
   function handleCtaClick(event, href) {
     if (href && href.startsWith('#')) {
       event.preventDefault();
+      if (window.location.hash) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
       const id = href.slice(1);
       const target = document.getElementById(id);
       if (target) {
@@ -279,23 +305,46 @@ export default function HomeClient({
             <div>
               <h1>{hero.headline}</h1>
               <div className={s.heroActions}>
-                <a
-                  href={hero.primaryCtaHref}
-                  onClick={(e) => handleCtaClick(e, hero.primaryCtaHref)}
-                  className={`${s.btn} ${s.btnPurple}`}
-                >
-                  {hero.primaryCtaLabel}
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M5 12h14M13 6l6 6-6 6" />
-                  </svg>
-                </a>
-                <a
-                  href={hero.secondaryCtaHref}
-                  onClick={(e) => handleCtaClick(e, hero.secondaryCtaHref)}
-                  className={`${s.btn} ${s.btnGhost}`}
-                >
-                  {hero.secondaryCtaLabel}
-                </a>
+                {hero.primaryCtaHref?.startsWith('#') ? (
+                  <button
+                    type="button"
+                    onClick={(e) => handleCtaClick(e, hero.primaryCtaHref)}
+                    className={`${s.btn} ${s.btnPurple}`}
+                  >
+                    {hero.primaryCtaLabel}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </button>
+                ) : (
+                  <a
+                    href={hero.primaryCtaHref}
+                    onClick={(e) => handleCtaClick(e, hero.primaryCtaHref)}
+                    className={`${s.btn} ${s.btnPurple}`}
+                  >
+                    {hero.primaryCtaLabel}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </a>
+                )}
+                {hero.secondaryCtaHref?.startsWith('#') ? (
+                  <button
+                    type="button"
+                    onClick={(e) => handleCtaClick(e, hero.secondaryCtaHref)}
+                    className={`${s.btn} ${s.btnGhost}`}
+                  >
+                    {hero.secondaryCtaLabel}
+                  </button>
+                ) : (
+                  <a
+                    href={hero.secondaryCtaHref}
+                    onClick={(e) => handleCtaClick(e, hero.secondaryCtaHref)}
+                    className={`${s.btn} ${s.btnGhost}`}
+                  >
+                    {hero.secondaryCtaLabel}
+                  </a>
+                )}
               </div>
             </div>
 

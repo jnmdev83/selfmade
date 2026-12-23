@@ -98,8 +98,20 @@ export default function TopBar({
 
   const scrollToHomeSection = (e, sectionId) => {
     setMobileOpen(false);
-    if (!isHome || !sectionId) return;
-    e.preventDefault();
+    if (!sectionId) return;
+    if (e) e.preventDefault();
+    if (!isHome) {
+      try {
+        window.sessionStorage.setItem('pd_pending_section', sectionId);
+      } catch {
+        // Ignore storage restrictions cleanly.
+      }
+      router.push('/');
+      return;
+    }
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
     const target = document.getElementById(sectionId);
     if (target) {
       target.scrollIntoView({ behavior: 'smooth' });
@@ -132,7 +144,18 @@ export default function TopBar({
 
         <nav aria-label="Primary navigation" className={styles.navLinks}>
           {visibleNavLinks.map((lnk) => {
-            const href = isHome && lnk.sectionId ? `#${lnk.sectionId}` : lnk.href;
+            if (lnk.sectionId) {
+              return (
+                <button
+                  key={`${lnk.label}-${lnk.sectionId}`}
+                  type="button"
+                  onClick={(e) => scrollToHomeSection(e, lnk.sectionId)}
+                  className={styles.navLink}
+                >
+                  {lnk.label}
+                </button>
+              );
+            }
             const active =
               lnk.matchPrefix &&
               (pathname?.startsWith(lnk.matchPrefix) ||
@@ -140,8 +163,7 @@ export default function TopBar({
             return (
               <Link
                 key={`${lnk.label}-${lnk.href}`}
-                href={href}
-                onClick={lnk.sectionId ? (e) => scrollToHomeSection(e, lnk.sectionId) : undefined}
+                href={lnk.href}
                 className={`${styles.navLink} ${active ? styles.navLinkActive : ''}`}
               >
                 {lnk.label}
@@ -222,17 +244,19 @@ export default function TopBar({
               <Link href="/login" className={`${styles.btn} ${styles.btnGhost}`}>
                 {header.loginLabel}
               </Link>
-              <Link
-                href={isHome && header.startCtaHref.startsWith('/#') ? header.startCtaHref.slice(1) : header.startCtaHref}
-                onClick={
-                  header.startCtaHref.startsWith('#') || header.startCtaHref.startsWith('/#')
-                    ? (e) => scrollToHomeSection(e, header.startCtaHref.replace(/^\/?#/, ''))
-                    : undefined
-                }
-                className={`${styles.btn} ${styles.btnPurple}`}
-              >
-                {header.startCtaLabel}
-              </Link>
+              {header.startCtaHref.startsWith('#') || header.startCtaHref.startsWith('/#') ? (
+                <button
+                  type="button"
+                  onClick={(e) => scrollToHomeSection(e, header.startCtaHref.replace(/^\/?#/, ''))}
+                  className={`${styles.btn} ${styles.btnPurple}`}
+                >
+                  {header.startCtaLabel}
+                </button>
+              ) : (
+                <Link href={header.startCtaHref} className={`${styles.btn} ${styles.btnPurple}`}>
+                  {header.startCtaLabel}
+                </Link>
+              )}
             </div>
           )}
         </div>
@@ -264,18 +288,23 @@ export default function TopBar({
           </form>
 
           {drawerLinks.map((lnk) => {
-            const href = isHome && lnk.sectionId ? `#${lnk.sectionId}` : lnk.href;
+            if (lnk.sectionId) {
+              return (
+                <button
+                  key={`dr-${lnk.label}-${lnk.sectionId}`}
+                  type="button"
+                  className={styles.mobileDrawerLinkBtn}
+                  onClick={(e) => scrollToHomeSection(e, lnk.sectionId)}
+                >
+                  {lnk.label}
+                </button>
+              );
+            }
             return (
               <Link
                 key={`dr-${lnk.label}-${lnk.href}`}
-                href={href}
-                onClick={(e) => {
-                  if (lnk.sectionId) {
-                    scrollToHomeSection(e, lnk.sectionId);
-                  } else {
-                    setMobileOpen(false);
-                  }
-                }}
+                href={lnk.href}
+                onClick={() => setMobileOpen(false)}
               >
                 {lnk.label}
               </Link>
