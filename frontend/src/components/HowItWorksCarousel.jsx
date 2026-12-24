@@ -1,42 +1,24 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Infinity as InfinityIcon,
+  Lightbulb,
+  PenNib,
+  TrendUp,
+} from '@phosphor-icons/react';
 import styles from './HowItWorksCarousel.module.css';
 
-function StepArtwork({ iconKey }) {
-  if (iconKey === 'chart') {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M3 19h18" />
-        <path d="M5 15l4.5-5.5 4 3.5L19 6" />
-        <path d="M15.5 6H19v3.5" />
-      </svg>
-    );
-  }
-  if (iconKey === 'journal') {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="4.5" y="3.5" width="15" height="17" rx="2.4" />
-        <path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4.5" />
-      </svg>
-    );
-  }
-  if (iconKey === 'repeat') {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" />
-        <path d="M3.5 4v4.5H8" />
-        <path d="M12 7.5V12l3 2" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4.5 5a2 2 0 0 1 2-2h13v16h-13a2 2 0 0 0-2 2z" />
-      <path d="M4.5 19V5" />
-      <path d="M9.5 8h6.5M9.5 12h4" />
-    </svg>
-  );
+const STEP_ICONS = {
+  book: Lightbulb,
+  chart: TrendUp,
+  journal: PenNib,
+  repeat: InfinityIcon,
+};
+
+function StepIcon({ iconKey }) {
+  const Icon = STEP_ICONS[iconKey] || Lightbulb;
+  return <Icon size="100%" weight="thin" aria-hidden="true" />;
 }
 
 const ART_THEMES = [
@@ -393,7 +375,7 @@ export default function HowItWorksCarousel({ section }) {
               >
                 <span className={styles.artOrb} aria-hidden="true" />
                 <span className={styles.artIcon} aria-hidden="true">
-                  <StepArtwork iconKey={step.iconKey} />
+                  <StepIcon iconKey={step.iconKey} />
                 </span>
                 <span className={styles.scrim} aria-hidden="true" />
 

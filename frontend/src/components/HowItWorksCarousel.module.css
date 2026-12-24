@@ -106,6 +106,7 @@
   will-change: transform, filter, opacity;
   background: #140d11;
   box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
     0 28px 56px -22px rgba(38, 15, 24, 0.45),
     0 8px 20px -10px rgba(38, 15, 24, 0.22);
 }
@@ -146,13 +147,13 @@
     linear-gradient(180deg, #4b3e37 0%, #241b17 58%, #0e0a09 100%);
 }
 
-/* Soft luminous sculptural orb inside each card */
+/* Soft luminous backdrop orb inside each card */
 .artOrb {
   position: absolute;
   left: 50%;
   top: 40%;
-  width: 196px;
-  height: 196px;
+  width: 184px;
+  height: 184px;
   border-radius: 999px;
   transform: translate(-50%, -50%);
   background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 56%, transparent 72%);
@@ -160,10 +161,10 @@
 }
 
 .themeSilver .artOrb {
-  background: radial-gradient(circle, rgba(38, 15, 24, 0.16) 0%, rgba(38, 15, 24, 0.06) 55%, transparent 72%);
+  background: radial-gradient(circle, rgba(38, 15, 24, 0.14) 0%, rgba(38, 15, 24, 0.04) 55%, transparent 72%);
 }
 
-/* Crisp oversized sculptural step icon floating in the upper canvas */
+/* Ultra-minimal thin-line icon centered in the upper canvas */
 .artIcon {
   position: absolute;
   left: 50%;
@@ -171,19 +172,20 @@
   width: 112px;
   height: 112px;
   transform: translate(-50%, -50%);
-  color: rgba(255, 255, 255, 0.9);
-  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.36));
+  color: rgba(255, 255, 255, 0.92);
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.28));
   pointer-events: none;
 }
 
 .artIcon svg {
   width: 100%;
   height: 100%;
+  display: block;
 }
 
 .themeSilver .artIcon {
   color: #241118;
-  filter: drop-shadow(0 16px 26px rgba(38, 15, 24, 0.22));
+  filter: drop-shadow(0 14px 22px rgba(38, 15, 24, 0.2));
 }
 
 /* Soft bottom scrim keeping 2-3 line bottom-left label razor-sharp */
@@ -259,8 +261,8 @@
     border-radius: 16px;
   }
   .artIcon {
-    width: 92px;
-    height: 92px;
+    width: 88px;
+    height: 88px;
   }
   .caption {
     left: 16px;
