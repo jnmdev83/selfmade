@@ -10,7 +10,6 @@ import Pagination, { usePagination } from '../../components/Pagination';
 import ProgrammesPageEditor from '../../components/ProgrammesPageEditor';
 import HomePageEditor from '../../components/HomePageEditor';
 import SiteConfigEditor from '../../components/SiteConfigEditor';
-import SeoConfigEditor from '../../components/SeoConfigEditor';
 import ListingPageConfigEditor from '../../components/ListingPageConfigEditor';
 import PracticeDrillsManager from '../../components/PracticeDrillsManager';
 import { useAuth } from '../../lib/auth-context';
@@ -456,9 +455,6 @@ export default function AdminConsolePage() {
                 </Tabs.Trigger>
                 <Tabs.Trigger value="site-config" className={cms.tabTrigger}>
                   Header &amp; Footer
-                </Tabs.Trigger>
-                <Tabs.Trigger value="seo" className={cms.tabTrigger}>
-                  SEO &amp; Sitemap
                 </Tabs.Trigger>
                 <Tabs.Trigger value="programmes-page" className={cms.tabTrigger}>
                   Programmes Page
@@ -1208,11 +1204,6 @@ export default function AdminConsolePage() {
               {/* Global Site / Header / Footer CMS Tab */}
               <Tabs.Content value="site-config">
                 <SiteConfigEditor onNotice={setNotice} onError={setErrorMsg} />
-              </Tabs.Content>
-
-              {/* SEO & Sitemap CMS Tab */}
-              <Tabs.Content value="seo">
-                <SeoConfigEditor onNotice={setNotice} onError={setErrorMsg} />
               </Tabs.Content>
 
               {/* Programmes Page CMS Tab */}

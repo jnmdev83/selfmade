@@ -12,6 +12,7 @@ const PROTECTED_PREFIXES = [
   '/revenue',
   '/mentor-profile',
   '/quality',
+  '/seo',
   '/admin',
 ];
 

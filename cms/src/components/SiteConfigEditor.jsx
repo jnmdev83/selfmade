@@ -236,7 +236,7 @@ export default function SiteConfigEditor({ onNotice, onError }) {
           </div>
           <div className={cms.field} style={{ justifyContent: 'flex-end' }}>
             <div className={cms.noticeBox} style={{ marginBottom: 0, fontSize: '0.82rem', padding: '10px 12px' }}>
-              HTML titles, meta descriptions, Open Graph share cards, canonical URLs, <code>robots.txt</code>, and <code>sitemap.xml</code> are managed in the <strong>SEO &amp; Sitemap</strong> tab.
+              HTML titles, meta descriptions, Open Graph share cards, canonical URLs, <code>robots.txt</code>, and <code>sitemap.xml</code> are managed in the <strong>SEO &amp; Sitemap</strong> sidebar page.
             </div>
           </div>
         </div>

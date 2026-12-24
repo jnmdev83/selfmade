@@ -37,6 +37,9 @@ const ROUTE_PREFETCH_MAP = {
     { path: '/quality/educator-applications' },
     { path: '/quality/courses' },
   ],
+  '/seo': [
+    { path: '/admin/seo' },
+  ],
   '/admin': [
     { path: '/admin/users?limit=30' },
     { path: '/categories', options: { skipAuthRefresh: true } },

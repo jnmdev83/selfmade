@@ -11,6 +11,7 @@ import {
   ChartBar,
   ClipboardText,
   CurrencyInr,
+  Globe,
   Handshake,
   IdentificationCard,
   List,
@@ -54,6 +55,7 @@ function getPendingSkeletonVariant(href) {
   if (href.startsWith('/revenue')) return 'revenue';
   if (href.startsWith('/mentor-profile')) return 'form';
   if (href.startsWith('/quality')) return 'tabs';
+  if (href.startsWith('/seo')) return 'form';
   if (href.startsWith('/admin')) return 'tabs';
   return 'table';
 }
@@ -149,7 +151,10 @@ export default function CmsShell({ children }) {
                         ? [{ href: '/quality', label: 'Quality Queue', icon: ShieldCheck }]
                         : []),
                       ...(isAdmin
-                        ? [{ href: '/admin', label: 'Platform Admin', icon: SlidersHorizontal }]
+                        ? [
+                            { href: '/admin', label: 'Platform Admin', icon: SlidersHorizontal },
+                            { href: '/seo', label: 'SEO & Sitemap', icon: Globe },
+                          ]
                         : []),
                     ],
                   },
