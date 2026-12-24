@@ -25,6 +25,7 @@ import {
   Clock,
   CornersOut,
   CornersIn,
+  DotsThree,
   Hand,
   Microphone,
   MicrophoneSlash,
@@ -468,6 +469,7 @@ function ZoomWebinarInterior({
   const [speakerMuted, setSpeakerMuted] = useState(false);
   const [draft, setDraft] = useState('');
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [raisedHands, setRaisedHands] = useState({});
   const [reactions, setReactions] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -909,15 +911,11 @@ function ZoomWebinarInterior({
       {/* Top Zoom Header */}
       <header className={styles.zoomHeader}>
         <div className={styles.zoomHeaderLeft}>
-          <Link href="/" className={styles.zoomBackBtn}>
-            <ArrowLeft size={14} aria-hidden="true" />
-            <span>Home</span>
+          <Link href="/" className={styles.zoomBackBtn} aria-label="Home">
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span className={styles.zoomBackLabel}>Home</span>
           </Link>
           <h1 className={styles.zoomTitle}>{webinar.title}</h1>
-          <span className={styles.livePill}>
-            <span className={styles.liveDot} aria-hidden="true" />
-            LIVE
-          </span>
           <span className={styles.timerChip}>{formatElapsed(elapsedSec)}</span>
         </div>
 
@@ -1415,9 +1413,11 @@ function ZoomWebinarInterior({
           </div>
 
           {micDevices.length > 0 && (
-            <label className={styles.audioSettingsRow}>
+            <label htmlFor="audio-mic-select" className={styles.audioSettingsRow}>
               <span className={styles.audioSettingsLabel}>Microphone</span>
               <select
+                id="audio-mic-select"
+                name="audioMic"
                 className={styles.audioSelect}
                 value={activeMicId}
                 onChange={(e) => handleSwitchMic(e.target.value)}
@@ -1432,9 +1432,11 @@ function ZoomWebinarInterior({
           )}
 
           {speakerDevices.length > 0 && (
-            <label className={styles.audioSettingsRow}>
+            <label htmlFor="audio-speaker-select" className={styles.audioSettingsRow}>
               <span className={styles.audioSettingsLabel}>Speaker</span>
               <select
+                id="audio-speaker-select"
+                name="audioSpeaker"
                 className={styles.audioSelect}
                 value={activeSpeakerId}
                 onChange={(e) => handleSwitchSpeaker(e.target.value)}
@@ -1514,13 +1516,16 @@ function ZoomWebinarInterior({
             title={isCameraEnabled ? 'Hide your video from everyone' : 'Show your video'}
           >
             {isCameraEnabled ? <VideoCamera size={19} /> : <VideoCameraSlash size={19} />}
-            <span>{isCameraEnabled ? 'Hide Video' : 'Show Video'}</span>
+            <span className={styles.labelDesktop}>
+              {isCameraEnabled ? 'Hide Video' : 'Show Video'}
+            </span>
+            <span className={styles.labelMobile}>Video</span>
           </button>
 
           {isHost && (
             <button
               type="button"
-              className={`${styles.dockBtn} ${
+              className={`${styles.dockBtn} ${styles.dockDesktopOnly} ${
                 isScreenShareEnabled ? styles.dockBtnShareActive : ''
               }`}
               onClick={toggleScreenShare}
@@ -1532,14 +1537,16 @@ function ZoomWebinarInterior({
 
           <button
             type="button"
-            className={`${styles.dockBtn} ${myHandRaised ? styles.dockBtnHandActive : ''}`}
+            className={`${styles.dockBtn} ${styles.dockDesktopOnly} ${
+              myHandRaised ? styles.dockBtnHandActive : ''
+            }`}
             onClick={toggleRaiseHand}
           >
             <Hand size={19} weight={myHandRaised ? 'fill' : 'regular'} />
             <span>{myHandRaised ? 'Lower' : 'Hand'}</span>
           </button>
 
-          <div className={styles.reactionWrap}>
+          <div className={`${styles.reactionWrap} ${styles.dockDesktopOnly}`}>
             {pickerOpen && (
               <div className={styles.reactionPicker} role="menu" aria-label="Send reaction">
                 {REACTION_EMOJIS.map((emoji) => (
@@ -1570,7 +1577,10 @@ function ZoomWebinarInterior({
             className={`${styles.dockBtn} ${
               panelOpen && activeTab === 'participants' ? styles.dockBtnActive : ''
             }`}
-            onClick={() => openPanelTab('participants')}
+            onClick={() => {
+              setMoreMenuOpen(false);
+              openPanelTab('participants');
+            }}
           >
             <Users size={19} />
             <span className={styles.dockBtnCount}>{participants.length}</span>
@@ -1582,12 +1592,109 @@ function ZoomWebinarInterior({
             className={`${styles.dockBtn} ${
               panelOpen && activeTab === 'chat' ? styles.dockBtnActive : ''
             }`}
-            onClick={() => openPanelTab('chat')}
+            onClick={() => {
+              setMoreMenuOpen(false);
+              openPanelTab('chat');
+            }}
           >
             <ChatCircleDots size={19} />
             {unreadCount > 0 && <span className={styles.dockUnreadDot} aria-hidden="true" />}
             <span>Chat</span>
           </button>
+
+          <div className={`${styles.moreWrap} ${styles.dockMobileOnly}`}>
+            {moreMenuOpen && (
+              <div className={styles.moreSheet} role="menu" aria-label="More meeting controls">
+                <div className={styles.moreEmojiRow}>
+                  {REACTION_EMOJIS.map((emoji) => (
+                    <button
+                      key={emoji}
+                      type="button"
+                      className={styles.reactionOption}
+                      onClick={() => {
+                        publishReaction(emoji);
+                        setMoreMenuOpen(false);
+                      }}
+                      aria-label={`React with ${emoji}`}
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+
+                <div className={styles.moreActionsGrid}>
+                  <button
+                    type="button"
+                    className={`${styles.moreActionBtn} ${
+                      myHandRaised ? styles.dockBtnHandActive : ''
+                    }`}
+                    onClick={() => {
+                      toggleRaiseHand();
+                      setMoreMenuOpen(false);
+                    }}
+                  >
+                    <Hand size={17} weight={myHandRaised ? 'fill' : 'regular'} />
+                    <span>{myHandRaised ? 'Lower hand' : 'Raise hand'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={styles.moreActionBtn}
+                    onClick={() => {
+                      setMoreMenuOpen(false);
+                      setAudioSettingsOpen(true);
+                    }}
+                  >
+                    <SlidersHorizontal size={17} />
+                    <span>Audio devices</span>
+                  </button>
+
+                  {isHost && (
+                    <button
+                      type="button"
+                      className={`${styles.moreActionBtn} ${
+                        isScreenShareEnabled ? styles.dockBtnShareActive : ''
+                      }`}
+                      onClick={() => {
+                        setMoreMenuOpen(false);
+                        toggleScreenShare();
+                      }}
+                    >
+                      <MonitorPlay size={17} />
+                      <span>{isScreenShareEnabled ? 'Stop share' : 'Share screen'}</span>
+                    </button>
+                  )}
+
+                  {isHost && (
+                    <button
+                      type="button"
+                      className={`${styles.moreActionBtn} ${styles.moreActionDanger}`}
+                      onClick={() => {
+                        setMoreMenuOpen(false);
+                        onEndAll();
+                      }}
+                      disabled={endingWebinar}
+                    >
+                      <PhoneDisconnect size={17} weight="fill" />
+                      <span>{endingWebinar ? 'Ending…' : 'End for all'}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+            <button
+              type="button"
+              className={`${styles.dockBtn} ${
+                moreMenuOpen || myHandRaised || isScreenShareEnabled ? styles.dockBtnActive : ''
+              }`}
+              onClick={() => setMoreMenuOpen((v) => !v)}
+              aria-expanded={moreMenuOpen}
+              aria-label="More controls"
+            >
+              <DotsThree size={21} weight="bold" />
+              <span>More</span>
+            </button>
+          </div>
         </div>
 
         <div className={styles.dockRight}>

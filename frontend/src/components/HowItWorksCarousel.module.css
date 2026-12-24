@@ -243,36 +243,74 @@
   transition: opacity 180ms ease;
 }
 
+.mobileDots {
+  display: none;
+}
+
+.mobileDot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(168, 59, 84, 0.22);
+  cursor: pointer;
+  transition: width 220ms ease, background-color 220ms ease;
+}
+
+.mobileDotActive {
+  width: 24px;
+  background: var(--color-primary);
+}
+
 @media (max-width: 768px) {
   .section {
-    padding: 50px 0 56px;
+    padding: 40px 0 36px;
   }
   .headWrap {
-    margin-bottom: 24px;
-    padding: 0 16px;
+    margin-bottom: 18px;
+    padding: 0 18px;
   }
   .stage {
-    height: 422px;
+    height: 396px;
+  }
+  .perspective {
+    perspective: 1000px;
   }
   .card {
-    top: 10px;
-    width: 246px;
-    height: 344px;
-    border-radius: 16px;
+    top: 12px;
+    width: 256px;
+    height: 352px;
+    border-radius: 22px;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+      0 22px 44px -20px rgba(38, 15, 24, 0.42),
+      0 6px 16px -8px rgba(38, 15, 24, 0.2);
+  }
+  .artOrb {
+    width: 156px;
+    height: 156px;
   }
   .artIcon {
-    width: 88px;
-    height: 88px;
+    width: 94px;
+    height: 94px;
   }
   .caption {
-    left: 16px;
-    right: 16px;
-    bottom: 16px;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
   }
   .titleLine {
-    font-size: 0.98rem;
+    font-size: 1.06rem;
   }
   .descLine {
-    font-size: 0.78rem;
+    font-size: 0.81rem;
+  }
+  .mobileDots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 2px;
   }
 }

@@ -41,10 +41,11 @@ function applyCardTransform(el, offset, isMobile) {
   const abs = Math.abs(offset);
   const sign = offset < 0 ? -1 : 1;
 
-  // Responsive arc coordinates with crisp dark gutters & gentle rainbow-crown bottom edge
-  const step1X = isMobile ? 222 : 292;
-  const step2X = isMobile ? 396 : 538;
-  const step3X = isMobile ? 540 : 748;
+  // Responsive arc coordinates: desktop unchanged; mobile uses a softly tucked deck peek
+  // so neighbor cards layer cleanly behind the hero card without jagged edge clipping.
+  const step1X = isMobile ? 192 : 292;
+  const step2X = isMobile ? 350 : 538;
+  const step3X = isMobile ? 490 : 748;
 
   let x = 0;
   let y = 0;
@@ -55,27 +56,27 @@ function applyCardTransform(el, offset, isMobile) {
 
   if (abs <= 1) {
     x = sign * abs * step1X;
-    y = abs * (isMobile ? 18 : 22);
-    scale = 1 - abs * (isMobile ? 0.16 : 0.14);
-    rotateY = -sign * abs * (isMobile ? 16 : 14);
-    brightness = 1 - abs * 0.1;
-    opacity = 1 - abs * 0.1;
+    y = abs * (isMobile ? 14 : 22);
+    scale = 1 - abs * (isMobile ? 0.14 : 0.14);
+    rotateY = -sign * abs * (isMobile ? 7 : 14);
+    brightness = 1 - abs * (isMobile ? 0.18 : 0.1);
+    opacity = 1 - abs * (isMobile ? 0.36 : 0.1);
   } else if (abs <= 2) {
     const t = abs - 1;
     x = sign * (step1X + t * (step2X - step1X));
-    y = (isMobile ? 18 : 22) + t * (isMobile ? 24 : 28);
-    scale = (isMobile ? 0.84 : 0.86) - t * (isMobile ? 0.14 : 0.15);
-    rotateY = -sign * ((isMobile ? 16 : 14) + t * 12);
-    brightness = 0.9 - t * 0.12;
-    opacity = isMobile ? Math.max(0, 0.88 - t * 0.78) : 0.9 - t * 0.24;
+    y = (isMobile ? 14 : 22) + t * (isMobile ? 20 : 28);
+    scale = 0.86 - t * (isMobile ? 0.14 : 0.15);
+    rotateY = -sign * ((isMobile ? 7 : 14) + t * (isMobile ? 6 : 12));
+    brightness = (isMobile ? 0.82 : 0.9) - t * 0.12;
+    opacity = isMobile ? Math.max(0, 0.64 - t * 0.64) : 0.9 - t * 0.24;
   } else {
     const t = Math.min(1, abs - 2);
     x = sign * (step2X + t * (step3X - step2X));
-    y = (isMobile ? 42 : 50) + t * 34;
+    y = (isMobile ? 34 : 50) + t * 34;
     scale = 0.71 - t * 0.12;
-    rotateY = -sign * (26 + t * 8);
+    rotateY = -sign * ((isMobile ? 13 : 26) + t * 8);
     brightness = Math.max(0.68, 0.78 - t * 0.1);
-    opacity = Math.max(0, (isMobile ? 0.1 : 0.66) - t * 0.9);
+    opacity = isMobile ? 0 : Math.max(0, 0.66 - t * 0.9);
   }
 
   const zIndex = Math.max(1, 20 - Math.round(abs * 5));
@@ -258,7 +259,7 @@ export default function HowItWorksCarousel({ section }) {
     drag.lastX = e.clientX;
     drag.lastTime = now;
 
-    const stride = isMobileRef.current ? 210 : 270;
+    const stride = isMobileRef.current ? 190 : 270;
     const nextPos = drag.startPos + -dx / stride;
     paintAll(nextPos);
 
@@ -389,6 +390,32 @@ export default function HowItWorksCarousel({ section }) {
           })}
         </div>
       </div>
+
+      {total > 1 && (
+        <div className={styles.mobileDots} role="tablist" aria-label="Carousel steps">
+          {steps.map((step, idx) => {
+            const isSelected = idx === activeIdx;
+            return (
+              <button
+                key={step.number || idx}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                aria-label={`Go to ${step.number} ${step.title}`}
+                className={`${styles.mobileDot} ${isSelected ? styles.mobileDotActive : ''}`}
+                onClick={() => {
+                  const base = Math.round(posRef.current);
+                  const currentLogical = ((base % total) + total) % total;
+                  let delta = idx - currentLogical;
+                  if (delta > total / 2) delta -= total;
+                  if (delta < -total / 2) delta += total;
+                  animateTo(base + delta);
+                }}
+              />
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }
