@@ -32,6 +32,7 @@ import {
   PaperPlaneTilt,
   PhoneDisconnect,
   ShieldCheck,
+  SlidersHorizontal,
   Smiley,
   SpeakerHigh,
   SpeakerSlash,
@@ -46,6 +47,22 @@ import HostProfileCard from '../../../components/HostProfileCard';
 import styles from './page.module.css';
 
 const REACTION_EMOJIS = ['👍', '👏', '❤️', '🔥', '🎯'];
+
+const LIVEKIT_OPTIONS = {
+  adaptiveStream: true,
+  dynacast: true,
+  audioCaptureDefaults: {
+    echoCancellation: true,
+    noiseSuppression: true,
+    autoGainControl: true,
+  },
+};
+
+const MIC_CONSTRAINTS = {
+  echoCancellation: true,
+  noiseSuppression: true,
+  autoGainControl: true,
+};
 
 function getInitials(name) {
   return (
@@ -100,48 +117,180 @@ function loadRazorpayScript() {
 
 /**
  * Direct LiveKit audio renderer replacing `<RoomAudioRenderer />`.
- * Avoids `display: none` throttling, enforces `setSubscribed(true)` on every remote
- * audio publication, retries `el.play()` on user gesture / unmute, and reports live
- * audio status (subscribed count, unmuted speakers, autoplay block) back to the UI.
+ * Keeps elements in a non-zero fixed layer (prevents mobile throttling), forces
+ * `setSubscribed(true)` on every remote audio publication, exposes a synchronous
+ * `unlockRef` so `el.play()` runs INSIDE the browser user-gesture turn, and tracks
+ * real `<audio>` element `.paused` state so subsequent room events never hide an
+ * active autoplay block.
  */
-function LiveAudioEngine({ speakerMuted, unlockSignal, onStatus }) {
+function LiveAudioEngine({ speakerMuted, unlockRef, onStatus }) {
   const room = useRoomContext();
   const containerRef = useRef(null);
   const attachedRef = useRef(new Map());
+  const speakerMutedRef = useRef(speakerMuted);
+  const blockedSidsRef = useRef(new Set());
+  const onStatusRef = useRef(onStatus);
+  onStatusRef.current = onStatus;
+  speakerMutedRef.current = speakerMuted;
 
-  const retryPlayback = useCallback(() => {
+  const computeAndEmitStatus = useCallback(() => {
     if (!room) return;
-    room.startAudio().catch(() => {});
-    for (const { el, track } of attachedRef.current.values()) {
-      el.muted = speakerMuted;
-      el.volume = speakerMuted ? 0 : 1;
-      track.setVolume(speakerMuted ? 0 : 1);
-      if (!speakerMuted) {
-        const p = el.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch(() => {});
+    let remoteAudioCount = 0;
+    let unmutedRemoteCount = 0;
+    let playingRemoteCount = 0;
+    let pausedRemoteCount = 0;
+    const muted = speakerMutedRef.current;
+
+    for (const participant of room.remoteParticipants.values()) {
+      for (const pub of participant.audioTrackPublications.values()) {
+        if (pub.kind !== Track.Kind.Audio) continue;
+        const track = pub.track;
+        if (!track || !pub.isSubscribed) continue;
+        remoteAudioCount += 1;
+        if (pub.isMuted) continue;
+        unmutedRemoteCount += 1;
+        const sid = pub.trackSid || track.sid || `${participant.identity}-${pub.source}`;
+        const entry = attachedRef.current.get(sid);
+        const isPaused = !entry || entry.el.paused || entry.el.ended;
+        if (isPaused) {
+          pausedRemoteCount += 1;
+        } else {
+          blockedSidsRef.current.delete(sid);
+          playingRemoteCount += 1;
         }
       }
     }
-  }, [room, speakerMuted]);
+
+    const autoplayBlocked =
+      !muted &&
+      (!room.canPlaybackAudio ||
+        blockedSidsRef.current.size > 0 ||
+        (pausedRemoteCount > 0 && unmutedRemoteCount > 0));
+
+    onStatusRef.current?.({
+      remoteAudioCount,
+      unmutedRemoteCount,
+      playingRemoteCount,
+      pausedRemoteCount,
+      autoplayBlocked,
+    });
+  }, [room]);
+
+  const unlockPlaybackNow = useCallback(
+    (forceUnmuted = null) => {
+      if (!room) return;
+      const muted = forceUnmuted !== null ? forceUnmuted : speakerMutedRef.current;
+      if (forceUnmuted !== null) {
+        speakerMutedRef.current = forceUnmuted;
+      }
+      if (!muted) {
+        try {
+          const startPromise = room.startAudio();
+          if (startPromise && typeof startPromise.then === 'function') {
+            startPromise
+              .then(() => computeAndEmitStatus())
+              .catch(() => {});
+          }
+        } catch {
+          // Ignore startAudio errors cleanly.
+        }
+      }
+
+      for (const participant of room.remoteParticipants.values()) {
+        for (const pub of participant.audioTrackPublications.values()) {
+          if (pub.kind !== Track.Kind.Audio) continue;
+          if (!pub.isSubscribed && typeof pub.setSubscribed === 'function') {
+            try {
+              pub.setSubscribed(true);
+            } catch {
+              // Ignore subscription permission errors cleanly.
+            }
+          }
+        }
+      }
+
+      for (const [sid, { el, track }] of attachedRef.current.entries()) {
+        el.muted = muted;
+        el.volume = muted ? 0 : 1;
+        try {
+          track.setVolume(muted ? 0 : 1);
+        } catch {
+          // Ignore volume errors cleanly.
+        }
+        if (!muted) {
+          try {
+            const p = el.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => {
+                blockedSidsRef.current.delete(sid);
+                computeAndEmitStatus();
+              }).catch(() => {
+                blockedSidsRef.current.add(sid);
+                computeAndEmitStatus();
+              });
+            }
+          } catch {
+            blockedSidsRef.current.add(sid);
+          }
+        }
+      }
+
+      computeAndEmitStatus();
+    },
+    [room, computeAndEmitStatus]
+  );
+
+  // Also trigger playback synchronously whenever a passive gesture happens and audio is paused.
+  const unlockIfPausedNow = useCallback(() => {
+    if (speakerMutedRef.current) return;
+    let needsUnlock = !room?.canPlaybackAudio || blockedSidsRef.current.size > 0;
+    if (!needsUnlock) {
+      for (const { el } of attachedRef.current.values()) {
+        if (el.paused || el.muted) {
+          needsUnlock = true;
+          break;
+        }
+      }
+    }
+    if (needsUnlock) {
+      unlockPlaybackNow(false);
+    }
+  }, [room, unlockPlaybackNow]);
 
   useEffect(() => {
-    if (unlockSignal > 0) {
-      retryPlayback();
-    }
-  }, [unlockSignal, retryPlayback]);
+    if (!unlockRef) return undefined;
+    unlockRef.current = {
+      unlock: unlockPlaybackNow,
+      unlockIfPaused: unlockIfPausedNow,
+    };
+    return () => {
+      unlockRef.current = null;
+    };
+  }, [unlockRef, unlockPlaybackNow, unlockIfPausedNow]);
 
   useEffect(() => {
     if (!room || !containerRef.current) return undefined;
     const container = containerRef.current;
     let disposed = false;
 
+    const detachEntry = (sid, entry) => {
+      if (entry.cleanup) {
+        entry.cleanup();
+      }
+      try {
+        entry.track.detach(entry.el);
+      } catch {
+        // Ignore detach cleanup errors cleanly.
+      }
+      entry.el.remove();
+      attachedRef.current.delete(sid);
+      blockedSidsRef.current.delete(sid);
+    };
+
     const syncTracks = () => {
       if (disposed) return;
       const activeSids = new Set();
-      let remoteAudioCount = 0;
-      let unmutedRemoteCount = 0;
-      let blocked = !room.canPlaybackAudio;
+      const muted = speakerMutedRef.current;
 
       for (const participant of room.remoteParticipants.values()) {
         for (const pub of participant.audioTrackPublications.values()) {
@@ -156,84 +305,92 @@ function LiveAudioEngine({ speakerMuted, unlockSignal, onStatus }) {
           const track = pub.track;
           if (!track || !pub.isSubscribed) continue;
 
-          remoteAudioCount += 1;
-          if (!pub.isMuted) unmutedRemoteCount += 1;
           const sid = pub.trackSid || track.sid || `${participant.identity}-${pub.source}`;
           activeSids.add(sid);
 
           let entry = attachedRef.current.get(sid);
           if (!entry || entry.track !== track) {
             if (entry) {
-              try {
-                entry.track.detach(entry.el);
-              } catch {
-                // Ignore detach cleanup errors cleanly.
-              }
-              entry.el.remove();
+              detachEntry(sid, entry);
             }
             const el = document.createElement('audio');
             el.autoplay = true;
             el.playsInline = true;
             el.setAttribute('playsinline', '');
+            el.setAttribute('webkit-playsinline', '');
             el.setAttribute('data-participant', participant.identity);
-            el.muted = speakerMuted;
-            el.volume = speakerMuted ? 0 : 1;
+            el.muted = muted;
+            el.volume = muted ? 0 : 1;
             container.appendChild(el);
             track.attach(el);
-            track.setVolume(speakerMuted ? 0 : 1);
-            entry = { el, track };
+            // Re-assert mute/volume AFTER attach() because attachToElement writes el.muted.
+            el.muted = muted;
+            el.volume = muted ? 0 : 1;
+            try {
+              track.setVolume(muted ? 0 : 1);
+            } catch {
+              // Ignore volume errors cleanly.
+            }
+
+            const handlePlaying = () => {
+              blockedSidsRef.current.delete(sid);
+              if (!disposed) computeAndEmitStatus();
+            };
+            const handlePause = () => {
+              if (!disposed) computeAndEmitStatus();
+            };
+            el.addEventListener('playing', handlePlaying);
+            el.addEventListener('pause', handlePause);
+            el.addEventListener('ended', handlePause);
+
+            entry = {
+              el,
+              track,
+              cleanup: () => {
+                el.removeEventListener('playing', handlePlaying);
+                el.removeEventListener('pause', handlePause);
+                el.removeEventListener('ended', handlePause);
+              },
+            };
             attachedRef.current.set(sid, entry);
           } else {
-            entry.el.muted = speakerMuted;
-            entry.el.volume = speakerMuted ? 0 : 1;
-            entry.track.setVolume(speakerMuted ? 0 : 1);
+            entry.el.muted = muted;
+            entry.el.volume = muted ? 0 : 1;
+            try {
+              entry.track.setVolume(muted ? 0 : 1);
+            } catch {
+              // Ignore volume errors cleanly.
+            }
           }
 
-          if (!speakerMuted && entry.el.paused) {
-            const playPromise = entry.el.play();
-            if (playPromise && typeof playPromise.then === 'function') {
-              playPromise
-                .then(() => {
-                  if (!disposed) {
-                    onStatus?.({
-                      remoteAudioCount,
-                      unmutedRemoteCount,
-                      autoplayBlocked: !room.canPlaybackAudio,
-                    });
-                  }
-                })
-                .catch(() => {
-                  blocked = true;
-                  if (!disposed) {
-                    onStatus?.({
-                      remoteAudioCount,
-                      unmutedRemoteCount,
-                      autoplayBlocked: true,
-                    });
-                  }
-                });
+          if (!muted && !pub.isMuted && entry.el.paused) {
+            try {
+              const playPromise = entry.el.play();
+              if (playPromise && typeof playPromise.then === 'function') {
+                playPromise
+                  .then(() => {
+                    blockedSidsRef.current.delete(sid);
+                    if (!disposed) computeAndEmitStatus();
+                  })
+                  .catch(() => {
+                    blockedSidsRef.current.add(sid);
+                    if (!disposed) computeAndEmitStatus();
+                  });
+              }
+            } catch {
+              blockedSidsRef.current.add(sid);
             }
           }
         }
       }
 
-      for (const [sid, entry] of attachedRef.current.entries()) {
+      for (const [sid, entry] of Array.from(attachedRef.current.entries())) {
         if (!activeSids.has(sid)) {
-          try {
-            entry.track.detach(entry.el);
-          } catch {
-            // Ignore detach cleanup errors cleanly.
-          }
-          entry.el.remove();
-          attachedRef.current.delete(sid);
+          detachEntry(sid, entry);
         }
       }
 
-      onStatus?.({
-        remoteAudioCount,
-        unmutedRemoteCount,
-        autoplayBlocked: blocked,
-      });
+      computeAndEmitStatus();
     };
 
     const events = [
@@ -250,24 +407,21 @@ function LiveAudioEngine({ speakerMuted, unlockSignal, onStatus }) {
       RoomEvent.TrackMuted,
       RoomEvent.TrackUnmuted,
       RoomEvent.AudioPlaybackStatusChanged,
+      RoomEvent.ActiveSpeakersChanged,
     ];
     events.forEach((ev) => room.on(ev, syncTracks));
     syncTracks();
+    const reconcileTimer = setInterval(syncTracks, 1500);
 
     return () => {
       disposed = true;
+      clearInterval(reconcileTimer);
       events.forEach((ev) => room.off(ev, syncTracks));
-      for (const entry of attachedRef.current.values()) {
-        try {
-          entry.track.detach(entry.el);
-        } catch {
-          // Ignore detach cleanup errors cleanly.
-        }
-        entry.el.remove();
+      for (const [sid, entry] of Array.from(attachedRef.current.entries())) {
+        detachEntry(sid, entry);
       }
-      attachedRef.current.clear();
     };
-  }, [room, speakerMuted, onStatus]);
+  }, [room, speakerMuted, computeAndEmitStatus]);
 
   return (
     <div
@@ -277,9 +431,9 @@ function LiveAudioEngine({ speakerMuted, unlockSignal, onStatus }) {
         position: 'fixed',
         bottom: 0,
         left: 0,
-        width: 0,
-        height: 0,
-        opacity: 0,
+        width: '1px',
+        height: '1px',
+        opacity: 0.001,
         overflow: 'hidden',
         pointerEvents: 'none',
       }}
@@ -323,14 +477,33 @@ function ZoomWebinarInterior({
   const [audioStatus, setAudioStatus] = useState({
     remoteAudioCount: 0,
     unmutedRemoteCount: 0,
+    playingRemoteCount: 0,
+    pausedRemoteCount: 0,
     autoplayBlocked: false,
   });
-  const [audioUnlockTick, setAudioUnlockTick] = useState(0);
+  const [audioSettingsOpen, setAudioSettingsOpen] = useState(false);
+  const [micDevices, setMicDevices] = useState([]);
+  const [speakerDevices, setSpeakerDevices] = useState([]);
+  const [activeMicId, setActiveMicId] = useState('');
+  const [activeSpeakerId, setActiveSpeakerId] = useState('');
+  const [micLevel, setMicLevel] = useState(0);
+  const [localMicOsMuted, setLocalMicOsMuted] = useState(false);
 
   const rootRef = useRef(null);
   const chatEndRef = useRef(null);
   const lastSeenMsgCountRef = useRef(0);
   const autoMediaStartedRef = useRef(false);
+  const audioUnlockRef = useRef(null);
+
+  const enableLocalMic = useCallback(async () => {
+    if (!localParticipant) return null;
+    try {
+      return await localParticipant.setMicrophoneEnabled(true, MIC_CONSTRAINTS);
+    } catch {
+      // Fallback for strict mobile/headset drivers that reject custom constraints.
+      return localParticipant.setMicrophoneEnabled(true);
+    }
+  }, [localParticipant]);
 
   useEffect(() => {
     if (initialDeviceError) setMediaError(initialDeviceError);
@@ -351,11 +524,11 @@ function ZoomWebinarInterior({
       const errors = [];
       if (initialMicOn) {
         try {
-          await localParticipant.setMicrophoneEnabled(true, {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-          });
+          const pub = await enableLocalMic();
+          const mst = pub?.track?.mediaStreamTrack;
+          if (mst?.readyState === 'ended') {
+            errors.push('Microphone stream ended. Check your headset or OS microphone settings.');
+          }
         } catch (err) {
           errors.push(`Microphone: ${err?.message || 'permission denied or unavailable'}`);
         }
@@ -371,21 +544,129 @@ function ZoomWebinarInterior({
         setMediaError(errors.join(' · '));
       }
     })();
-  }, [connectionState, localParticipant, initialMicOn, initialVideoOn]);
+  }, [connectionState, localParticipant, initialMicOn, initialVideoOn, enableLocalMic]);
 
-  // Attempt to unlock audio playback whenever a connected user interacts anywhere in the room.
-  const ensureAudioPlayback = useCallback(() => {
-    if (!canPlayAudio || audioStatus.autoplayBlocked) {
-      startAudio().catch(() => {});
-      setAudioUnlockTick((n) => n + 1);
+  // Monitor published local mic track for real energy level and OS/hardware mute state.
+  useEffect(() => {
+    if (!isMicrophoneEnabled || !localParticipant) {
+      setMicLevel(0);
+      setLocalMicOsMuted(false);
+      return undefined;
     }
-  }, [canPlayAudio, audioStatus.autoplayBlocked, startAudio]);
+    const pub = localParticipant.getTrackPublication(Track.Source.Microphone);
+    const mst = pub?.track?.mediaStreamTrack;
+    if (!mst) return undefined;
+
+    setLocalMicOsMuted(Boolean(mst.muted));
+    const onMute = () => setLocalMicOsMuted(true);
+    const onUnmute = () => setLocalMicOsMuted(false);
+    const onEnded = () => {
+      setLocalMicOsMuted(false);
+      setMediaError('Microphone stream ended. Check your headset or OS microphone settings.');
+    };
+    mst.addEventListener('mute', onMute);
+    mst.addEventListener('unmute', onUnmute);
+    mst.addEventListener('ended', onEnded);
+
+    let rafId = 0;
+    let ctx = null;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        ctx = new AudioCtx();
+        const source = ctx.createMediaStreamSource(new MediaStream([mst]));
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        let lastEmit = 0;
+        const sample = (now) => {
+          if (now - lastEmit > 90) {
+            analyser.getByteTimeDomainData(data);
+            let sum = 0;
+            for (let i = 0; i < data.length; i += 1) {
+              const v = (data[i] - 128) / 128;
+              sum += v * v;
+            }
+            const rms = Math.sqrt(sum / data.length);
+            setMicLevel(Math.min(100, Math.round(rms * 280)));
+            lastEmit = now;
+          }
+          rafId = requestAnimationFrame(sample);
+        };
+        rafId = requestAnimationFrame(sample);
+      }
+    } catch {
+      // Ignore AudioContext analyser errors cleanly on restricted browsers.
+    }
+
+    return () => {
+      mst.removeEventListener('mute', onMute);
+      mst.removeEventListener('unmute', onUnmute);
+      mst.removeEventListener('ended', onEnded);
+      if (rafId) cancelAnimationFrame(rafId);
+      if (ctx) {
+        ctx.close().catch(() => {});
+      }
+      setMicLevel(0);
+    };
+  }, [isMicrophoneEnabled, localParticipant]);
+
+  // Enumerate mic & speaker devices whenever audio settings open or mic turns on.
+  const refreshAudioDevices = useCallback(async () => {
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.enumerateDevices) return;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      setMicDevices(devices.filter((d) => d.kind === 'audioinput'));
+      setSpeakerDevices(devices.filter((d) => d.kind === 'audiooutput'));
+      if (room) {
+        setActiveMicId(room.getActiveDevice('audioinput') || '');
+        setActiveSpeakerId(room.getActiveDevice('audiooutput') || '');
+      }
+    } catch {
+      // Ignore enumerateDevices errors cleanly.
+    }
+  }, [room]);
+
+  useEffect(() => {
+    if (audioSettingsOpen) {
+      refreshAudioDevices();
+    }
+  }, [audioSettingsOpen, refreshAudioDevices]);
+
+  // Synchronously unlock audio playback inside the browser user-gesture event turn.
+  const ensureAudioPlayback = useCallback(() => {
+    audioUnlockRef.current?.unlockIfPaused?.();
+  }, []);
 
   const handleManualUnlockAudio = useCallback(() => {
     setSpeakerMuted(false);
+    audioUnlockRef.current?.unlock?.(false);
     startAudio().catch(() => {});
-    setAudioUnlockTick((n) => n + 1);
   }, [startAudio]);
+
+  const handleSwitchMic = async (deviceId) => {
+    if (!room || !deviceId) return;
+    setMediaError('');
+    try {
+      await room.switchActiveDevice('audioinput', deviceId);
+      setActiveMicId(deviceId);
+    } catch (err) {
+      setMediaError(`Could not switch microphone: ${err?.message || 'device unavailable'}`);
+    }
+  };
+
+  const handleSwitchSpeaker = async (deviceId) => {
+    if (!room || !deviceId) return;
+    setMediaError('');
+    try {
+      await room.switchActiveDevice('audiooutput', deviceId);
+      setActiveSpeakerId(deviceId);
+      audioUnlockRef.current?.unlock?.(false);
+    } catch (err) {
+      setMediaError(`Could not switch speaker: ${err?.message || 'unsupported on this browser'}`);
+    }
+  };
 
   // Track elapsed time since entering the live room
   useEffect(() => {
@@ -491,25 +772,19 @@ function ZoomWebinarInterior({
 
   const toggleMic = async () => {
     setMediaError('');
+    // Unlock remote `<audio>` synchronously inside this click gesture BEFORE awaiting getUserMedia.
+    audioUnlockRef.current?.unlockIfPaused?.();
     try {
       const nextEnabled = !isMicrophoneEnabled;
-      const pub = await localParticipant?.setMicrophoneEnabled(
-        nextEnabled,
-        nextEnabled
-          ? {
-              echoCancellation: true,
-              noiseSuppression: true,
-              autoGainControl: true,
-            }
-          : undefined
-      );
+      const pub = nextEnabled
+        ? await enableLocalMic()
+        : await localParticipant?.setMicrophoneEnabled(false);
       if (nextEnabled) {
         const trackState = pub?.track?.mediaStreamTrack?.readyState;
         if (trackState === 'ended') {
           setMediaError('Microphone stream ended. Check your headset or OS microphone settings.');
         }
       }
-      setAudioUnlockTick((n) => n + 1);
     } catch (err) {
       setMediaError(err?.message || 'Could not access microphone.');
     }
@@ -616,11 +891,18 @@ function ZoomWebinarInterior({
   const spotlightName = spotlightTrack?.participant?.name || webinar.host?.name || 'Host';
   const spotlightIsHost = parseParticipantRole(spotlightTrack?.participant) === 'host';
 
+  const audioBlocked = !speakerMuted && (!canPlayAudio || audioStatus.autoplayBlocked);
+
   return (
-    <div ref={rootRef} className={styles.lkRoot} onClickCapture={ensureAudioPlayback}>
+    <div
+      ref={rootRef}
+      className={styles.lkRoot}
+      onPointerDownCapture={ensureAudioPlayback}
+      onClickCapture={ensureAudioPlayback}
+    >
       <LiveAudioEngine
         speakerMuted={speakerMuted}
-        unlockSignal={audioUnlockTick}
+        unlockRef={audioUnlockRef}
         onStatus={setAudioStatus}
       />
 
@@ -646,13 +928,38 @@ function ZoomWebinarInterior({
             <span className={styles.connDot} aria-hidden="true" />
             {isConnected ? 'Connected' : String(connectionState)}
           </span>
-          {isConnected && audioStatus.unmutedRemoteCount > 0 && !speakerMuted && (
-            <span className={styles.connChip} title="Receiving live remote audio stream(s)">
+          {isConnected && audioBlocked && (
+            <button
+              type="button"
+              onClick={handleManualUnlockAudio}
+              className={`${styles.connChip} ${styles.connChipWarn} ${styles.connChipBtn}`}
+              title="Tap to enable live speaker playback"
+            >
+              <SpeakerSlash size={13} aria-hidden="true" />
+              <span>Tap for audio</span>
+            </button>
+          )}
+          {isConnected && !audioBlocked && audioStatus.unmutedRemoteCount > 0 && !speakerMuted && (
+            <button
+              type="button"
+              onClick={() => setAudioSettingsOpen((v) => !v)}
+              className={`${styles.connChip} ${styles.connChipBtn}`}
+              title={`${audioStatus.playingRemoteCount} of ${audioStatus.unmutedRemoteCount} remote audio stream(s) playing`}
+            >
               <SpeakerHigh size={13} aria-hidden="true" />
               <span>{audioStatus.unmutedRemoteCount} live</span>
-            </span>
+            </button>
           )}
           <span className={styles.zoomNotice}>30d+ historical charts · Education only</span>
+          <button
+            type="button"
+            className={styles.headerIconBtn}
+            onClick={() => setAudioSettingsOpen((v) => !v)}
+            title="Audio devices & mic test"
+            aria-label="Audio devices and microphone test"
+          >
+            <SlidersHorizontal size={16} />
+          </button>
           <button
             type="button"
             className={styles.headerIconBtn}
@@ -668,15 +975,22 @@ function ZoomWebinarInterior({
       {/* Main Stage + Right Panel */}
       <div className={styles.zoomWorkspace}>
         <section className={styles.stageColumn} aria-label="Live webinar stage">
-          {(!canPlayAudio || audioStatus.autoplayBlocked) && (
+          {audioBlocked && (
             <button
               type="button"
               onClick={handleManualUnlockAudio}
               className={styles.enableAudioBanner}
             >
               <SpeakerHigh size={16} weight="fill" aria-hidden="true" />
-              <span>Sound is paused by your browser — click here to enable live audio</span>
+              <span>Sound is paused by your browser — tap here to hear live audio</span>
             </button>
+          )}
+
+          {isConnected && isMicrophoneEnabled && localMicOsMuted && !mediaError && (
+            <div className={styles.micOffBanner} role="alert">
+              <MicrophoneSlash size={15} aria-hidden="true" />
+              <span>Your microphone appears muted by your headset or system settings.</span>
+            </div>
           )}
 
           {isConnected && isHost && !isMicrophoneEnabled && !mediaError && (
@@ -1071,6 +1385,91 @@ function ZoomWebinarInterior({
         )}
       </div>
 
+      {audioSettingsOpen && (
+        <div className={styles.audioSettingsPopover} role="dialog" aria-label="Audio settings">
+          <div className={styles.audioSettingsHeader}>
+            <span>Audio Settings</span>
+            <button
+              type="button"
+              className={styles.panelCloseBtn}
+              onClick={() => setAudioSettingsOpen(false)}
+              aria-label="Close audio settings"
+            >
+              <X size={14} />
+            </button>
+          </div>
+
+          <div className={styles.audioSettingsRow}>
+            <span className={styles.audioSettingsLabel}>
+              Mic input level {isMicrophoneEnabled ? '' : '(muted)'}
+            </span>
+            <div className={styles.micMeterTrack} aria-hidden="true">
+              <div
+                className={styles.micMeterFill}
+                style={{ width: `${isMicrophoneEnabled ? micLevel : 0}%` }}
+              />
+            </div>
+            {isMicrophoneEnabled && localMicOsMuted && (
+              <span className={styles.audioWarnNote}>Muted by headset or OS</span>
+            )}
+          </div>
+
+          {micDevices.length > 0 && (
+            <label className={styles.audioSettingsRow}>
+              <span className={styles.audioSettingsLabel}>Microphone</span>
+              <select
+                className={styles.audioSelect}
+                value={activeMicId}
+                onChange={(e) => handleSwitchMic(e.target.value)}
+              >
+                {micDevices.map((d, idx) => (
+                  <option key={d.deviceId || idx} value={d.deviceId}>
+                    {d.label || `Microphone ${idx + 1}`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          {speakerDevices.length > 0 && (
+            <label className={styles.audioSettingsRow}>
+              <span className={styles.audioSettingsLabel}>Speaker</span>
+              <select
+                className={styles.audioSelect}
+                value={activeSpeakerId}
+                onChange={(e) => handleSwitchSpeaker(e.target.value)}
+              >
+                {speakerDevices.map((d, idx) => (
+                  <option key={d.deviceId || idx} value={d.deviceId}>
+                    {d.label || `Speaker ${idx + 1}`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          <div className={styles.audioStatusLine}>
+            <span>
+              Incoming audio:{' '}
+              {speakerMuted
+                ? 'Muted locally'
+                : audioStatus.unmutedRemoteCount === 0
+                ? 'No remote speaker unmuted'
+                : `${audioStatus.playingRemoteCount}/${audioStatus.unmutedRemoteCount} playing`}
+            </span>
+            {(speakerMuted || audioBlocked) && (
+              <button
+                type="button"
+                className={styles.audioEnableSmallBtn}
+                onClick={handleManualUnlockAudio}
+              >
+                Enable audio
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Pinned Zoom Bottom Control Dock */}
       <footer className={styles.zoomDock} aria-label="Meeting controls">
         <div className={styles.dockLeft}>
@@ -1081,8 +1480,10 @@ function ZoomWebinarInterior({
               const next = !speakerMuted;
               setSpeakerMuted(next);
               if (!next) {
+                audioUnlockRef.current?.unlock?.(false);
                 startAudio().catch(() => {});
-                setAudioUnlockTick((n) => n + 1);
+              } else {
+                audioUnlockRef.current?.unlock?.(true);
               }
             }}
             title={speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
@@ -1345,7 +1746,14 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
           ...(hostToken ? { hostToken } : {}),
         },
       });
-      setRoomSession(res);
+      // Snapshot pre-join mic/camera choices strictly against the verified join role
+      // so viewers never accidentally auto-publish unless they explicitly toggled ON.
+      const verifiedIsHost = res.role === 'host';
+      setRoomSession({
+        ...res,
+        initialMicOn: joinMicOn !== null ? joinMicOn : verifiedIsHost,
+        initialVideoOn: joinVideoOn !== null ? joinVideoOn : verifiedIsHost,
+      });
     } catch (err) {
       setActionError(err.message || 'Could not join webinar.');
     } finally {
@@ -1482,19 +1890,6 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
     roomSession?.configured && roomSession?.token && roomSession?.serverUrl
   );
 
-  const livekitOptions = useMemo(
-    () => ({
-      adaptiveStream: true,
-      dynacast: true,
-      audioCaptureDefaults: {
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
-      },
-    }),
-    []
-  );
-
   // Full-screen Zoom live room
   if (isInLiveRoom) {
     return (
@@ -1505,7 +1900,7 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
           connect={true}
           video={false}
           audio={false}
-          options={livekitOptions}
+          options={LIVEKIT_OPTIONS}
           onMediaDeviceFailure={(failure, kind) => {
             setDeviceError(
               `Could not start ${kind || 'media device'} (${failure}). Check browser mic/camera permissions.`
@@ -1523,8 +1918,8 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
           <ZoomWebinarInterior
             webinar={webinar}
             roomSession={roomSession}
-            initialMicOn={effectiveJoinMicOn}
-            initialVideoOn={effectiveJoinVideoOn}
+            initialMicOn={Boolean(roomSession.initialMicOn)}
+            initialVideoOn={Boolean(roomSession.initialVideoOn)}
             initialDeviceError={deviceError}
             onLeave={() => {
               setDeviceError('');

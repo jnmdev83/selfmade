@@ -581,6 +581,114 @@
   color: #fcd34d;
 }
 
+.connChipBtn {
+  cursor: pointer;
+  appearance: none;
+  transition: filter 0.15s ease;
+}
+
+.connChipBtn:hover {
+  filter: brightness(1.12);
+}
+
+.audioSettingsPopover {
+  position: fixed;
+  top: 62px;
+  right: 16px;
+  width: min(300px, calc(100vw - 32px));
+  z-index: 40;
+  border-radius: 14px;
+  background: #1b0d14;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 22px 48px -14px rgba(0, 0, 0, 0.85);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  color: #f8fafc;
+}
+
+.audioSettingsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-headline);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.audioSettingsRow {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.audioSettingsLabel {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.micMeterTrack {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.micMeterFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981 0%, #34d399 75%, #fcd34d 100%);
+  transition: width 0.08s linear;
+}
+
+.audioWarnNote {
+  font-size: 0.7rem;
+  color: #fca5a5;
+  font-weight: 600;
+}
+
+.audioSelect {
+  width: 100%;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8fafc;
+  font-size: 0.78rem;
+  padding: 0 8px;
+}
+
+.audioSelect option {
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.audioStatusLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.72rem;
+  color: #cbd5e1;
+}
+
+.audioEnableSmallBtn {
+  border: 1px solid rgba(240, 196, 206, 0.5);
+  background: #8c2746;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 .connDot {
   width: 6px;
   height: 6px;
