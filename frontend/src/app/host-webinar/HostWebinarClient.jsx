@@ -4,51 +4,13 @@ import Link from 'next/link';
 import {
   ArrowRight,
   Broadcast,
-  CalendarCheck,
-  ChartLineUp,
-  CurrencyInr,
-  PresentationChart,
-  ShieldCheck,
-  Sparkle,
 } from '@phosphor-icons/react';
 import TopBar from '../../components/TopBar';
 import Footer from '../../components/Footer';
+import BenefitsExpandingCarousel from './BenefitsExpandingCarousel';
 import styles from './page.module.css';
 
 const CMS_WEB_URL = process.env.NEXT_PUBLIC_CMS_URL || 'http://localhost:3001';
-
-const BENEFITS = [
-  {
-    icon: ChartLineUp,
-    title: 'Prime Homepage Spotlight',
-    text: 'Your upcoming live session appears right above “Who It’s For” in our rotating webinar carousel — putting your name directly in front of active learners.',
-  },
-  {
-    icon: PresentationChart,
-    title: 'Built-In Live Streaming Room',
-    text: 'Host with HD video, audio, screen sharing, and real-time Q&A chat inside the browser via LiveKit — no Zoom links, downloads, or external accounts needed.',
-  },
-  {
-    icon: CurrencyInr,
-    title: 'Host Free or Paid Sessions',
-    text: 'Run free open clinics to build your following or monetise deep-dive workshops with Razorpay. Paid rooms enforce private, non-shareable room tokens.',
-  },
-  {
-    icon: Sparkle,
-    title: 'Premium Hover Profile Card',
-    text: 'Attendees can hover over your name to inspect your portrait, city, experience, ratings, specialisations, languages, certifications, and full faculty link.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Verified Trust & Credibility',
-    text: 'Stand out with Quality-reviewed mentor badges and optional SEBI registration display inside an honest, education-first learning environment.',
-  },
-  {
-    icon: CalendarCheck,
-    title: 'Zero Manual Cleanup',
-    text: 'Webinars rotate automatically once scheduled and disappear the moment they end — or click “End Webinar for All” right inside the live room.',
-  },
-];
 
 const STEPS = [
   {
@@ -117,30 +79,7 @@ export default function HostWebinarClient() {
           </div>
         </section>
 
-        <section className={styles.section}>
-          <div className={styles.wrap}>
-            <div className={styles.sectionHead}>
-              <div className={styles.sectionEyebrow}>Why host with us</div>
-              <h2 className={styles.sectionTitle}>Built for serious market educators</h2>
-              <p className={styles.sectionSub}>
-                Everything you need to run polished live clinics, grow your faculty profile, and
-                keep every session compliant and effortless to manage.
-              </p>
-            </div>
-
-            <div className={styles.benefitsGrid}>
-              {BENEFITS.map(({ icon: Icon, title, text }) => (
-                <article key={title} className={styles.benefitCard}>
-                  <span className={styles.iconTile} aria-hidden="true">
-                    <Icon size={23} weight="duotone" />
-                  </span>
-                  <h3 className={styles.benefitTitle}>{title}</h3>
-                  <p className={styles.benefitText}>{text}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+        <BenefitsExpandingCarousel studioHref={`${CMS_WEB_URL}/webinars`} />
 
         <section className={`${styles.section} ${styles.sectionAlt}`}>
           <div className={styles.wrap}>
