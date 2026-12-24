@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
-import { AccessToken } from 'livekit-server-sdk';
+import { AccessToken, TrackSource } from 'livekit-server-sdk';
 import { env } from '../../config/env.js';
 import { AppError } from '../../utils/errors.js';
 import { verifyHmac } from '../../utils/crypto.js';
@@ -731,7 +731,12 @@ export async function issueJoinToken(idOrSlug, user = null, input = {}) {
   at.addGrant({
     roomJoin: true,
     room: webinar.livekitRoomName,
-    canPublish: isHost,
+    canPublish: true,
+    ...(isHost
+      ? {}
+      : {
+          canPublishSources: [TrackSource.MICROPHONE, TrackSource.CAMERA],
+        }),
     canSubscribe: true,
     canPublishData: true,
     roomAdmin: isHost,

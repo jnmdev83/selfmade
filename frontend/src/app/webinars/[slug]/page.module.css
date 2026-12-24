@@ -1020,6 +1020,86 @@
   white-space: nowrap;
 }
 
+.enableAudioBanner {
+  position: relative;
+  z-index: 16;
+  align-self: center;
+  margin-bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 196, 206, 0.55);
+  background: linear-gradient(135deg, #b8435e 0%, #8c2746 100%);
+  color: #ffffff;
+  font-family: var(--font-headline);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 12px 28px -10px rgba(184, 67, 94, 0.75);
+}
+
+.enableAudioBanner:hover {
+  filter: brightness(1.08);
+}
+
+.micOffBanner {
+  position: relative;
+  z-index: 15;
+  align-self: center;
+  margin-bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  background: rgba(127, 29, 29, 0.55);
+  color: #fecaca;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.prejoinToggles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.prejoinToggleBtn {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  font-family: var(--font-headline);
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.prejoinToggleOn {
+  background: #faeff2;
+  border-color: rgba(168, 59, 84, 0.45);
+  color: var(--color-primary);
+}
+
+.prejoinToggleOff {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #475569;
+}
+
+.prejoinToggleBtn:hover {
+  border-color: rgba(168, 59, 84, 0.6);
+}
+
 /* ===== Right Side Panel (Chat / Participants) ===== */
 .sidePanel {
   width: 344px;

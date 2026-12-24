@@ -8,11 +8,13 @@ import {
   RoomAudioRenderer,
   VideoTrack,
   isTrackReference,
+  useAudioPlayback,
   useChat,
   useConnectionState,
   useDataChannel,
   useLocalParticipant,
   useParticipants,
+  useRoomContext,
   useTracks,
 } from '@livekit/components-react';
 import { ConnectionState, Track } from 'livekit-client';
@@ -103,12 +105,17 @@ function loadRazorpayScript() {
 function ZoomWebinarInterior({
   webinar,
   roomSession,
+  initialMicOn = false,
+  initialVideoOn = false,
+  initialDeviceError = '',
   onLeave,
   onEndAll,
   endingWebinar,
 }) {
   const isHost = roomSession.role === 'host';
+  const room = useRoomContext();
   const connectionState = useConnectionState();
+  const { canPlayAudio, startAudio } = useAudioPlayback(room);
   const participants = useParticipants();
   const { localParticipant, isMicrophoneEnabled, isCameraEnabled, isScreenShareEnabled } =
     useLocalParticipant();
@@ -124,11 +131,60 @@ function ZoomWebinarInterior({
   const [unreadCount, setUnreadCount] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
-  const [mediaError, setMediaError] = useState('');
+  const [mediaError, setMediaError] = useState(initialDeviceError);
 
   const rootRef = useRef(null);
   const chatEndRef = useRef(null);
   const lastSeenMsgCountRef = useRef(0);
+  const autoMediaStartedRef = useRef(false);
+
+  useEffect(() => {
+    if (initialDeviceError) setMediaError(initialDeviceError);
+  }, [initialDeviceError]);
+
+  // Enable mic and camera independently after connecting based on pre-join choices,
+  // so a missing/busy webcam can never block microphone audio from broadcasting.
+  useEffect(() => {
+    if (connectionState !== ConnectionState.Connected || !localParticipant) {
+      return;
+    }
+    if (autoMediaStartedRef.current) return;
+    autoMediaStartedRef.current = true;
+
+    if (!initialMicOn && !initialVideoOn) return;
+
+    (async () => {
+      const errors = [];
+      if (initialMicOn) {
+        try {
+          await localParticipant.setMicrophoneEnabled(true, {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          });
+        } catch (err) {
+          errors.push(`Microphone: ${err?.message || 'permission denied or unavailable'}`);
+        }
+      }
+      if (initialVideoOn) {
+        try {
+          await localParticipant.setCameraEnabled(true);
+        } catch (err) {
+          errors.push(`Camera: ${err?.message || 'permission denied or unavailable'}`);
+        }
+      }
+      if (errors.length > 0) {
+        setMediaError(errors.join(' · '));
+      }
+    })();
+  }, [connectionState, localParticipant, initialMicOn, initialVideoOn]);
+
+  // Also attempt to unlock audio playback whenever a connected user interacts anywhere in the room.
+  const ensureAudioPlayback = useCallback(() => {
+    if (!canPlayAudio) {
+      startAudio().catch(() => {});
+    }
+  }, [canPlayAudio, startAudio]);
 
   // Track elapsed time since entering the live room
   useEffect(() => {
@@ -343,7 +399,7 @@ function ZoomWebinarInterior({
   const spotlightIsHost = parseParticipantRole(spotlightTrack?.participant) === 'host';
 
   return (
-    <div ref={rootRef} className={styles.lkRoot}>
+    <div ref={rootRef} className={styles.lkRoot} onClickCapture={ensureAudioPlayback}>
       <RoomAudioRenderer volume={speakerMuted ? 0 : 1} muted={speakerMuted} />
 
       {/* Top Zoom Header */}
@@ -384,6 +440,24 @@ function ZoomWebinarInterior({
       {/* Main Stage + Right Panel */}
       <div className={styles.zoomWorkspace}>
         <section className={styles.stageColumn} aria-label="Live webinar stage">
+          {!canPlayAudio && (
+            <button
+              type="button"
+              onClick={() => startAudio().catch(() => {})}
+              className={styles.enableAudioBanner}
+            >
+              <SpeakerHigh size={16} weight="fill" aria-hidden="true" />
+              <span>Sound is paused by your browser — click here to enable live audio</span>
+            </button>
+          )}
+
+          {isConnected && isHost && !isMicrophoneEnabled && !mediaError && (
+            <div className={styles.micOffBanner} role="status">
+              <MicrophoneSlash size={15} aria-hidden="true" />
+              <span>Your microphone is muted — attendees cannot hear you yet.</span>
+            </div>
+          )}
+
           {raisedHandNames.length > 0 && (
             <div className={styles.handBanner} role="status">
               <Hand size={15} weight="fill" aria-hidden="true" />
@@ -425,20 +499,27 @@ function ZoomWebinarInterior({
               />
 
               <div className={styles.videoNameplate}>
-                <span>{spotlightName}</span>
+                <span>
+                  {spotlightName}
+                  {spotlightTrack?.participant?.identity === localIdentity ? ' (You)' : ''}
+                </span>
                 {spotlightIsHost && <span className={styles.hostTagSmall}>HOST</span>}
               </div>
 
               {secondaryTracks.length > 0 && (
                 <div className={styles.filmstrip}>
-                  {secondaryTracks.map((ref) => (
-                    <div key={ref.publication?.trackSid || ref.participant?.identity} className={styles.pipTile}>
-                      <VideoTrack trackRef={ref} className={styles.pipVideo} />
-                      <span className={styles.pipLabel}>
-                        {ref.participant?.name || 'Host'}
-                      </span>
-                    </div>
-                  ))}
+                  {secondaryTracks.map((ref) => {
+                    const refIsSelf = ref.participant?.identity === localIdentity;
+                    return (
+                      <div key={ref.publication?.trackSid || ref.participant?.identity} className={styles.pipTile}>
+                        <VideoTrack trackRef={ref} className={styles.pipVideo} />
+                        <span className={styles.pipLabel}>
+                          {ref.participant?.name || 'Guest'}
+                          {refIsSelf ? ' (You)' : ''}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -482,8 +563,8 @@ function ZoomWebinarInterior({
 
               <p className={styles.waitingSub}>
                 {isHost
-                  ? 'Use the controls below to start your microphone, webcam, or share NSE/BSE 30d+ historical charts.'
-                  : 'You’re connected to live audio & chat. Feel free to drop your questions in Chat or raise your hand.'}
+                  ? 'Use the controls below to start your microphone, show/hide video, or share NSE/BSE 30d+ historical charts.'
+                  : 'Two-way audio & video are ready — unmute to speak or show/hide your video anytime from the controls below.'}
               </p>
 
               {isHost && (
@@ -739,6 +820,16 @@ function ZoomWebinarInterior({
                         </div>
                         <div className={styles.rosterIcons}>
                           {pHand && <Hand size={15} weight="fill" color="#fcd34d" />}
+                          {p.isMicrophoneEnabled ? (
+                            <Microphone size={15} color="#34d399" />
+                          ) : (
+                            <MicrophoneSlash size={15} color="#f87171" />
+                          )}
+                          {p.isCameraEnabled ? (
+                            <VideoCamera size={15} color="#34d399" />
+                          ) : (
+                            <VideoCameraSlash size={15} color="#94a3b8" />
+                          )}
                         </div>
                       </div>
                     );
@@ -768,37 +859,37 @@ function ZoomWebinarInterior({
         </div>
 
         <div className={styles.dockCenter}>
+          <button
+            type="button"
+            className={`${styles.dockBtn} ${!isMicrophoneEnabled ? styles.dockBtnMuted : ''}`}
+            onClick={toggleMic}
+            title={isMicrophoneEnabled ? 'Mute microphone' : 'Unmute microphone to speak'}
+          >
+            {isMicrophoneEnabled ? <Microphone size={19} /> : <MicrophoneSlash size={19} />}
+            <span>{isMicrophoneEnabled ? 'Mute' : 'Unmute'}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`${styles.dockBtn} ${!isCameraEnabled ? styles.dockBtnMuted : ''}`}
+            onClick={toggleCamera}
+            title={isCameraEnabled ? 'Hide your video from everyone' : 'Show your video'}
+          >
+            {isCameraEnabled ? <VideoCamera size={19} /> : <VideoCameraSlash size={19} />}
+            <span>{isCameraEnabled ? 'Hide Video' : 'Show Video'}</span>
+          </button>
+
           {isHost && (
-            <>
-              <button
-                type="button"
-                className={`${styles.dockBtn} ${!isMicrophoneEnabled ? styles.dockBtnMuted : ''}`}
-                onClick={toggleMic}
-              >
-                {isMicrophoneEnabled ? <Microphone size={19} /> : <MicrophoneSlash size={19} />}
-                <span>{isMicrophoneEnabled ? 'Mute' : 'Unmute'}</span>
-              </button>
-
-              <button
-                type="button"
-                className={`${styles.dockBtn} ${!isCameraEnabled ? styles.dockBtnMuted : ''}`}
-                onClick={toggleCamera}
-              >
-                {isCameraEnabled ? <VideoCamera size={19} /> : <VideoCameraSlash size={19} />}
-                <span>{isCameraEnabled ? 'Stop Video' : 'Video'}</span>
-              </button>
-
-              <button
-                type="button"
-                className={`${styles.dockBtn} ${
-                  isScreenShareEnabled ? styles.dockBtnShareActive : ''
-                }`}
-                onClick={toggleScreenShare}
-              >
-                <MonitorPlay size={19} />
-                <span>{isScreenShareEnabled ? 'Stop Share' : 'Share'}</span>
-              </button>
-            </>
+            <button
+              type="button"
+              className={`${styles.dockBtn} ${
+                isScreenShareEnabled ? styles.dockBtnShareActive : ''
+              }`}
+              onClick={toggleScreenShare}
+            >
+              <MonitorPlay size={19} />
+              <span>{isScreenShareEnabled ? 'Stop Share' : 'Share'}</span>
+            </button>
           )}
 
           <button
@@ -900,6 +991,9 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
   const [roomSession, setRoomSession] = useState(null);
+  const [joinMicOn, setJoinMicOn] = useState(null);
+  const [joinVideoOn, setJoinVideoOn] = useState(null);
+  const [deviceError, setDeviceError] = useState('');
   const [endedByHost, setEndedByHost] = useState(false);
   const [hostToken, setHostToken] = useState('');
   const [hostTokenChecked, setHostTokenChecked] = useState(false);
@@ -1145,6 +1239,8 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
   }
 
   const needsPayment = !webinar.isFree && !webinar.isRegistered && !webinar.isHost;
+  const effectiveJoinMicOn = joinMicOn !== null ? joinMicOn : Boolean(webinar.isHost);
+  const effectiveJoinVideoOn = joinVideoOn !== null ? joinVideoOn : Boolean(webinar.isHost);
   const isInLiveRoom = Boolean(
     roomSession?.configured && roomSession?.token && roomSession?.serverUrl
   );
@@ -1157,15 +1253,41 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
           token={roomSession.token}
           serverUrl={roomSession.serverUrl}
           connect={true}
-          video={roomSession.role === 'host'}
-          audio={roomSession.role === 'host'}
-          onDisconnected={() => setRoomSession(null)}
+          video={false}
+          audio={false}
+          options={{
+            adaptiveStream: true,
+            dynacast: true,
+            audioCaptureDefaults: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true,
+            },
+          }}
+          onMediaDeviceFailure={(failure, kind) => {
+            setDeviceError(
+              `Could not start ${kind || 'media device'} (${failure}). Check browser mic/camera permissions.`
+            );
+          }}
+          onError={(err) => {
+            if (err?.message) setDeviceError(err.message);
+          }}
+          onDisconnected={() => {
+            setDeviceError('');
+            setRoomSession(null);
+          }}
           style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%' }}
         >
           <ZoomWebinarInterior
             webinar={webinar}
             roomSession={roomSession}
-            onLeave={() => setRoomSession(null)}
+            initialMicOn={effectiveJoinMicOn}
+            initialVideoOn={effectiveJoinVideoOn}
+            initialDeviceError={deviceError}
+            onLeave={() => {
+              setDeviceError('');
+              setRoomSession(null);
+            }}
             onEndAll={handleEndWebinar}
             endingWebinar={endingWebinar}
           />
@@ -1378,6 +1500,38 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
                     required
                     maxLength={60}
                   />
+                  <div className={styles.prejoinToggles} role="group" aria-label="Audio and video settings before joining">
+                    <button
+                      type="button"
+                      onClick={() => setJoinMicOn(!effectiveJoinMicOn)}
+                      aria-pressed={effectiveJoinMicOn}
+                      className={`${styles.prejoinToggleBtn} ${
+                        effectiveJoinMicOn ? styles.prejoinToggleOn : styles.prejoinToggleOff
+                      }`}
+                    >
+                      {effectiveJoinMicOn ? (
+                        <Microphone size={16} weight="fill" aria-hidden="true" />
+                      ) : (
+                        <MicrophoneSlash size={16} aria-hidden="true" />
+                      )}
+                      <span>{effectiveJoinMicOn ? 'Mic On' : 'Mic Off'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setJoinVideoOn(!effectiveJoinVideoOn)}
+                      aria-pressed={effectiveJoinVideoOn}
+                      className={`${styles.prejoinToggleBtn} ${
+                        effectiveJoinVideoOn ? styles.prejoinToggleOn : styles.prejoinToggleOff
+                      }`}
+                    >
+                      {effectiveJoinVideoOn ? (
+                        <VideoCamera size={16} weight="fill" aria-hidden="true" />
+                      ) : (
+                        <VideoCameraSlash size={16} aria-hidden="true" />
+                      )}
+                      <span>{effectiveJoinVideoOn ? 'Video On' : 'Hide Video'}</span>
+                    </button>
+                  </div>
                   <button type="submit" disabled={joining} className={styles.primaryBtn}>
                     <Broadcast size={18} weight="fill" aria-hidden="true" />
                     <span>
