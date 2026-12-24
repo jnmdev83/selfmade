@@ -66,7 +66,15 @@ const updateWebinarSchema = createWebinarSchema.partial();
 
 const joinTokenSchema = z.object({
   displayName: z.string().trim().max(60).optional(),
+  hostToken: z.string().trim().max(2048).optional(),
 });
+
+const endWebinarBodySchema = z
+  .object({
+    hostToken: z.string().trim().max(2048).optional(),
+    hostEndToken: z.string().trim().max(2048).optional(),
+  })
+  .optional();
 
 const sandboxOrderSchema = z.object({
   razorpayOrderId: z.string().trim().min(4).max(120),
@@ -110,10 +118,16 @@ router.patch(
   asyncHandler(controller.patchUpdate)
 );
 router.post(
-  '/:id/end',
+  '/:id/host-launch-token',
   requireAuth,
   requireRole('EDUCATOR', 'ADMIN'),
   validate({ params: idParam }),
+  asyncHandler(controller.postHostLaunchToken)
+);
+router.post(
+  '/:id/end',
+  optionalAuth,
+  validate({ params: idParam, body: endWebinarBodySchema }),
   asyncHandler(controller.postEnd)
 );
 router.delete(

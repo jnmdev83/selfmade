@@ -901,23 +901,77 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
   const [notice, setNotice] = useState('');
   const [roomSession, setRoomSession] = useState(null);
   const [endedByHost, setEndedByHost] = useState(false);
+  const [hostToken, setHostToken] = useState('');
+  const [hostTokenChecked, setHostTokenChecked] = useState(false);
+  const hostNameAppliedRef = useRef(false);
+
+  // Read optional signed host launch token from `?hostToken=...` (CMS Host button),
+  // keep it in sessionStorage for reload convenience, and scrub the URL immediately
+  // so sharing the address bar never leaks host privileges.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const storageKey = `pd_webinar_host_token:${slug}`;
+    const params = new URLSearchParams(window.location.search);
+    const urlToken = params.get('hostToken')?.trim() || '';
+    if (urlToken) {
+      try {
+        window.sessionStorage.setItem(storageKey, urlToken);
+      } catch {
+        // Ignore storage restrictions cleanly.
+      }
+      setHostToken(urlToken);
+      params.delete('hostToken');
+      const nextSearch = params.toString();
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`
+      );
+    } else {
+      try {
+        const stored = window.sessionStorage.getItem(storageKey) || '';
+        if (stored) setHostToken(stored);
+      } catch {
+        // Ignore storage restrictions cleanly.
+      }
+    }
+    setHostTokenChecked(true);
+  }, [slug]);
 
   useEffect(() => {
+    if (webinar?.hostLaunchActive && webinar?.hostLaunchName && !hostNameAppliedRef.current) {
+      hostNameAppliedRef.current = true;
+      setDisplayName(webinar.hostLaunchName);
+      return;
+    }
     if (user?.fullName && !displayName) {
       setDisplayName(user.fullName);
     } else if (user?.email && !displayName) {
       setDisplayName(user.email.split('@')[0]);
     }
-  }, [user, displayName]);
+  }, [webinar?.hostLaunchActive, webinar?.hostLaunchName, user, displayName]);
 
   useEffect(() => {
-    if (!user && initialWebinar) return;
+    if (!hostTokenChecked) return;
+    if (!user && !hostToken && initialWebinar) return;
     let active = true;
-    apiRequest(`/webinars/${encodeURIComponent(slug)}`, { fresh: true })
+    const detailPath = `/webinars/${encodeURIComponent(slug)}`;
+    apiRequest(detailPath, {
+      fresh: true,
+      ...(hostToken ? { headers: { 'X-Webinar-Host-Token': hostToken } } : {}),
+    })
       .then((res) => {
         if (active && res?.webinar) {
           setWebinar(res.webinar);
           setLoadError('');
+          if (hostToken && !res.webinar.hostLaunchActive) {
+            setHostToken('');
+            try {
+              window.sessionStorage.removeItem(`pd_webinar_host_token:${slug}`);
+            } catch {
+              // Ignore storage cleanup errors cleanly.
+            }
+          }
         }
       })
       .catch((err) => {
@@ -928,7 +982,7 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
     return () => {
       active = false;
     };
-  }, [slug, user, initialWebinar]);
+  }, [slug, user, hostToken, hostTokenChecked, initialWebinar]);
 
   const isEnded = useMemo(() => {
     if (endedByHost || !webinar) return endedByHost;
@@ -955,7 +1009,10 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
     try {
       const res = await apiRequest(`/webinars/${encodeURIComponent(slug)}/join-token`, {
         method: 'POST',
-        body: { displayName: displayName.trim() || undefined },
+        body: {
+          displayName: displayName.trim() || undefined,
+          ...(hostToken ? { hostToken } : {}),
+        },
       });
       setRoomSession(res);
     } catch (err) {
@@ -1044,7 +1101,19 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
     setEndingWebinar(true);
     setActionError('');
     try {
-      await apiRequest(`/webinars/${webinar.id}/end`, { method: 'POST' });
+      await apiRequest(`/webinars/${webinar.id}/end`, {
+        method: 'POST',
+        body: {
+          ...(roomSession?.hostEndToken ? { hostEndToken: roomSession.hostEndToken } : {}),
+          ...(hostToken ? { hostToken } : {}),
+        },
+      });
+      try {
+        window.sessionStorage.removeItem(`pd_webinar_host_token:${slug}`);
+      } catch {
+        // Ignore storage cleanup errors cleanly.
+      }
+      setHostToken('');
       setRoomSession(null);
       setEndedByHost(true);
       setWebinar((prev) => (prev ? { ...prev, status: 'ENDED' } : prev));

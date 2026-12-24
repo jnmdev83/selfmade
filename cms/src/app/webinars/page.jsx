@@ -50,6 +50,7 @@ export default function StudioWebinarsPage() {
   const [webinars, setWebinars] = useState([]);
   const [livekitConfigured, setLivekitConfigured] = useState(false);
   const [fetching, setFetching] = useState(true);
+  const [launchingId, setLaunchingId] = useState('');
   const [notice, setNotice] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -197,6 +198,43 @@ export default function StudioWebinarsPage() {
       await loadWebinars();
     } catch (err) {
       setErrorMsg(err.message || 'Could not delete webinar.');
+    }
+  }
+
+  async function handleLaunchHost(w) {
+    setErrorMsg('');
+    setNotice('');
+    setLaunchingId(w.id);
+    // Open synchronously on click so browsers never block the new tab.
+    const hostTab = window.open('about:blank', '_blank');
+    if (hostTab) {
+      try {
+        hostTab.document.title = `Launching ${w.title} as Host…`;
+      } catch {
+        // Ignore cross-origin document styling errors cleanly.
+      }
+    }
+    try {
+      const res = await apiRequest(`/webinars/${w.id}/host-launch-token`, {
+        method: 'POST',
+      });
+      if (!res?.hostToken) {
+        throw new Error('Could not generate host launch token.');
+      }
+      const targetUrl = `${PUBLIC_WEB_URL}/webinars/${encodeURIComponent(w.slug)}?hostToken=${encodeURIComponent(res.hostToken)}`;
+      if (hostTab && !hostTab.closed) {
+        hostTab.location.href = targetUrl;
+      } else {
+        window.location.href = targetUrl;
+      }
+      setNotice(`Launched "${w.title}" as Host (${res.hostName || 'verified'}).`);
+    } catch (err) {
+      if (hostTab && !hostTab.closed) {
+        hostTab.close();
+      }
+      setErrorMsg(err.message || 'Could not launch webinar room as Host.');
+    } finally {
+      setLaunchingId('');
     }
   }
 
@@ -415,17 +453,18 @@ export default function StudioWebinarsPage() {
                     </td>
                     <td>
                       <div style={{ display: 'flex', gap: '6px', flexWrap: 'nowrap', alignItems: 'center' }}>
-                        <a
-                          href={`${PUBLIC_WEB_URL}/webinars/${encodeURIComponent(w.slug)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        <button
+                          type="button"
+                          onClick={() => handleLaunchHost(w)}
+                          disabled={launchingId === w.id}
                           className={`${cms.btn} ${cms.btnPrimary} ${cms.btnSm}`}
                           style={{ whiteSpace: 'nowrap' }}
+                          title="Open live room directly with Host permissions"
                         >
                           <Broadcast size={14} aria-hidden="true" />
-                          <span>Host</span>
+                          <span>{launchingId === w.id ? 'Opening…' : 'Host'}</span>
                           <ArrowSquareOut size={12} aria-hidden="true" />
-                        </a>
+                        </button>
                         <button
                           type="button"
                           onClick={() => copyRoomLink(w.slug)}

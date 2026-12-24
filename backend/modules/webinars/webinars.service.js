@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import jwt from 'jsonwebtoken';
 import { AccessToken } from 'livekit-server-sdk';
 import { env } from '../../config/env.js';
 import { AppError } from '../../utils/errors.js';
@@ -17,6 +18,91 @@ function isRazorpayConfigured() {
 
 function getSignatureSecret() {
   return env.razorpayKeySecret || env.jwtAccessSecret;
+}
+
+const HOST_LAUNCH_PURPOSE = 'webinar_host_launch';
+const HOST_END_PURPOSE = 'webinar_host_end';
+
+/**
+ * Verifies a short-lived signed host launch or host end JWT strictly against
+ * HS256, matching webinar ID, and live active DB host/admin permissions.
+ */
+async function resolveVerifiedHostToken(token, webinar, expectedPurpose = HOST_LAUNCH_PURPOSE) {
+  if (!token || typeof token !== 'string') return null;
+  let payload;
+  try {
+    payload = jwt.verify(token, env.jwtAccessSecret, { algorithms: ['HS256'] });
+  } catch {
+    return null;
+  }
+  if (!payload || payload.purpose !== expectedPurpose || payload.webinarId !== webinar.id) {
+    return null;
+  }
+  if (!payload.sub || typeof payload.sub !== 'string') return null;
+
+  const actor = await webinarsRepo.findActiveUserAuthById(payload.sub);
+  if (!actor) return null;
+
+  const roles = actor.userRoles.map((ur) => ur.role.code);
+  const authorized = actor.id === webinar.hostId || roles.includes('ADMIN');
+  if (!authorized) return null;
+
+  return {
+    id: actor.id,
+    email: actor.email,
+    roles,
+    name:
+      actor.profile?.fullName ||
+      actor.profile?.displayName ||
+      payload.name ||
+      actor.email.split('@')[0],
+  };
+}
+
+/**
+ * Issues a 10-minute signed host launch token so clicking `Host` in Studio CMS
+ * opens the webinar room directly as Host even across separate web/CMS origins.
+ */
+export async function createHostLaunchToken(user, id) {
+  const webinar = await webinarsRepo.findWebinarByIdOrSlug(id);
+  if (!webinar) {
+    throw new AppError(404, 'WEBINAR_NOT_FOUND', 'Webinar not found.');
+  }
+  const isAdmin = user.roles.includes('ADMIN');
+  if (!isAdmin && webinar.hostId !== user.id) {
+    throw new AppError(403, 'FORBIDDEN', 'Only the host or an admin can launch this room as host.');
+  }
+
+  const actor = await webinarsRepo.findActiveUserAuthById(user.id);
+  const displayName =
+    actor?.profile?.fullName ||
+    actor?.profile?.displayName ||
+    user.email.split('@')[0];
+
+  const hostToken = jwt.sign(
+    {
+      purpose: HOST_LAUNCH_PURPOSE,
+      webinarId: webinar.id,
+      slug: webinar.slug,
+      name: displayName,
+    },
+    env.jwtAccessSecret,
+    { subject: user.id, expiresIn: '10m', algorithm: 'HS256' }
+  );
+
+  await recordAuditLog({
+    actorId: user.id,
+    action: 'WEBINAR_HOST_LAUNCH_ISSUED',
+    entityType: 'WEBINAR',
+    entityId: webinar.id,
+  });
+
+  return {
+    hostToken,
+    expiresInSec: 600,
+    slug: webinar.slug,
+    hostName: displayName,
+  };
 }
 
 function slugifyTitle(title) {
@@ -85,11 +171,18 @@ async function resolveHostPhotoUrl(hostUser) {
 
 function formatWebinarDto(
   row,
-  { user = null, registration = null, now = new Date(), hostPhotoUrl = null } = {}
+  {
+    user = null,
+    registration = null,
+    now = new Date(),
+    hostPhotoUrl = null,
+    hostLaunch = null,
+  } = {}
 ) {
   const liveState = computeLiveState(row, now);
   const isHost = Boolean(
-    user && (user.id === row.hostId || user.roles?.includes('ADMIN'))
+    hostLaunch ||
+      (user && (user.id === row.hostId || user.roles?.includes('ADMIN')))
   );
   const isPaid = Number(row.priceInr || 0) > 0;
   const isRegistered = Boolean(
@@ -116,6 +209,7 @@ function formatWebinarDto(
     attendeeCount: row._count?.registrations || 0,
     host: formatHostDto(row.host, row.hostId, hostPhotoUrl),
     isHost,
+    ...(hostLaunch ? { hostLaunchActive: true, hostLaunchName: hostLaunch.name } : {}),
     isRegistered,
     registrationStatus: registration?.status || null,
     livekitConfigured: isLivekitConfigured(),
@@ -140,17 +234,18 @@ export async function listUpcomingWebinars(limit = 10) {
 /**
  * Returns public details for a single webinar by UUID or slug.
  */
-export async function getWebinarDetail(idOrSlug, user = null) {
+export async function getWebinarDetail(idOrSlug, user = null, hostToken = null) {
   const row = await webinarsRepo.findWebinarByIdOrSlug(idOrSlug);
   if (!row) {
     throw new AppError(404, 'WEBINAR_NOT_FOUND', 'Webinar not found.');
   }
-  const [registration, hostPhotoUrl] = await Promise.all([
+  const [registration, hostPhotoUrl, hostLaunch] = await Promise.all([
     user ? webinarsRepo.findRegistrationForUser(row.id, user.id) : Promise.resolve(null),
     resolveHostPhotoUrl(row.host),
+    hostToken ? resolveVerifiedHostToken(hostToken, row, HOST_LAUNCH_PURPOSE) : Promise.resolve(null),
   ]);
   return {
-    webinar: formatWebinarDto(row, { user, registration, hostPhotoUrl }),
+    webinar: formatWebinarDto(row, { user, registration, hostPhotoUrl, hostLaunch }),
     serverTime: new Date().toISOString(),
   };
 }
@@ -312,9 +407,23 @@ export async function updateWebinar(user, id, input) {
 
 /**
  * Immediately ends a live webinar so it disappears from the homepage carousel.
+ * Accepts either an authenticated host/admin session OR a verified `hostEndToken` / `hostToken`.
  */
-export async function endWebinar(user, id) {
-  return updateWebinar(user, id, { status: 'ENDED' });
+export async function endWebinar(user, id, body = {}) {
+  if (user && (user.roles?.includes('ADMIN') || user.roles?.includes('EDUCATOR'))) {
+    return updateWebinar(user, id, { status: 'ENDED' });
+  }
+  const existing = await webinarsRepo.findWebinarByIdOrSlug(id);
+  if (!existing) {
+    throw new AppError(404, 'WEBINAR_NOT_FOUND', 'Webinar not found.');
+  }
+  const verifiedActor =
+    (await resolveVerifiedHostToken(body?.hostEndToken, existing, HOST_END_PURPOSE)) ||
+    (await resolveVerifiedHostToken(body?.hostToken, existing, HOST_LAUNCH_PURPOSE));
+  if (!verifiedActor) {
+    throw new AppError(401, 'UNAUTHORIZED', 'Host authorization is required to end this webinar.');
+  }
+  return updateWebinar(verifiedActor, existing.id, { status: 'ENDED' });
 }
 
 /**
@@ -503,13 +612,20 @@ export async function issueJoinToken(idOrSlug, user = null, input = {}) {
     throw new AppError(400, 'WEBINAR_ENDED', 'This live webinar has already ended.');
   }
 
+  const hostLaunch = input.hostToken
+    ? await resolveVerifiedHostToken(input.hostToken, webinar, HOST_LAUNCH_PURPOSE)
+    : null;
+
   const isHost = Boolean(
-    user && (user.id === webinar.hostId || user.roles?.includes('ADMIN'))
+    hostLaunch ||
+      (user && (user.id === webinar.hostId || user.roles?.includes('ADMIN')))
   );
   const isPaidWebinar = Number(webinar.priceInr || 0) > 0;
 
   let participantName = String(input.displayName || '').trim().slice(0, 60);
-  if (user && !participantName) {
+  if (hostLaunch && !participantName) {
+    participantName = hostLaunch.name;
+  } else if (user && !participantName) {
     participantName = user.email.split('@')[0];
   }
 
@@ -561,6 +677,22 @@ export async function issueJoinToken(idOrSlug, user = null, input = {}) {
     }
   }
 
+  const hostEndToken = isHost
+    ? jwt.sign(
+        {
+          purpose: HOST_END_PURPOSE,
+          webinarId: webinar.id,
+          slug: webinar.slug,
+        },
+        env.jwtAccessSecret,
+        {
+          subject: hostLaunch?.id || user?.id || webinar.hostId,
+          expiresIn: '6h',
+          algorithm: 'HS256',
+        }
+      )
+    : null;
+
   if (!isLivekitConfigured()) {
     return {
       configured: false,
@@ -569,11 +701,15 @@ export async function issueJoinToken(idOrSlug, user = null, input = {}) {
       roomName: webinar.livekitRoomName,
       serverUrl: null,
       token: null,
-      webinar: formatWebinarDto(webinar, { user }),
+      hostEndToken,
+      webinar: formatWebinarDto(webinar, { user, hostLaunch }),
     };
   }
 
-  const identity = user
+  const hostActorId = hostLaunch?.id || user?.id || '';
+  const identity = hostLaunch
+    ? `host-${hostActorId}`
+    : user
     ? `${isHost ? 'host' : 'user'}-${user.id}`
     : `guest-${crypto.randomUUID().slice(0, 12)}`;
 
@@ -610,6 +746,7 @@ export async function issueJoinToken(idOrSlug, user = null, input = {}) {
     roomName: webinar.livekitRoomName,
     serverUrl: env.livekitUrl,
     token,
-    webinar: formatWebinarDto(webinar, { user }),
+    hostEndToken,
+    webinar: formatWebinarDto(webinar, { user, hostLaunch }),
   };
 }

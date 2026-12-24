@@ -59,7 +59,13 @@ export function createApp() {
         return callback(null, false);
       },
       credentials: true,
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Impersonate-User-Id'],
+      allowedHeaders: [
+        'Content-Type',
+        'Authorization',
+        'X-Requested-With',
+        'X-Impersonate-User-Id',
+        'X-Webinar-Host-Token',
+      ],
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     })
   );

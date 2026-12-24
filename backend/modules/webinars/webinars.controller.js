@@ -6,7 +6,18 @@ export async function getUpcoming(req, res) {
 }
 
 export async function getOne(req, res) {
-  const result = await webinarsService.getWebinarDetail(req.params.idOrSlug, req.user);
+  const headerToken = req.get('x-webinar-host-token');
+  const hostToken =
+    typeof headerToken === 'string' && headerToken.trim()
+      ? headerToken.trim()
+      : typeof req.query.hostToken === 'string'
+      ? req.query.hostToken
+      : null;
+  const result = await webinarsService.getWebinarDetail(
+    req.params.idOrSlug,
+    req.user,
+    hostToken
+  );
   res.status(200).json(result);
 }
 
@@ -57,8 +68,13 @@ export async function patchUpdate(req, res) {
   res.status(200).json(result);
 }
 
+export async function postHostLaunchToken(req, res) {
+  const result = await webinarsService.createHostLaunchToken(req.user, req.params.id);
+  res.status(200).json(result);
+}
+
 export async function postEnd(req, res) {
-  const result = await webinarsService.endWebinar(req.user, req.params.id);
+  const result = await webinarsService.endWebinar(req.user, req.params.id, req.body);
   res.status(200).json(result);
 }
 

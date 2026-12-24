@@ -182,6 +182,18 @@ export function findHostUserWithProfile(hostId) {
   });
 }
 
+export function findActiveUserAuthById(userId) {
+  return prisma.user.findFirst({
+    where: { id: userId, deletedAt: null, status: 'ACTIVE' },
+    select: {
+      id: true,
+      email: true,
+      profile: { select: { fullName: true, displayName: true } },
+      userRoles: { select: { role: { select: { code: true } } } },
+    },
+  });
+}
+
 export async function upsertHostProfileInfo(hostId, { profileData, educatorData }) {
   return prisma.$transaction(async (tx) => {
     await tx.profile.upsert({
