@@ -8,6 +8,7 @@ import {
   homePageConfigSchema,
   siteConfigSchema,
 } from '../public/home-site-config.service.js';
+import { seoConfigSchema } from '../public/seo-config.service.js';
 import {
   educatorsPageConfigSchema,
   mentorshipPageConfigSchema,
@@ -217,6 +218,14 @@ router.put(
   '/site',
   validate({ body: siteConfigSchema }),
   asyncHandler(controller.putSiteConfigAdmin)
+);
+
+router.get('/seo', asyncHandler(controller.getSeoConfigAdmin));
+
+router.put(
+  '/seo',
+  validate({ body: seoConfigSchema }),
+  asyncHandler(controller.putSeoConfigAdmin)
 );
 
 router.get(

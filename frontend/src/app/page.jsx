@@ -1,5 +1,10 @@
 import HomeClient from '../components/HomeClient';
 import { logger } from '../lib/logger';
+import { buildPageSeoMetadata } from '../lib/seo';
+
+export async function generateMetadata() {
+  return buildPageSeoMetadata('/');
+}
 
 const SERVER_API_BASE =
   process.env.INTERNAL_API_URL ||

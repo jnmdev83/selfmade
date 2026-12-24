@@ -6,6 +6,7 @@ import { asyncHandler, AppError } from '../../utils/errors.js';
 import { validate } from '../../middleware/validate.js';
 import { getProgrammesPagePayload } from './page-config.service.js';
 import { getHomePageConfig, getSiteConfig } from './home-site-config.service.js';
+import { getSeoConfig, getSitemapPayload } from './seo-config.service.js';
 import { getListingPageConfig } from './listing-pages-config.service.js';
 import { getDetailPageConfig } from './detail-pages-config.service.js';
 
@@ -296,6 +297,28 @@ router.get(
   '/site',
   asyncHandler(async (_req, res) => {
     const payload = await getSiteConfig();
+    res.status(200).json(payload);
+  })
+);
+
+/**
+ * Strictly returns the CMS-managed `seo:global` record from PostgreSQL (no fallback).
+ */
+router.get(
+  '/seo',
+  asyncHandler(async (_req, res) => {
+    const payload = await getSeoConfig();
+    res.status(200).json(payload);
+  })
+);
+
+/**
+ * Returns live sitemap URLs derived strictly from `seo:global` and active database records.
+ */
+router.get(
+  '/seo/sitemap',
+  asyncHandler(async (_req, res) => {
+    const payload = await getSitemapPayload();
     res.status(200).json(payload);
   })
 );

@@ -171,8 +171,8 @@ const loopStepSchema = z.object({
 
 export const siteConfigSchema = z.object({
   brandName: z.string().trim().min(1).max(60),
-  siteTitle: z.string().trim().min(2).max(120),
-  siteDescription: z.string().trim().min(4).max(320),
+  siteTitle: z.string().trim().min(2).max(120).optional(),
+  siteDescription: z.string().trim().min(4).max(320).optional(),
   header: z.object({
     searchPlaceholder: z.string().trim().min(1).max(60),
     loginLabel: z.string().trim().min(1).max(30),

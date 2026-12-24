@@ -10,6 +10,10 @@ import {
   saveSiteConfig,
 } from '../public/home-site-config.service.js';
 import {
+  getAdminSeoConfig,
+  saveSeoConfig,
+} from '../public/seo-config.service.js';
+import {
   getAdminListingPageConfig,
   saveListingPageConfig,
 } from '../public/listing-pages-config.service.js';
@@ -108,6 +112,16 @@ export async function getSiteConfigAdmin(_req, res) {
 
 export async function putSiteConfigAdmin(req, res) {
   const result = await saveSiteConfig(req.user.id, req.body);
+  res.status(200).json(result);
+}
+
+export async function getSeoConfigAdmin(_req, res) {
+  const payload = await getAdminSeoConfig();
+  res.status(200).json(payload);
+}
+
+export async function putSeoConfigAdmin(req, res) {
+  const result = await saveSeoConfig(req.user.id, req.body);
   res.status(200).json(result);
 }
 

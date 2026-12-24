@@ -1,4 +1,9 @@
 import ProgrammeDetailClient from './ProgrammeDetailClient';
+import {
+  buildPageSeoMetadata,
+  fetchSeoConfigStrict,
+  serializeJsonLd,
+} from '../../../lib/seo';
 
 const SERVER_API_BASE =
   process.env.INTERNAL_API_URL ||
@@ -46,12 +51,15 @@ async function fetchProgrammeDetailConfigStrict() {
 
 export async function generateMetadata({ params }) {
   const resolved = await params;
-  const { course } = await fetchProgrammeBySlug(resolved?.slug);
+  const slug = resolved?.slug || '';
+  const { course } = await fetchProgrammeBySlug(slug);
   if (!course) return {};
-  return {
+  return buildPageSeoMetadata(`/programmes/${slug}`, {
     title: course.title,
     description: course.subtitle || course.description?.slice(0, 155) || undefined,
-  };
+    ogImageUrl: course.thumbnailUrl || undefined,
+    ogType: 'article',
+  });
 }
 
 /**
@@ -61,18 +69,50 @@ export async function generateMetadata({ params }) {
 export default async function ProgrammeDetailPage({ params }) {
   const resolved = await params;
   const slug = resolved?.slug || '';
-  const [{ course, error }, { config: pageConfig, error: pageConfigError }] = await Promise.all([
-    fetchProgrammeBySlug(slug),
-    fetchProgrammeDetailConfigStrict(),
-  ]);
+  const [{ course, error }, { config: pageConfig, error: pageConfigError }, seoConfig] =
+    await Promise.all([
+      fetchProgrammeBySlug(slug),
+      fetchProgrammeDetailConfigStrict(),
+      fetchSeoConfigStrict(),
+    ]);
+
+  const courseJsonLd =
+    seoConfig?.enableStructuredData && course
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'Course',
+          name: course.title,
+          description: course.subtitle || course.description?.slice(0, 300),
+          url: `${seoConfig.siteUrl}/programmes/${course.slug}`,
+          ...(course.thumbnailUrl ? { image: course.thumbnailUrl } : {}),
+          provider: {
+            '@type': 'Organization',
+            name: seoConfig.siteName,
+            url: seoConfig.siteUrl,
+          },
+          offers: {
+            '@type': 'Offer',
+            price: Number(course.priceInr || 0),
+            priceCurrency: 'INR',
+          },
+        }
+      : null;
 
   return (
-    <ProgrammeDetailClient
-      slug={slug}
-      initialCourse={course}
-      initialError={error}
-      initialPageConfig={pageConfig}
-      initialPageConfigError={pageConfigError}
-    />
+    <>
+      {courseJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(courseJsonLd) }}
+        />
+      )}
+      <ProgrammeDetailClient
+        slug={slug}
+        initialCourse={course}
+        initialError={error}
+        initialPageConfig={pageConfig}
+        initialPageConfigError={pageConfigError}
+      />
+    </>
   );
 }

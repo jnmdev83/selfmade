@@ -227,20 +227,17 @@ export default function SiteConfigEditor({ onNotice, onError }) {
           </div>
         </div>
 
-        {/* Brand & SEO */}
-        <h3 style={{ fontSize: '0.98rem', marginBottom: '10px' }}>1. Brand &amp; Metadata</h3>
+        {/* Brand */}
+        <h3 style={{ fontSize: '0.98rem', marginBottom: '10px' }}>1. Brand Identity</h3>
         <div className={cms.gridTwo}>
           <div className={cms.field}>
             <label htmlFor="st-brand">Brand name</label>
             <input id="st-brand" type="text" value={form.brandName} onChange={(e) => setForm((p) => ({ ...p, brandName: e.target.value }))} required />
           </div>
-          <div className={cms.field}>
-            <label htmlFor="st-title">HTML page title</label>
-            <input id="st-title" type="text" value={form.siteTitle} onChange={(e) => setForm((p) => ({ ...p, siteTitle: e.target.value }))} required />
-          </div>
-          <div className={`${cms.field} ${cms.fullSpan}`}>
-            <label htmlFor="st-desc">Meta description</label>
-            <textarea id="st-desc" rows={2} value={form.siteDescription} onChange={(e) => setForm((p) => ({ ...p, siteDescription: e.target.value }))} required />
+          <div className={cms.field} style={{ justifyContent: 'flex-end' }}>
+            <div className={cms.noticeBox} style={{ marginBottom: 0, fontSize: '0.82rem', padding: '10px 12px' }}>
+              HTML titles, meta descriptions, Open Graph share cards, canonical URLs, <code>robots.txt</code>, and <code>sitemap.xml</code> are managed in the <strong>SEO &amp; Sitemap</strong> tab.
+            </div>
           </div>
         </div>
 

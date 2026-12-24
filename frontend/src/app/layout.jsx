@@ -7,6 +7,12 @@ import { SiteConfigProvider } from '../lib/site-config-context';
 import ScrollRestorationManager from '../components/ScrollRestorationManager';
 import MobileBottomNav from '../components/MobileBottomNav';
 import { logger } from '../lib/logger';
+import {
+  buildOrganizationJsonLd,
+  buildRootSeoMetadata,
+  fetchSeoConfigStrict,
+  serializeJsonLd,
+} from '../lib/seo';
 
 const SERVER_API_BASE =
   process.env.INTERNAL_API_URL ||
@@ -35,12 +41,7 @@ async function fetchSiteConfigStrict() {
 }
 
 export async function generateMetadata() {
-  const { config } = await fetchSiteConfigStrict();
-  if (!config) return {};
-  return {
-    title: config.siteTitle,
-    description: config.siteDescription,
-  };
+  return buildRootSeoMetadata();
 }
 
 const PRE_PAINT_SCROLL_SCRIPT = `(function(){try{var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];var t=nav&&nav.type;if(t!=='reload'&&t!=='back_forward')return;var raw=sessionStorage.getItem('pd_scroll_positions_v1');if(!raw)return;var map=JSON.parse(raw);var k=location.pathname+location.search+location.hash;var e=map&&map[k];var y=e&&typeof e.y==='number'?e.y:0;if(y<=0)return;if('scrollRestoration'in history){history.scrollRestoration='manual';}document.documentElement.setAttribute('data-restoring-scroll','1');var done=false;var clear=function(){if(done)return;done=true;document.documentElement.removeAttribute('data-restoring-scroll');};var jump=function(){if(document.querySelector('[data-page-loading="true"]'))return;var maxY=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);var target=Math.min(y,maxY);if(target>0){window.scrollTo({top:target,left:0,behavior:'instant'});}if(maxY>=y-4){clear();}};if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){jump();requestAnimationFrame(jump);},{once:true});}else{jump();requestAnimationFrame(jump);}setTimeout(clear,900);}catch(e){}})();`;
@@ -49,12 +50,22 @@ const PRE_PAINT_SCROLL_SCRIPT = `(function(){try{var nav=performance.getEntriesB
  * Root layout fetching `site:global` live from PostgreSQL with zero hardcoded fallback copy.
  */
 export default async function RootLayout({ children }) {
-  const { config: siteConfig, error: siteConfigError } = await fetchSiteConfigStrict();
+  const [{ config: siteConfig, error: siteConfigError }, seoConfig] = await Promise.all([
+    fetchSiteConfigStrict(),
+    fetchSeoConfigStrict(),
+  ]);
+  const orgJsonLd = buildOrganizationJsonLd(seoConfig);
 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PRE_PAINT_SCROLL_SCRIPT }} />
+        {orgJsonLd && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(orgJsonLd) }}
+          />
+        )}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://images.pexels.com" crossOrigin="anonymous" />

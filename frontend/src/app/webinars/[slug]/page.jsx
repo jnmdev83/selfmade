@@ -1,5 +1,10 @@
 import { cache } from 'react';
 import WebinarRoomClient from './WebinarRoomClient';
+import {
+  buildPageSeoMetadata,
+  fetchSeoConfigStrict,
+  serializeJsonLd,
+} from '../../../lib/seo';
 
 const SERVER_API_BASE =
   process.env.INTERNAL_API_URL ||
@@ -24,20 +29,59 @@ const fetchWebinar = cache(async (slug) => {
 
 export async function generateMetadata({ params }) {
   const resolved = await params;
-  const { webinar } = await fetchWebinar(resolved?.slug || '');
-  if (!webinar) return { title: 'Live Webinar' };
-  return {
-    title: `${webinar.title} — Live Webinar`,
-    description: webinar.description?.slice(0, 155),
-  };
+  const slug = resolved?.slug || '';
+  const { webinar } = await fetchWebinar(slug);
+  if (!webinar) return {};
+  return buildPageSeoMetadata(`/webinars/${slug}`, {
+    title: webinar.title,
+    description: webinar.description?.slice(0, 155) || undefined,
+    ogImageUrl: webinar.coverImageUrl || undefined,
+    ogType: 'article',
+  });
 }
 
 export default async function WebinarPage({ params }) {
   const resolved = await params;
   const slug = resolved?.slug || '';
-  const { webinar, error } = await fetchWebinar(slug);
+  const [{ webinar, error }, seoConfig] = await Promise.all([
+    fetchWebinar(slug),
+    fetchSeoConfigStrict(),
+  ]);
+
+  const eventJsonLd =
+    seoConfig?.enableStructuredData && webinar
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'Event',
+          name: webinar.title,
+          description: webinar.description?.slice(0, 300),
+          url: `${seoConfig.siteUrl}/webinars/${webinar.slug}`,
+          startDate: webinar.startsAt,
+          endDate: webinar.endsAt,
+          eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+          ...(webinar.coverImageUrl ? { image: webinar.coverImageUrl } : {}),
+          organizer: {
+            '@type': 'Organization',
+            name: seoConfig.siteName,
+            url: seoConfig.siteUrl,
+          },
+          offers: {
+            '@type': 'Offer',
+            price: Number(webinar.priceInr || 0),
+            priceCurrency: 'INR',
+          },
+        }
+      : null;
 
   return (
-    <WebinarRoomClient slug={slug} initialWebinar={webinar} initialError={error} />
+    <>
+      {eventJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(eventJsonLd) }}
+        />
+      )}
+      <WebinarRoomClient slug={slug} initialWebinar={webinar} initialError={error} />
+    </>
   );
 }
