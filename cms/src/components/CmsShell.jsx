@@ -100,6 +100,13 @@ export default function CmsShell({ children }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
+  const handleSignOut = async () => {
+    setMobileOpen(false);
+    setImpModalOpen(false);
+    await logout();
+    router.replace('/');
+  };
+
   useEffect(() => () => clearPendingNav(), []);
 
   // Only show workspace chrome skeleton while restoring auth on sub-routes,
@@ -368,7 +375,7 @@ export default function CmsShell({ children }) {
                 <span className={styles.userChip} title={user.email}>
                   {displayName}
                 </span>
-                <button type="button" onClick={logout} className={styles.signOutBtn}>
+                <button type="button" onClick={handleSignOut} className={styles.signOutBtn}>
                   Sign out
                 </button>
               </div>
@@ -498,7 +505,6 @@ export default function CmsShell({ children }) {
           <footer className={styles.footer}>
             <div className={styles.footerInner}>
               <span>Practice Desk Studio · Educator, Quality &amp; Admin Workspace</span>
-              <span>Educational compliance: Backblaze B2 for paid videos · YouTube for free previews</span>
             </div>
           </footer>
         </div>

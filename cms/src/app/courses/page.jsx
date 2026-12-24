@@ -178,17 +178,13 @@ export default function StudioCoursesPage() {
             <div className={cms.pageHead}>
               <div>
                 <h1 className={cms.pageTitle}>Courses &amp; Lesson Content</h1>
-                <p className={cms.muted} style={{ marginBottom: 0 }}>
-                  Author modules, markdown notes, YouTube free previews, Backblaze B2 paid videos,
-                  and PDF resources, then submit for Quality review.
-                </p>
               </div>
 
               <Dialog.Root open={createOpen} onOpenChange={setCreateOpen}>
                 <Dialog.Trigger asChild>
                   <button type="button" className={`${cms.btn} ${cms.btnPrimary}`}>
                     <Plus size={17} weight="bold" aria-hidden="true" />
-                    <span>New Draft Course</span>
+                    <span>New Course</span>
                   </button>
                 </Dialog.Trigger>
                 <Dialog.Portal>

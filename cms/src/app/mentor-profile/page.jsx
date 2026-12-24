@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import * as Checkbox from '@radix-ui/react-checkbox';
 import {
   ArrowSquareOut,
@@ -34,6 +35,7 @@ function parseCommaList(raw) {
  * backed by GET/PATCH /api/v1/educators/me/profile and POST /api/v1/educators/apply.
  */
 export default function MentorProfilePage() {
+  const router = useRouter();
   const { user, loading, refreshMe } = useAuth();
 
   const [profile, setProfile] = useState(
@@ -107,8 +109,9 @@ export default function MentorProfilePage() {
       loadProfile();
     } else if (!loading) {
       setFetching(false);
+      router.replace('/');
     }
-  }, [user, loading, loadProfile]);
+  }, [user, loading, loadProfile, router]);
 
   async function handlePhotoUpload(e) {
     const file = e.target.files?.[0];
@@ -216,22 +219,7 @@ export default function MentorProfilePage() {
             <PageHeaderSkeleton withAction={false} />
             <FormSkeleton fields={8} />
           </div>
-        ) : !user ? (
-          <div className={cms.cardBox}>
-            <h1 className={cms.pageTitle}>Sign in or apply as a mentor</h1>
-            <p className={cms.muted}>
-              Create a new mentor account or sign in to submit and edit your verified mentor profile.
-            </p>
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              <Link href="/?tab=signup" className={`${cms.btn} ${cms.btnPrimary}`}>
-                New Mentor Sign up
-              </Link>
-              <Link href="/" className={`${cms.btn} ${cms.btnSecondary}`}>
-                Sign in to Studio
-              </Link>
-            </div>
-          </div>
-        ) : (
+        ) : !user ? null : (
           <div className={cms.stack}>
             <div className={cms.pageHead}>
               <div>
