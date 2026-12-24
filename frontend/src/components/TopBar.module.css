@@ -210,6 +210,141 @@
   gap: 8px;
 }
 
+.accountMenuWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.accountTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-family: var(--font-headline);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.accountTrigger:hover,
+.accountTriggerActive {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(227, 154, 171, 0.65);
+}
+
+.accountTriggerLabel {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.accountChevron {
+  opacity: 0.8;
+  transition: transform 160ms ease;
+}
+
+.accountChevronOpen {
+  transform: rotate(180deg);
+}
+
+.accountDropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 248px;
+  z-index: 60;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(51, 18, 32, 0.1);
+  box-shadow:
+    0 24px 48px -16px rgba(34, 12, 22, 0.28),
+    0 6px 16px -6px rgba(34, 12, 22, 0.1);
+  padding: 8px;
+  color: #1f161b;
+}
+
+.accountDropdownHead {
+  padding: 10px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.accountDropdownTitle {
+  font-family: var(--font-headline);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #1f161b;
+}
+
+.accountDropdownEmail {
+  font-size: 0.76rem;
+  color: #6b5f66;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.accountDropdownList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.top .accountMenuItem {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #362a31;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 130ms ease, color 130ms ease;
+}
+
+.top .accountMenuItem:hover {
+  background: #faeff2;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.top .accountMenuItemActive {
+  background: #f5e6ea;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.accountDropdownDivider {
+  height: 1px;
+  margin: 6px 10px;
+  background: rgba(51, 18, 32, 0.08);
+}
+
+.top .accountSignOutItem {
+  color: #b42318;
+}
+
+.top .accountSignOutItem:hover {
+  background: #fef3f2;
+  color: #912018;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;

@@ -1,9 +1,20 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Bell, List, ShoppingCart, X } from '@phosphor-icons/react';
+import {
+  Bell,
+  BookOpen,
+  CaretDown,
+  ChartLineUp,
+  List,
+  Notebook,
+  ShoppingCart,
+  SignOut,
+  UserCircle,
+  X,
+} from '@phosphor-icons/react';
 import { useAuth } from '../lib/auth-context';
 import { useCart } from '../lib/cart-context';
 import { useSiteConfig } from '../lib/site-config-context';
@@ -45,6 +56,8 @@ export default function TopBar({
   const { siteConfig, siteConfigError } = useSiteConfig();
   const [localQuery, setLocalQuery] = useState(initialQuery);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef(null);
 
   const headerUser = user || (loading ? authHint : null);
   const headerFirstName = user?.fullName
@@ -57,7 +70,28 @@ export default function TopBar({
 
   useEffect(() => {
     setMobileOpen(false);
+    setAccountMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!accountMenuOpen) return undefined;
+    const handlePointerDown = (e) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setAccountMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [accountMenuOpen]);
 
   useEffect(() => {
     if (!isControlled) {
@@ -222,22 +256,117 @@ export default function TopBar({
           </Link>
 
           {headerUser ? (
-            <div className={styles.authCluster}>
-              <Link
-                href="/account"
-                className={`${styles.btn} ${styles.btnGhost} ${
-                  pathname === '/account' ? styles.btnGhostActive : ''
-                }`}
-              >
-                {headerFirstName || user?.email}
-              </Link>
+            <div className={styles.accountMenuWrap} ref={accountMenuRef}>
               <button
                 type="button"
-                onClick={logout}
-                className={`${styles.btn} ${styles.btnPurple}`}
+                className={`${styles.accountTrigger} ${
+                  accountMenuOpen || pathname === '/account' ? styles.accountTriggerActive : ''
+                }`}
+                onClick={() => setAccountMenuOpen((prev) => !prev)}
+                aria-haspopup="menu"
+                aria-expanded={accountMenuOpen}
               >
-                {header.signOutLabel}
+                <UserCircle size={20} weight="regular" aria-hidden="true" />
+                <span className={styles.accountTriggerLabel}>
+                  {headerFirstName || 'Account'}
+                </span>
+                <CaretDown
+                  size={13}
+                  weight="bold"
+                  aria-hidden="true"
+                  className={`${styles.accountChevron} ${
+                    accountMenuOpen ? styles.accountChevronOpen : ''
+                  }`}
+                />
               </button>
+
+              {accountMenuOpen && (
+                <div className={styles.accountDropdown} role="menu" aria-label="Your Account">
+                  <div className={styles.accountDropdownHead}>
+                    <span className={styles.accountDropdownTitle}>Your Account</span>
+                    {user?.email && (
+                      <span className={styles.accountDropdownEmail}>{user.email}</span>
+                    )}
+                  </div>
+
+                  <div className={styles.accountDropdownList}>
+                    <Link
+                      href="/account"
+                      role="menuitem"
+                      className={`${styles.accountMenuItem} ${
+                        pathname === '/account' ? styles.accountMenuItemActive : ''
+                      }`}
+                      onClick={() => setAccountMenuOpen(false)}
+                    >
+                      <UserCircle size={18} aria-hidden="true" />
+                      <span>My Profile</span>
+                    </Link>
+
+                    <Link
+                      href="/my-learning"
+                      role="menuitem"
+                      className={`${styles.accountMenuItem} ${
+                        pathname?.startsWith('/my-learning') ? styles.accountMenuItemActive : ''
+                      }`}
+                      onClick={() => setAccountMenuOpen(false)}
+                    >
+                      <BookOpen size={18} aria-hidden="true" />
+                      <span>My Courses</span>
+                    </Link>
+
+                    <Link
+                      href="/journal"
+                      role="menuitem"
+                      className={`${styles.accountMenuItem} ${
+                        pathname?.startsWith('/journal') ? styles.accountMenuItemActive : ''
+                      }`}
+                      onClick={() => setAccountMenuOpen(false)}
+                    >
+                      <Notebook size={18} aria-hidden="true" />
+                      <span>Trade Journal</span>
+                    </Link>
+
+                    <Link
+                      href="/practice"
+                      role="menuitem"
+                      className={`${styles.accountMenuItem} ${
+                        pathname?.startsWith('/practice') ? styles.accountMenuItemActive : ''
+                      }`}
+                      onClick={() => setAccountMenuOpen(false)}
+                    >
+                      <ChartLineUp size={18} aria-hidden="true" />
+                      <span>Practice Lab</span>
+                    </Link>
+
+                    <Link
+                      href="/notifications"
+                      role="menuitem"
+                      className={`${styles.accountMenuItem} ${
+                        pathname === '/notifications' ? styles.accountMenuItemActive : ''
+                      }`}
+                      onClick={() => setAccountMenuOpen(false)}
+                    >
+                      <Bell size={18} aria-hidden="true" />
+                      <span>Notifications</span>
+                    </Link>
+                  </div>
+
+                  <div className={styles.accountDropdownDivider} />
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setAccountMenuOpen(false);
+                      logout();
+                    }}
+                    className={`${styles.accountMenuItem} ${styles.accountSignOutItem}`}
+                  >
+                    <SignOut size={18} aria-hidden="true" />
+                    <span>{header.signOutLabel}</span>
+                  </button>
+                </div>
+              )}
             </div>
           ) : loading ? (
             <div className={styles.authCluster}>
@@ -325,7 +454,16 @@ export default function TopBar({
           {headerUser ? (
             <>
               <Link href="/account" onClick={() => setMobileOpen(false)}>
-                {user?.email || headerFirstName}
+                My Profile ({headerFirstName || user?.email})
+              </Link>
+              <Link href="/my-learning" onClick={() => setMobileOpen(false)}>
+                My Courses
+              </Link>
+              <Link href="/journal" onClick={() => setMobileOpen(false)}>
+                Trade Journal
+              </Link>
+              <Link href="/practice" onClick={() => setMobileOpen(false)}>
+                Practice Lab
               </Link>
               <button
                 type="button"
