@@ -577,7 +577,7 @@ export default function StudioStudentsPage() {
                                     maxHeight: '420px',
                                     objectFit: 'contain',
                                     display: 'block',
-                                    backgroundColor: '#0c1020',
+                                    backgroundColor: 'var(--color-dark-surface)',
                                   }}
                                 />
                               ) : (

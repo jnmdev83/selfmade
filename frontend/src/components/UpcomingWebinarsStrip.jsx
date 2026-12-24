@@ -215,6 +215,14 @@ export default function UpcomingWebinarsStrip({ initialWebinars = [] }) {
             );
           })}
         </div>
+
+        <div className={styles.bottomRow}>
+          <Link href="/host-webinar" className={styles.hostCta}>
+            <Broadcast size={14} weight="fill" aria-hidden="true" />
+            <span>Host a webinar</span>
+            <ArrowRight size={13} weight="bold" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </section>
   );

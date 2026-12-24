@@ -62,7 +62,7 @@ export default function CandleCanvas({ candles = [], priceLines = [], height = 3
         if (!line || !Number.isFinite(Number(line.price)) || Number(line.price) <= 0) continue;
         series.createPriceLine({
           price: Number(line.price),
-          color: line.color || '#6a2cf0',
+          color: line.color || '#a83b54',
           lineWidth: 2,
           lineStyle: LineStyle?.Dashed ?? 2,
           axisLabelVisible: true,

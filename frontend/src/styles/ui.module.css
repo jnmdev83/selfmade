@@ -221,7 +221,7 @@
 }
 
 .noticeBox {
-  border: 1px solid rgba(106, 44, 240, 0.28);
+  border: 1px solid rgba(168, 59, 84, 0.28);
   background-color: var(--color-primary-container);
   color: var(--color-on-primary-container);
   border-radius: var(--radius-sm);

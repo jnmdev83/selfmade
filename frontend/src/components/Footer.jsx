@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { ArrowRight, Broadcast } from '@phosphor-icons/react';
 import { useAuth } from '../lib/auth-context';
 import { useSiteConfig } from '../lib/site-config-context';
 import styles from './Footer.module.css';
@@ -73,6 +74,11 @@ export default function Footer() {
               {brandName}
             </Link>
             <p className={styles.desc}>{footer.description}</p>
+            <Link href="/host-webinar" className={styles.hostBtn}>
+              <Broadcast size={14} weight="fill" aria-hidden="true" />
+              <span>Host a webinar</span>
+              <ArrowRight size={13} weight="bold" aria-hidden="true" />
+            </Link>
           </div>
 
           {footer.columns.map((col) => (

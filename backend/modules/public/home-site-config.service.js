@@ -29,7 +29,7 @@ const safeAssetUrlSchema = z
 const hexColorSchema = z
   .string()
   .trim()
-  .regex(/^#[0-9a-fA-F]{6}$/, 'Color must be a 6-digit hex code like #6a2cf0.');
+  .regex(/^#[0-9a-fA-F]{6}$/, 'Color must be a 6-digit hex code like #a83b54.');
 
 const whoCardSchema = z.object({
   id: z.string().trim().min(1).max(40),

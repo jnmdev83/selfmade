@@ -114,25 +114,17 @@ export async function getQualityPipelineStats() {
 
 export async function getAdminPlatformStats() {
   const now = new Date();
-  const [
-    totalUsers,
-    suspendedUsers,
-    roleCounts,
-    enrolmentStatusCounts,
-    batchStatusCounts,
-    commissionAgg,
-    refundAgg,
-    paidOrdersCount,
-    upcomingLiveSessions,
-    certificatesIssued,
-    courses,
-  ] = await Promise.all([
+  // Batch in small chunks to stay comfortably under Supabase session pooler limits.
+  const [totalUsers, suspendedUsers, roleCounts] = await Promise.all([
     prisma.user.count({ where: { deletedAt: null } }),
     prisma.user.count({ where: { deletedAt: null, status: 'SUSPENDED' } }),
     prisma.userRole.findMany({
       where: { user: { deletedAt: null } },
       select: { role: { select: { code: true } } },
     }),
+  ]);
+
+  const [enrolmentStatusCounts, batchStatusCounts, commissionAgg, refundAgg] = await Promise.all([
     prisma.enrolment.groupBy({
       by: ['status'],
       _count: { _all: true },
@@ -148,6 +140,9 @@ export async function getAdminPlatformStats() {
       where: { status: 'PROCESSED' },
       _sum: { amountPaise: true },
     }),
+  ]);
+
+  const [paidOrdersCount, upcomingLiveSessions, certificatesIssued, courses] = await Promise.all([
     prisma.order.count({ where: { status: 'PAID' } }),
     prisma.liveSession.count({
       where: { deletedAt: null, status: { not: 'CANCELLED' }, startsAt: { gte: now } },

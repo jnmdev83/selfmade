@@ -25,8 +25,8 @@
 .trigger:focus-visible,
 .triggerOpen {
   background: #ffffff;
-  border-color: rgba(106, 44, 240, 0.48);
-  box-shadow: 0 8px 22px -10px rgba(106, 44, 240, 0.42);
+  border-color: rgba(168, 59, 84, 0.48);
+  box-shadow: 0 8px 22px -10px rgba(168, 59, 84, 0.42);
   transform: translateY(-1px);
   outline: none;
 }
@@ -35,7 +35,7 @@
   width: 26px;
   height: 26px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #6a2cf0 0%, #8b5cf6 55%, #38bdf8 100%);
+  background: linear-gradient(135deg, #a83b54 0%, #bf5069 55%, #38bdf8 100%);
   color: #fff;
   font-family: var(--font-headline);
   font-size: 0.72rem;
@@ -45,7 +45,7 @@
   justify-content: center;
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: 0 2px 6px -1px rgba(106, 44, 240, 0.42);
+  box-shadow: 0 2px 6px -1px rgba(168, 59, 84, 0.42);
 }
 
 .chipAvatarImg {
@@ -55,8 +55,49 @@
   display: block;
 }
 
+.chipTextWrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  text-align: left;
+}
+
+.chipNameRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .chipName {
+  line-height: 1.1;
+}
+
+.chipHint {
+  display: none;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  margin-top: 2px;
+}
+
+.chipActionPill {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(168, 59, 84, 0.1);
+  color: #7d263b;
+  font-size: 0.72rem;
+  font-weight: 700;
   line-height: 1;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 /* Invisible hover bridge keeps popover open while moving mouse from chip to card */
@@ -71,7 +112,7 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  z-index: 60;
+  z-index: 70;
   transition: opacity 220ms ease, transform 260ms cubic-bezier(0.16, 1, 0.3, 1), visibility 220ms ease;
 }
 
@@ -82,26 +123,113 @@
   transform: translateX(-50%) translateY(0) scale(1);
 }
 
-/* Smoky frosted-glass obsidian-violet card */
+/* Smoky frosted-glass obsidian-maroon card */
 .card {
   position: relative;
   border-radius: 24px;
   overflow: hidden;
   background:
-    radial-gradient(280px 180px at 14% 0%, rgba(139, 92, 246, 0.32), transparent 62%),
-    radial-gradient(240px 180px at 95% 24%, rgba(56, 189, 248, 0.18), transparent 64%),
-    radial-gradient(260px 160px at 50% 110%, rgba(106, 44, 240, 0.24), transparent 68%),
-    linear-gradient(155deg, rgba(16, 18, 36, 0.82) 0%, rgba(11, 13, 27, 0.78) 55%, rgba(18, 16, 38, 0.86) 100%);
+    radial-gradient(280px 180px at 14% 0%, rgba(191, 80, 105, 0.34), transparent 62%),
+    radial-gradient(240px 180px at 95% 24%, rgba(56, 189, 248, 0.2), transparent 64%),
+    radial-gradient(260px 160px at 50% 110%, rgba(168, 59, 84, 0.26), transparent 68%),
+    linear-gradient(155deg, rgba(24, 12, 18, 0.94) 0%, rgba(18, 9, 14, 0.92) 55%, rgba(28, 13, 20, 0.96) 100%);
   backdrop-filter: blur(28px) saturate(165%);
   -webkit-backdrop-filter: blur(28px) saturate(165%);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.24),
     inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-    0 32px 72px -18px rgba(8, 10, 24, 0.56),
-    0 12px 28px -8px rgba(106, 44, 240, 0.32);
+    0 32px 72px -18px rgba(15, 8, 12, 0.56),
+    0 12px 28px -8px rgba(168, 59, 84, 0.32);
   color: #f8fafc;
   text-align: left;
+}
+
+.cardSheet {
+  border-radius: 26px 26px 0 0;
+  border-bottom: none;
+  max-height: 86dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));
+}
+
+.sheetTopBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px 0;
+  pointer-events: none;
+}
+
+.sheetHandle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.sheetCloseBtn {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(18, 9, 14, 0.62);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* Mobile Portal Bottom Sheet */
+.sheetPortal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.sheetBackdrop {
+  position: absolute;
+  inset: 0;
+  border: none;
+  padding: 0;
+  background: rgba(15, 8, 12, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: pointer;
+  animation: fadeIn 180ms ease-out;
+}
+
+.sheetContainer {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  animation: sheetUp 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
 
 /* Clean triangular caret underneath the smoky glass card */
@@ -113,28 +241,32 @@
   width: 14px;
   height: 7px;
   transform: translateX(-50%);
-  background: rgba(16, 15, 34, 0.84);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(24, 12, 18, 0.94);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   pointer-events: none;
 }
 
-/* Subtle diagonal glass sheen sweeping across the top banner */
 .banner {
   position: relative;
   height: 76px;
   padding: 13px 15px;
   background:
     radial-gradient(220px 100px at 88% 12%, rgba(56, 189, 248, 0.3), transparent 65%),
-    radial-gradient(240px 120px at 8% 100%, rgba(167, 139, 250, 0.36), transparent 68%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(106, 44, 240, 0.22) 56%, rgba(15, 23, 42, 0.14) 100%);
+    radial-gradient(240px 120px at 8% 100%, rgba(232, 168, 183, 0.36), transparent 68%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(168, 59, 84, 0.22) 56%, rgba(15, 23, 42, 0.14) 100%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.09);
   display: flex;
   justify-content: flex-end;
   align-items: flex-start;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+.cardSheet .banner {
+  height: 88px;
+  padding: 48px 16px 12px 104px;
+  justify-content: flex-end;
+  align-items: flex-end;
 }
 
 .bannerBadge {
@@ -180,7 +312,7 @@
   height: 72px;
   border-radius: 999px;
   border: 3px solid rgba(255, 255, 255, 0.88);
-  background: linear-gradient(135deg, #7c3aed 0%, #6a2cf0 50%, #38bdf8 100%);
+  background: linear-gradient(135deg, #b8435e 0%, #a83b54 50%, #38bdf8 100%);
   color: #ffffff;
   font-family: var(--font-headline);
   font-size: 1.58rem;
@@ -190,8 +322,8 @@
   justify-content: center;
   overflow: hidden;
   box-shadow:
-    0 0 0 5px rgba(139, 92, 246, 0.22),
-    0 14px 28px -10px rgba(8, 10, 24, 0.7);
+    0 0 0 5px rgba(191, 80, 105, 0.22),
+    0 14px 28px -10px rgba(15, 8, 12, 0.7);
 }
 
 .avatarLgImg {
@@ -226,7 +358,7 @@
 
 .name {
   font-family: var(--font-headline);
-  font-size: 1.16rem;
+  font-size: 1.18rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: #ffffff;
@@ -235,10 +367,10 @@
 }
 
 .headline {
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 600;
   line-height: 1.42;
-  color: #c4b5fd;
+  color: #f0c4ce;
   margin: 0 0 14px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -257,7 +389,7 @@
   background: rgba(255, 255, 255, 0.075);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 13px;
-  padding: 9px 8px 8px;
+  padding: 10px 8px 9px;
   text-align: center;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
@@ -268,7 +400,7 @@
   justify-content: center;
   gap: 4px;
   font-family: var(--font-headline);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 800;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
@@ -284,12 +416,12 @@
 }
 
 .bio {
-  font-size: 0.81rem;
-  line-height: 1.54;
-  color: rgba(241, 245, 249, 0.84);
+  font-size: 0.83rem;
+  line-height: 1.56;
+  color: rgba(241, 245, 249, 0.86);
   margin: 0 0 13px;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -302,12 +434,12 @@
 }
 
 .specTag {
-  padding: 3px 10px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(139, 92, 246, 0.22);
-  border: 1px solid rgba(196, 181, 253, 0.3);
-  color: #ede9fe;
-  font-size: 0.7rem;
+  background: rgba(191, 80, 105, 0.22);
+  border: 1px solid rgba(240, 196, 206, 0.3);
+  color: #f7e6eb;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 
@@ -315,7 +447,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   color: rgba(226, 232, 240, 0.74);
   margin-bottom: 14px;
   font-weight: 500;
@@ -331,13 +463,13 @@
 
 .profileBtn {
   flex: 1;
-  height: 40px;
-  border-radius: 11px;
-  background: linear-gradient(135deg, #7c3aed 0%, #6a2cf0 55%, #4f46e5 100%);
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #b8435e 0%, #a83b54 55%, #9a324a 100%);
   border: 1px solid rgba(255, 255, 255, 0.22);
   color: #ffffff;
   font-family: var(--font-headline);
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -346,7 +478,7 @@
   text-decoration: none;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 10px 22px -8px rgba(124, 58, 237, 0.65);
+    0 10px 22px -8px rgba(184, 67, 94, 0.65);
   transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
 }
 
@@ -356,25 +488,25 @@
   color: #ffffff;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.36),
-    0 14px 26px -8px rgba(124, 58, 237, 0.78);
+    0 14px 26px -8px rgba(184, 67, 94, 0.78);
 }
 
 .pendingNote {
   flex: 1;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  color: rgba(226, 232, 240, 0.78);
+  color: rgba(226, 232, 240, 0.8);
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 11px;
-  padding: 9px 11px;
+  border-radius: 12px;
+  padding: 10px 12px;
   text-align: center;
 }
 
 .webBtn {
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.08);
   color: #f1f5f9;
@@ -387,26 +519,55 @@
 }
 
 .webBtn:hover {
-  border-color: rgba(196, 181, 253, 0.5);
+  border-color: rgba(240, 196, 206, 0.5);
   color: #ffffff;
-  background: rgba(139, 92, 246, 0.25);
+  background: rgba(191, 80, 105, 0.25);
 }
 
 @media (max-width: 720px) {
-  .popoverWrap {
-    position: fixed;
-    left: 16px;
-    right: 16px;
-    bottom: 20px;
-    top: auto;
-    width: auto;
-    transform: translateY(16px) scale(0.98);
-    padding-bottom: 0;
+  .anchor {
+    display: flex;
+    width: 100%;
+    min-width: 0;
   }
-  .popoverOpen {
-    transform: translateY(0) scale(1);
+  .trigger {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #fcf4f6 0%, #ffffff 100%);
+    border: 1px solid rgba(168, 59, 84, 0.2);
+    box-shadow: 0 6px 18px -12px rgba(168, 59, 84, 0.28);
+    gap: 11px;
+    justify-content: flex-start;
   }
-  .popoverWrap::after {
-    display: none;
+  .trigger:hover,
+  .trigger:focus-visible,
+  .triggerOpen {
+    transform: none;
+  }
+  .chipAvatar {
+    width: 40px;
+    height: 40px;
+    font-size: 0.94rem;
+    box-shadow: 0 0 0 3px rgba(168, 59, 84, 0.12);
+  }
+  .chipTextWrap {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .chipName {
+    font-size: 0.92rem;
+  }
+  .chipHint {
+    display: block;
+    font-size: 0.74rem;
+  }
+  .chipActionPill {
+    display: inline-flex;
+  }
+  .cardSheet .bio {
+    -webkit-line-clamp: 6;
   }
 }

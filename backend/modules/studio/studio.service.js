@@ -54,16 +54,15 @@ export async function getStudioOverview(user) {
   let qualityOverview = null;
   let adminOverview = null;
 
-  const [educatorResult, q, a] = await Promise.all([
-    isEducator
-      ? Promise.all([
-          studioRepo.findEducatorCoursesAnalytics(user.id),
-          studioRepo.getEducatorNetEarningsPaise(user.id),
-        ])
-      : Promise.resolve(null),
-    isQuality ? studioRepo.getQualityPipelineStats() : Promise.resolve(null),
-    isAdmin ? studioRepo.getAdminPlatformStats() : Promise.resolve(null),
-  ]);
+  // Run role sections sequentially to avoid spiking concurrent DB connections on pooled Postgres.
+  const educatorResult = isEducator
+    ? [
+        await studioRepo.findEducatorCoursesAnalytics(user.id),
+        await studioRepo.getEducatorNetEarningsPaise(user.id),
+      ]
+    : null;
+  const q = isQuality ? await studioRepo.getQualityPipelineStats() : null;
+  const a = isAdmin ? await studioRepo.getAdminPlatformStats() : null;
 
   if (educatorResult) {
     const [courses, netPaise] = educatorResult;

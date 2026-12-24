@@ -2,7 +2,7 @@ import { Skeleton } from '../../../components/Skeleton';
 import styles from './page.module.css';
 
 /**
- * Matches the `/webinars/[slug]` frosted top bar, lavender-mesh lobby background,
+ * Matches the `/webinars/[slug]` frosted top bar, soft-maroon-mesh lobby background,
  * and two-column preview + join card layout so navigation feels seamless.
  */
 export default function WebinarLoading() {

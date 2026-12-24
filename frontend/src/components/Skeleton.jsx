@@ -147,7 +147,7 @@ export function ListRowsSkeleton({ count = 4, withAvatar = false }) {
 export function DetailPageSkeleton() {
   return (
     <div className={styles.pageWrap} role="status" aria-busy="true" aria-label="Loading details">
-      <div className={styles.panel} style={{ background: '#0c1020', borderColor: '#1f2846' }}>
+      <div className={styles.panel} style={{ background: 'var(--color-dark-surface)', borderColor: 'var(--color-dark-surface-elevated)' }}>
         <PageHeaderSkeleton dark />
         <div className={styles.rowFlex} style={{ marginTop: '6px' }}>
           <Skeleton dark width={120} height={28} radius={999} />
@@ -199,7 +199,7 @@ export function ClassroomSkeleton() {
         </div>
       </div>
 
-      <div className={styles.panel} style={{ background: '#0c1020', borderColor: '#1f2846' }}>
+      <div className={styles.panel} style={{ background: 'var(--color-dark-surface)', borderColor: 'var(--color-dark-surface-elevated)' }}>
         <div className={styles.rowBetween}>
           <Skeleton dark width="46%" height={18} />
           <Skeleton dark width={92} height={24} radius={999} />

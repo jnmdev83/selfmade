@@ -19,9 +19,9 @@ export const TRACK_THEMES = {
     image: '/images/tracks/swing-and-delivery.jpg',
   },
   'risk-and-psychology': {
-    accent: '#6a2cf0',
-    textAccent: '#5b21b6',
-    bg: '#efe9ff',
+    accent: '#a83b54',
+    textAccent: '#7d263b',
+    bg: '#f8e9ee',
     image: '/images/tracks/risk-and-psychology.jpg',
   },
   'fundamental-analysis': {
@@ -43,9 +43,9 @@ export const TRACK_THEMES = {
     image: '/images/tracks/options-trading.jpg',
   },
   'market-concepts-lab': {
-    accent: '#4f46e5',
-    textAccent: '#4338ca',
-    bg: '#e8eaff',
+    accent: '#0284c7',
+    textAccent: '#0369a1',
+    bg: '#e0f2fe',
     image: '/images/tracks/market-concepts-lab.jpg',
   },
 };

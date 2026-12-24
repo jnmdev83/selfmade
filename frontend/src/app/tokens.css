@@ -1,16 +1,16 @@
 :root {
-  /* Practice Desk uniform design system (Manrope + Inter, Navy-Ink & Purple) */
-  --color-primary: #6a2cf0;
+  /* Practice Desk uniform design system (Manrope + Inter, Deep Maroon & Light Maroon) */
+  --color-primary: #a83b54;
   --color-on-primary: #ffffff;
-  --color-primary-hover: #5620cc;
-  --color-primary-container: #f2edff;
-  --color-on-primary-container: #4316a8;
+  --color-primary-hover: #8c2d43;
+  --color-primary-container: #faeff2;
+  --color-on-primary-container: #6e1f32;
 
-  --color-accent: #6a2cf0;
-  --color-accent-soft: #f2edff;
-  --color-on-accent-soft: #4316a8;
+  --color-accent: #a83b54;
+  --color-accent-soft: #faeff2;
+  --color-on-accent-soft: #6e1f32;
 
-  --color-secondary: #0c1020;
+  --color-secondary: #260f18;
   --color-on-secondary: #ffffff;
 
   --color-surface: #ffffff;
@@ -22,10 +22,10 @@
   --color-outline: #8b93a7;
   --color-outline-variant: #e4e6ef;
 
-  --color-dark-surface: #0c1020;
+  --color-dark-surface: #260f18;
   --color-on-dark-surface: #ffffff;
-  --color-dark-surface-variant: #161c33;
-  --color-dark-surface-elevated: #1f2846;
+  --color-dark-surface-variant: #381724;
+  --color-dark-surface-elevated: #4a1f30;
   --color-on-dark-surface-variant: rgba(255, 255, 255, 0.74);
 
   --color-rating: #9d4314;
@@ -42,8 +42,8 @@
   --color-rani-soft: #fdf2f7;
 
   /* Brand surface gradients */
-  --gradient-card-thumb: linear-gradient(140deg, #0c1020 0%, #1f2846 58%, #6a2cf0 100%);
-  --gradient-brand-mark: linear-gradient(140deg, #8a5cff, #6a2cf0);
+  --gradient-card-thumb: linear-gradient(140deg, #260f18 0%, #4a1f30 58%, #a83b54 100%);
+  --gradient-brand-mark: linear-gradient(140deg, #c75b74, #a83b54);
 
   /* Typography */
   --font-headline: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -68,6 +68,6 @@
   --section-lg: 64px;
 
   /* Shadows */
-  --shadow-sm: 0 2px 8px -2px rgba(12, 16, 32, 0.06);
-  --shadow-md: 0 18px 40px -22px rgba(12, 16, 32, 0.28);
+  --shadow-sm: 0 2px 8px -2px rgba(38, 15, 24, 0.06);
+  --shadow-md: 0 18px 40px -22px rgba(38, 15, 24, 0.28);
 }

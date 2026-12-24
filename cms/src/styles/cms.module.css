@@ -287,7 +287,7 @@
 
 .noticeBox {
   background-color: var(--color-primary-container);
-  border: 1px solid rgba(106, 44, 240, 0.28);
+  border: 1px solid rgba(168, 59, 84, 0.28);
   color: var(--color-on-primary-container);
   border-radius: var(--radius-sm);
   padding: 12px 14px;
@@ -372,7 +372,7 @@
 .dialogOverlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(12, 16, 32, 0.62);
+  background-color: rgba(20, 11, 16, 0.62);
   z-index: 60;
 }
 

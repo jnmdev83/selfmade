@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
   ArrowSquareOut,
@@ -41,6 +42,7 @@ function toLocalDateTimeInput(isoStr) {
  * Schedule free open or paid Razorpay webinars that auto-rotate on the homepage above "WHO IT'S FOR".
  */
 export default function StudioWebinarsPage() {
+  const router = useRouter();
   const { user, loading } = useAuth();
   const roles = user?.roles || [];
   const isAuthor = roles.includes('EDUCATOR') || roles.includes('ADMIN');
@@ -106,8 +108,11 @@ export default function StudioWebinarsPage() {
       loadWebinars();
     } else if (!loading) {
       setFetching(false);
+      if (!user) {
+        router.replace('/?next=%2Fwebinars');
+      }
     }
-  }, [user, isAuthor, loading, loadWebinars]);
+  }, [user, isAuthor, loading, loadWebinars, router]);
 
   function openCreate() {
     setEditing(null);
@@ -283,12 +288,23 @@ export default function StudioWebinarsPage() {
     }
   }
 
-  if (!loading && (!user || !isAuthor)) {
+  if (!loading && !user) {
+    return null;
+  }
+
+  if (!loading && !isAuthor) {
     return (
       <div className={cms.container}>
         <div className={cms.panel}>
-          <h1 className={cms.pageTitle}>Webinars</h1>
-          <p className={cms.muted}>Sign in as an Educator or Admin to manage live webinars.</p>
+          <h1 className={cms.pageTitle}>Live Webinars</h1>
+          <p className={cms.muted}>
+            Your account needs an Educator or Admin role to schedule live webinars.
+          </p>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <Link href="/mentor-profile" className={`${cms.btn} ${cms.btnPrimary}`}>
+              Go to Mentor Application
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -636,9 +652,9 @@ export default function StudioWebinarsPage() {
                 overflow: 'hidden',
                 border: '1px solid rgba(255, 255, 255, 0.16)',
                 background:
-                  'radial-gradient(240px 150px at 14% 0%, rgba(139, 92, 246, 0.3), transparent 62%), radial-gradient(220px 140px at 95% 24%, rgba(56, 189, 248, 0.18), transparent 64%), linear-gradient(155deg, rgba(16, 18, 36, 0.94) 0%, rgba(11, 13, 27, 0.92) 100%)',
+                  'radial-gradient(240px 150px at 14% 0%, rgba(191, 80, 105, 0.3), transparent 62%), radial-gradient(220px 140px at 95% 24%, rgba(56, 189, 248, 0.18), transparent 64%), linear-gradient(155deg, rgba(24, 12, 18, 0.94) 0%, rgba(18, 9, 14, 0.92) 100%)',
                 marginBottom: '18px',
-                boxShadow: '0 22px 44px -18px rgba(8, 10, 24, 0.5)',
+                boxShadow: '0 22px 44px -18px rgba(15, 8, 12, 0.5)',
                 color: '#f8fafc',
               }}
             >
@@ -646,7 +662,7 @@ export default function StudioWebinarsPage() {
                 style={{
                   height: '58px',
                   background:
-                    'radial-gradient(220px 100px at 85% 20%, rgba(56, 189, 248, 0.3), transparent 65%), linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(106,44,240,0.22) 56%, rgba(15,23,42,0.14) 100%)',
+                    'radial-gradient(220px 100px at 85% 20%, rgba(56, 189, 248, 0.3), transparent 65%), linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(168, 59, 84,0.22) 56%, rgba(15,23,42,0.14) 100%)',
                   borderBottom: '1px solid rgba(255,255,255,0.09)',
                   display: 'flex',
                   justifyContent: 'flex-end',
@@ -693,9 +709,9 @@ export default function StudioWebinarsPage() {
                     height: '56px',
                     borderRadius: '999px',
                     border: '3px solid rgba(255,255,255,0.88)',
-                    boxShadow: '0 0 0 4px rgba(139,92,246,0.24)',
+                    boxShadow: '0 0 0 4px rgba(191, 80, 105,0.24)',
                     marginTop: '-28px',
-                    background: 'linear-gradient(135deg, #6a2cf0 0%, #7c3aed 55%, #38bdf8 100%)',
+                    background: 'linear-gradient(135deg, #a83b54 0%, #b8435e 55%, #38bdf8 100%)',
                     color: '#fff',
                     fontWeight: 800,
                     fontSize: '1.25rem',
@@ -723,12 +739,12 @@ export default function StudioWebinarsPage() {
                       <span style={{ fontSize: '0.75rem', color: 'rgba(226,232,240,0.72)' }}>· {hostCity}</span>
                     )}
                     {Number(hostExpYears) > 0 && (
-                      <span style={{ fontSize: '0.75rem', color: '#c4b5fd', fontWeight: 700 }}>
+                      <span style={{ fontSize: '0.75rem', color: '#f0c4ce', fontWeight: 700 }}>
                         · {hostExpYears}+ yrs exp
                       </span>
                     )}
                   </div>
-                  <div style={{ fontSize: '0.8rem', color: '#c4b5fd', fontWeight: 600, marginTop: '2px' }}>
+                  <div style={{ fontSize: '0.8rem', color: '#f0c4ce', fontWeight: 600, marginTop: '2px' }}>
                     {hostHeadline || 'Add a crisp mentor headline'}
                   </div>
                   {hostBio && (

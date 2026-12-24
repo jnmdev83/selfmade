@@ -5,6 +5,7 @@ import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, isSupabaseConfigured } from './
 const PROTECTED_PREFIXES = [
   '/courses',
   '/batches',
+  '/webinars',
   '/students',
   '/grading',
   '/mentorship',

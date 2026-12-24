@@ -411,7 +411,7 @@ function ZoomWebinarInterior({
                   </>
                 ) : (
                   <>
-                    <Broadcast size={14} color="#a78bfa" aria-hidden="true" />
+                    <Broadcast size={14} color="#e8a8b7" aria-hidden="true" />
                     <span>Active speaker</span>
                   </>
                 )}

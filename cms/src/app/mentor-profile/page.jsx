@@ -218,11 +218,18 @@ export default function MentorProfilePage() {
           </div>
         ) : !user ? (
           <div className={cms.cardBox}>
-            <h1 className={cms.pageTitle}>Sign in required</h1>
-            <p className={cms.muted}>Sign in on the Studio overview page to apply or edit your mentor profile.</p>
-            <Link href="/" className={`${cms.btn} ${cms.btnPrimary}`}>
-              Go to Studio Sign in
-            </Link>
+            <h1 className={cms.pageTitle}>Sign in or apply as a mentor</h1>
+            <p className={cms.muted}>
+              Create a new mentor account or sign in to submit and edit your verified mentor profile.
+            </p>
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <Link href="/?tab=signup&next=%2Fmentor-profile" className={`${cms.btn} ${cms.btnPrimary}`}>
+                New Mentor Sign up
+              </Link>
+              <Link href="/?next=%2Fmentor-profile" className={`${cms.btn} ${cms.btnSecondary}`}>
+                Sign in to Studio
+              </Link>
+            </div>
           </div>
         ) : (
           <div className={cms.stack}>

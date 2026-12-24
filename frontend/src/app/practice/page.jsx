@@ -141,7 +141,7 @@ export default function PracticeLabPage() {
       if (supportLevel) lines.push({ price: supportLevel, color: '#14b57f', title: 'Support' });
       if (resistanceLevel) lines.push({ price: resistanceLevel, color: '#ef4a5b', title: 'Resistance' });
     } else if (['STOP_TARGET_PLACEMENT', 'SIMULATED_TRADE'].includes(activeExercise.type)) {
-      if (entryPrice) lines.push({ price: entryPrice, color: '#6a2cf0', title: 'Entry' });
+      if (entryPrice) lines.push({ price: entryPrice, color: '#a83b54', title: 'Entry' });
       if (stopLoss) lines.push({ price: stopLoss, color: '#ef4a5b', title: 'Stop' });
       if (targetPrice) lines.push({ price: targetPrice, color: '#14b57f', title: 'Target' });
     }

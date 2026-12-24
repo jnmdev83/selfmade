@@ -11,7 +11,7 @@
   position: relative;
   flex-shrink: 0;
   z-index: 40;
-  background-color: rgba(12, 16, 32, 0.96);
+  background: linear-gradient(90deg, #1b0c13 0%, #260f18 52%, #351321 100%);
   backdrop-filter: blur(8px);
   color: var(--color-on-dark-surface);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -134,7 +134,7 @@
 
 .publicLink:hover {
   color: var(--color-on-dark-surface);
-  border-color: #9c86ff;
+  border-color: #e39aab;
 }
 
 .userChip {
@@ -161,8 +161,8 @@
 }
 
 .signOutBtn:hover {
-  border-color: #9c86ff;
-  color: #c9b8ff;
+  border-color: #e39aab;
+  color: #f2cdd6;
 }
 
 .mobileToggle {
@@ -229,7 +229,7 @@
   overscroll-behavior: contain;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  background-color: var(--color-dark-surface);
+  background: linear-gradient(180deg, #260f18 0%, #1c0b12 68%, #2f121e 100%);
   color: var(--color-on-dark-surface);
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   padding: 14px 12px;
@@ -290,15 +290,15 @@
 }
 
 .sideLinkActive {
-  background-color: rgba(106, 44, 240, 0.24);
+  background-color: rgba(168, 59, 84, 0.28);
   color: #ffffff;
-  border-left-color: #9c86ff;
+  border-left-color: #e39aab;
 }
 
 .sideLinkPending {
-  background-color: rgba(106, 44, 240, 0.14);
-  color: #e9e2ff;
-  border-left-color: rgba(156, 134, 255, 0.65);
+  background-color: rgba(168, 59, 84, 0.14);
+  color: #f3dce3;
+  border-left-color: rgba(227, 154, 171, 0.65);
 }
 
 .navPendingDot {
@@ -306,7 +306,7 @@
   width: 7px;
   height: 7px;
   border-radius: 9999px;
-  background-color: #b5a4ff;
+  background-color: #ebb3c0;
   animation: navDotPulse 0.85s ease-in-out infinite;
   flex-shrink: 0;
 }
@@ -331,14 +331,14 @@
   height: 3px;
   z-index: 50;
   overflow: hidden;
-  background-color: rgba(106, 44, 240, 0.14);
+  background-color: rgba(168, 59, 84, 0.14);
   flex-shrink: 0;
 }
 
 .navProgressBar {
   height: 100%;
   width: 40%;
-  background: linear-gradient(90deg, #6a2cf0 0%, #9c86ff 55%, #6a2cf0 100%);
+  background: linear-gradient(90deg, #a83b54 0%, #e39aab 55%, #a83b54 100%);
   border-radius: 999px;
   animation: navProgressSlide 0.95s ease-in-out infinite;
 }
@@ -505,7 +505,7 @@
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     border-top: 1px solid rgba(15, 23, 42, 0.09);
-    box-shadow: 0 -6px 24px rgba(12, 16, 32, 0.08);
+    box-shadow: 0 -6px 24px rgba(38, 15, 24, 0.08);
     padding: 6px 8px max(env(safe-area-inset-bottom, 0px), 6px);
   }
 

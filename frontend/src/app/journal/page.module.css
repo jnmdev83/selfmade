@@ -312,7 +312,7 @@
   max-height: 440px;
   object-fit: contain;
   display: block;
-  background-color: #0c1020;
+  background-color: var(--color-dark-surface);
 }
 
 .reviewImageFoot {

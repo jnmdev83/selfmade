@@ -368,7 +368,7 @@ export default function HomePageEditor({ onNotice, onError }) {
                 imageAlt: 'Audience illustration',
                 objectPositionMobile: 'center center',
                 iconKey: 'graduation',
-                iconColor: '#6a2cf0',
+                iconColor: '#a83b54',
                 title: 'New audience',
                 description: 'Describe how this group uses Practice Desk.',
               })

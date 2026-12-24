@@ -206,9 +206,9 @@
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(12, 16, 32, 0.94) 0%,
-    rgba(12, 16, 32, 0.78) 42%,
-    rgba(12, 16, 32, 0.35) 100%
+    rgba(20, 11, 16, 0.94) 0%,
+    rgba(38, 15, 24, 0.78) 42%,
+    rgba(61, 20, 36, 0.35) 100%
   );
 }
 
@@ -238,7 +238,7 @@
 }
 
 .screen {
-  background: #0a0e1c;
+  background: #180b12;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 20px;
   overflow: hidden;
@@ -501,7 +501,7 @@
   aspect-ratio: 16 / 9;
   border-radius: 13px;
   overflow: hidden;
-  background-color: var(--track-bg, #efe9ff);
+  background-color: var(--track-bg, #f8e9ee);
   margin-bottom: 14px;
 }
 
@@ -729,7 +729,7 @@
 
 .stepHl .ic {
   background: rgba(255, 255, 255, 0.1);
-  color: #c9b8ff;
+  color: #f2cdd6;
 }
 
 .num {
@@ -742,7 +742,7 @@
 }
 
 .stepHl .num {
-  color: #9d8cff;
+  color: #e39aab;
 }
 
 .step h3 {
@@ -889,7 +889,10 @@
 
 /* CTA */
 .ctaBox {
-  background: var(--purple);
+  background:
+    radial-gradient(480px 260px at 88% 15%, rgba(56, 189, 248, 0.18), transparent 65%),
+    radial-gradient(500px 260px at 10% 100%, rgba(184, 67, 94, 0.32), transparent 65%),
+    linear-gradient(140deg, #1a0d14 0%, #4a1829 62%, #6b1e30 100%);
   border-radius: 28px;
   padding: 60px 56px;
   color: #fff;
@@ -936,7 +939,7 @@
     gap: 44px;
   }
   .heroBg::after {
-    background: linear-gradient(180deg, rgba(12, 16, 32, 0.9) 0%, rgba(12, 16, 32, 0.78) 100%);
+    background: linear-gradient(180deg, rgba(20, 11, 16, 0.92) 0%, rgba(38, 15, 24, 0.8) 100%);
   }
   .tracksGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

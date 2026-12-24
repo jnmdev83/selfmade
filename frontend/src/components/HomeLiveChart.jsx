@@ -55,7 +55,7 @@ export default function HomeLiveChart({ chartConfig, className = '', onReplayDat
     const chart = createChart(el, {
       autoSize: true,
       layout: {
-        background: { type: 'solid', color: '#0a0e1c' },
+        background: { type: 'solid', color: '#180b12' },
         textColor: 'rgba(255,255,255,.58)',
         fontFamily: 'Inter, system-ui, sans-serif',
       },

@@ -1,0 +1,306 @@
+.page {
+  min-height: 100vh;
+  background: var(--color-surface-low);
+  display: flex;
+  flex-direction: column;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(760px 420px at 10% 0%, rgba(184, 67, 94, 0.34), transparent 62%),
+    radial-gradient(640px 380px at 92% 18%, rgba(56, 189, 248, 0.2), transparent 60%),
+    linear-gradient(155deg, #140b10 0%, #24101A 55%, #3d1424 100%);
+  color: #f8fafc;
+  padding: 76px 0 82px;
+}
+
+.wrap {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter-lg);
+}
+
+.heroInner {
+  max-width: 780px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(191, 80, 105, 0.2);
+  border: 1px solid rgba(240, 196, 206, 0.34);
+  color: #f7e6eb;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.heroTitle {
+  font-family: var(--font-headline);
+  font-size: clamp(2.1rem, 4.2vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.09;
+  color: #ffffff;
+  margin: 0 0 18px;
+}
+
+.heroSub {
+  font-size: 1.06rem;
+  line-height: 1.66;
+  color: rgba(226, 232, 240, 0.84);
+  margin: 0 0 28px;
+  max-width: 650px;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.primaryCta {
+  height: 50px;
+  padding: 0 24px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #b8435e 0%, #a83b54 55%, #8c2d43 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-family: var(--font-headline);
+  font-size: 0.96rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  box-shadow: 0 14px 28px -10px rgba(184, 67, 94, 0.65);
+  transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+}
+
+.primaryCta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  color: #ffffff;
+  box-shadow: 0 18px 32px -10px rgba(184, 67, 94, 0.78);
+  text-decoration: none;
+}
+
+.secondaryCta {
+  height: 50px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #f8fafc;
+  font-family: var(--font-headline);
+  font-size: 0.95rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  backdrop-filter: blur(10px);
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.secondaryCta:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.section {
+  padding: 64px 0;
+}
+
+.sectionAlt {
+  background: #ffffff;
+  border-top: 1px solid var(--color-outline-variant);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.sectionHead {
+  max-width: 660px;
+  margin-bottom: 34px;
+}
+
+.sectionEyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: 8px;
+}
+
+.sectionTitle {
+  font-family: var(--font-headline);
+  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-dark-surface);
+  margin: 0 0 10px;
+}
+
+.sectionSub {
+  color: var(--color-on-surface-variant);
+  font-size: 0.98rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.benefitsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.benefitCard {
+  background: #ffffff;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 20px;
+  padding: 24px 24px 26px;
+  box-shadow: 0 10px 26px -20px rgba(12, 16, 32, 0.2);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.benefitCard:hover {
+  transform: translateY(-2px);
+  border-color: rgba(168, 59, 84, 0.35);
+  box-shadow: 0 18px 34px -20px rgba(168, 59, 84, 0.28);
+}
+
+.iconTile {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #faeff2 0%, #f7e6eb 100%);
+  border: 1px solid rgba(168, 59, 84, 0.14);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.benefitTitle {
+  font-family: var(--font-headline);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--color-dark-surface);
+  margin: 0 0 8px;
+}
+
+.benefitText {
+  color: var(--color-on-surface-variant);
+  font-size: 0.91rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.stepsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.stepCard {
+  background: var(--color-surface-low);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 20px;
+  padding: 24px;
+}
+
+.stepNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-dark-surface);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.stepTitle {
+  font-family: var(--font-headline);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--color-dark-surface);
+  margin: 0 0 8px;
+}
+
+.stepText {
+  color: var(--color-on-surface-variant);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.ctaBanner {
+  border-radius: 24px;
+  padding: 40px 38px;
+  background:
+    radial-gradient(480px 260px at 88% 15%, rgba(56, 189, 248, 0.22), transparent 65%),
+    radial-gradient(500px 260px at 10% 100%, rgba(184, 67, 94, 0.32), transparent 65%),
+    linear-gradient(140deg, #1a0d14 0%, #4a1829 65%, #6b1e30 100%);
+  color: #f8fafc;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  box-shadow: 0 28px 60px -24px rgba(26, 13, 20, 0.45);
+}
+
+.ctaBannerTitle {
+  font-family: var(--font-headline);
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 8px;
+}
+
+.ctaBannerSub {
+  color: rgba(226, 232, 240, 0.84);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  margin: 0;
+  max-width: 560px;
+}
+
+@media (max-width: 960px) {
+  .benefitsGrid,
+  .stepsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .hero {
+    padding: 52px 0 58px;
+  }
+  .section {
+    padding: 46px 0;
+  }
+  .benefitsGrid,
+  .stepsGrid {
+    grid-template-columns: 1fr;
+  }
+  .ctaBanner {
+    padding: 28px 22px;
+  }
+}

@@ -60,7 +60,7 @@
   height: 68px;
   border-radius: 9999px;
   border: 2px solid rgba(255, 255, 255, 0.72);
-  background: rgba(80, 34, 195, 0.88);
+  background: rgba(130, 39, 60, 0.88);
   backdrop-filter: blur(8px);
   color: #FFFFFF;
   display: inline-flex;
@@ -87,7 +87,7 @@
   margin-left: -22px;
   border-radius: 9999px;
   border: 3px solid rgba(255, 255, 255, 0.25);
-  border-top-color: #A78BFA;
+  border-top-color: #E8A8B7;
   z-index: 17;
   pointer-events: none;
   animation: playerSpin 0.8s linear infinite;
@@ -263,7 +263,7 @@
   position: relative;
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #7C3AED 0%, #A78BFA 100%);
+  background: linear-gradient(90deg, #B8435E 0%, #E8A8B7 100%);
 }
 
 .scrubberThumb {
@@ -337,7 +337,7 @@
   width: 0;
   opacity: 0;
   margin: 0;
-  accent-color: #A78BFA;
+  accent-color: #E8A8B7;
   cursor: pointer;
   transition: width 160ms ease, opacity 160ms ease;
 }
@@ -506,7 +506,7 @@
 
 .overlayBtn:hover,
 .overlayBtnActive {
-  background-color: rgba(106, 44, 240, 0.88);
+  background-color: rgba(168, 59, 84, 0.88);
   border-color: rgba(255, 255, 255, 0.6);
 }
 
@@ -555,7 +555,7 @@
 
 .opacityRange {
   width: 64px;
-  accent-color: #A78BFA;
+  accent-color: #E8A8B7;
   cursor: pointer;
 }
 
@@ -599,7 +599,7 @@
 
 .notesTextarea:focus {
   outline: none;
-  border-color: #C4B5FD;
+  border-color: #F0C4CE;
 }
 
 .notesFooter {

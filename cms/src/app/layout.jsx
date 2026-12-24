@@ -1,3 +1,4 @@
+import './tokens.css';
 import './globals.css';
 import { AuthProvider } from '../lib/auth-context';
 import CmsShell from '../components/CmsShell';

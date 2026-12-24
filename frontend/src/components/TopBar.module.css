@@ -1,5 +1,5 @@
 .top {
-  background: rgba(12, 16, 32, 0.96);
+  background: rgba(38, 15, 24, 0.96);
   color: var(--color-on-dark-surface);
   position: sticky;
   top: 0;
@@ -27,7 +27,7 @@
   height: 38px;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background: #161c33;
+  background: var(--color-dark-surface-variant);
   color: #fff;
   cursor: pointer;
   flex-shrink: 0;
@@ -58,7 +58,7 @@
 .iconBtn:focus-visible,
 .btn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(156, 134, 255, 0.72);
+  box-shadow: 0 0 0 2px rgba(227, 154, 171, 0.72);
 }
 
 .mark {
@@ -110,8 +110,8 @@
 .top .navLinks .navLinkActive:hover {
   color: #fff;
   font-weight: 600;
-  background: rgba(138, 92, 255, 0.22);
-  box-shadow: inset 0 -2px 0 #9c86ff;
+  background: rgba(199, 91, 116, 0.22);
+  box-shadow: inset 0 -2px 0 #e39aab;
 }
 
 .search {
@@ -141,8 +141,8 @@
 }
 
 .search input:focus {
-  border-color: #9c86ff;
-  background: #1c2440;
+  border-color: #e39aab;
+  background: var(--color-dark-surface-elevated);
 }
 
 .search svg {
@@ -183,8 +183,8 @@
 }
 
 .top .iconBtnActive {
-  background: rgba(138, 92, 255, 0.22);
-  box-shadow: inset 0 -2px 0 #9c86ff;
+  background: rgba(199, 91, 116, 0.22);
+  box-shadow: inset 0 -2px 0 #e39aab;
 }
 
 .cartBadge {
@@ -195,7 +195,7 @@
   height: 17px;
   padding: 0 4px;
   border-radius: 999px;
-  background: #6a2cf0;
+  background: #a83b54;
   color: #fff;
   font-size: 10px;
   font-weight: 700;
@@ -261,7 +261,7 @@
   max-height: calc(100dvh - 72px);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  background: #0c1020;
+  background: var(--color-dark-surface);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -297,7 +297,7 @@
   height: 40px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #161c33;
+  background: var(--color-dark-surface-variant);
   color: #fff;
   padding: 0 12px 0 38px;
   font-size: 14px;

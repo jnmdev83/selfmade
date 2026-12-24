@@ -65,7 +65,7 @@ export default function MentorPortrait({ slot = 0, name = 'Educator', photoUrl =
   if (index === 3) {
     return (
       <svg viewBox="0 0 64 64" role="img" aria-label={name}>
-        <rect width="64" height="64" fill="#7A4E8C" />
+        <rect width="64" height="64" fill="#8A3B4E" />
         <path d="M8 64c2-14 12-20 24-20s22 6 24 20z" fill="#2E3C5A" />
         <path d="M18 30c-3-15 5-21 14-21s17 6 14 21c-1 6-1 9 1 12H17c2-3 2-6 1-12z" fill="#2A1A14" />
         <circle cx="32" cy="29" r="12" fill="#C48A63" />

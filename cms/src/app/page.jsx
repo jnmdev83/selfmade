@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import * as Tabs from '@radix-ui/react-tabs';
 import * as Checkbox from '@radix-ui/react-checkbox';
 import {
@@ -45,9 +45,17 @@ function formatInr(amount) {
 /**
  * Practice Desk Studio CMS Entry Auth & Role-Tailored Analytics Overview (/).
  */
-export default function StudioHomePage() {
+function StudioHomePageInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, loading, login, refreshMe } = useAuth();
+
+  const tabParam = (searchParams.get('tab') || searchParams.get('mode') || '').toLowerCase();
+  const urlAuthTab = tabParam === 'signup' || tabParam === 'register' ? 'signup' : 'signin';
+  const nextTarget = sanitizeNextPath(searchParams.get('next'), '/');
+
+  // Auth tab initialized synchronously from URL query (?tab=signup&next=/mentor-profile)
+  const [authTab, setAuthTab] = useState(urlAuthTab);
 
   // Login form state
   const [loginEmail, setLoginEmail] = useState('');
@@ -81,6 +89,15 @@ export default function StudioHomePage() {
   const displayName = user?.profile?.fullName || user?.fullName || user?.email || '';
 
   const defaultViewTab = isAuthor ? 'educator' : isQuality ? 'quality' : 'educator';
+
+  useEffect(() => {
+    setAuthTab(urlAuthTab);
+  }, [urlAuthTab]);
+
+  useEffect(() => {
+    if (!user || nextTarget === '/') return;
+    router.replace(nextTarget);
+  }, [user, nextTarget, router]);
 
   useEffect(() => {
     if (!user) return;
@@ -160,11 +177,15 @@ export default function StudioHomePage() {
           return;
         }
         const supabase = createSupabaseBrowserClient();
+        const nextParam =
+          typeof window !== 'undefined'
+            ? sanitizeNextPath(new URLSearchParams(window.location.search).get('next'), '/')
+            : '/';
         const { data, error } = await supabase.auth.signUp({
           email: regEmail.trim(),
           password: regPassword,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/`,
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextParam)}`,
             data: {
               full_name: regName.trim(),
               date_of_birth: regDob,
@@ -191,6 +212,9 @@ export default function StudioHomePage() {
             },
           });
           await refreshMe();
+          if (nextParam !== '/') {
+            router.push(nextParam);
+          }
           return;
         }
         setRegSuccessEmail(regEmail.trim());
@@ -875,7 +899,39 @@ export default function StudioHomePage() {
                   </button>
                 </div>
               ) : (
-                <Tabs.Root defaultValue="signin">
+                <Tabs.Root value={authTab} onValueChange={setAuthTab}>
+                  {nextTarget.startsWith('/webinars') && (
+                    <div
+                      style={{
+                        marginBottom: '14px',
+                        padding: '10px 13px',
+                        borderRadius: '10px',
+                        background: 'var(--color-primary-container)',
+                        color: 'var(--color-on-primary-container)',
+                        border: '1px solid rgba(168, 59, 84, 0.24)',
+                        fontSize: '0.84rem',
+                      }}
+                    >
+                      Sign in to continue directly to <strong>Live Webinars</strong> and schedule
+                      your session.
+                    </div>
+                  )}
+                  {nextTarget.startsWith('/mentor-profile') && (
+                    <div
+                      style={{
+                        marginBottom: '14px',
+                        padding: '10px 13px',
+                        borderRadius: '10px',
+                        background: 'var(--color-primary-container)',
+                        color: 'var(--color-on-primary-container)',
+                        border: '1px solid rgba(168, 59, 84, 0.24)',
+                        fontSize: '0.84rem',
+                      }}
+                    >
+                      Create a new account or sign in to continue to your{' '}
+                      <strong>Verified Mentor Application</strong>.
+                    </div>
+                  )}
                   <Tabs.List className={cms.tabsList} aria-label="Studio access mode">
                     <Tabs.Trigger value="signin" className={cms.tabTrigger}>
                       Sign in
@@ -1204,5 +1260,22 @@ export default function StudioHomePage() {
           </div>
         )}
     </div>
+  );
+}
+
+/**
+ * Practice Desk Studio CMS entry wrapped in Suspense for Next.js 15 useSearchParams().
+ */
+export default function StudioHomePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className={cms.container}>
+          <DashboardSkeleton />
+        </div>
+      }
+    >
+      <StudioHomePageInner />
+    </Suspense>
   );
 }

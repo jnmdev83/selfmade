@@ -1,5 +1,8 @@
 .hero {
-  background-color: var(--color-dark-surface);
+  background:
+    radial-gradient(720px 380px at 8% 0%, rgba(184, 67, 94, 0.28), transparent 62%),
+    radial-gradient(560px 320px at 94% 18%, rgba(56, 189, 248, 0.14), transparent 60%),
+    linear-gradient(155deg, #140b10 0%, #260f18 58%, #3d1424 100%);
   color: var(--color-on-dark-surface);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -441,7 +444,7 @@
 }
 
 .courseCard:hover {
-  border-color: rgba(106, 44, 240, 0.35);
+  border-color: rgba(168, 59, 84, 0.35);
   box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }

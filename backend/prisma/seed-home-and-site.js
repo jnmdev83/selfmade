@@ -42,7 +42,7 @@ const HOME_PAGE_SEED = {
         imageAlt: 'Student reading beside stacked books under a glowing graduation cap icon',
         objectPositionMobile: 'center 72%',
         iconKey: 'graduation',
-        iconColor: '#6a2cf0',
+        iconColor: '#a83b54',
         title: 'Students',
         description: 'Learn how markets work before you ever open a trading account.',
       },
@@ -274,14 +274,14 @@ const CATEGORY_THEME_DEFAULTS = {
   'equity-foundations': { accentColor: '#14b57f', imageUrl: '/images/tracks/equity-foundations.jpg' },
   'technical-analysis': { accentColor: '#2563eb', imageUrl: '/images/tracks/technical-analysis.jpg' },
   'swing-and-delivery': { accentColor: '#d98e14', imageUrl: '/images/tracks/swing-and-delivery.jpg' },
-  'risk-and-psychology': { accentColor: '#6a2cf0', imageUrl: '/images/tracks/risk-and-psychology.jpg' },
+  'risk-and-psychology': { accentColor: '#a83b54', imageUrl: '/images/tracks/risk-and-psychology.jpg' },
   'fundamental-analysis': { accentColor: '#e11d48', imageUrl: '/images/tracks/fundamental-analysis.jpg' },
   'futures-and-derivatives': {
     accentColor: '#0d9488',
     imageUrl: '/images/tracks/futures-and-derivatives.jpg',
   },
   'options-trading': { accentColor: '#ea580c', imageUrl: '/images/tracks/options-trading.jpg' },
-  'market-concepts-lab': { accentColor: '#4f46e5', imageUrl: '/images/tracks/market-concepts-lab.jpg' },
+  'market-concepts-lab': { accentColor: '#0284c7', imageUrl: '/images/tracks/market-concepts-lab.jpg' },
 };
 
 async function main() {
