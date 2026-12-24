@@ -904,21 +904,48 @@ function StudioHomePageInner() {
             <p className={cms.muted}>Loading Studio…</p>
           </div>
         ) : !user ? (
-          <div key="auth" style={{ maxWidth: '580px', margin: '18px auto' }}>
-            <div className={cms.pageHead} style={{ marginBottom: '18px' }}>
-              <div>
-                <span className={`${cms.badge} ${cms.badgeWarn}`} style={{ marginBottom: '10px' }}>
-                  MENTOR · QUALITY · ADMIN CMS
-                </span>
-                <h1 className={cms.pageTitle}>Practice Desk Studio</h1>
-                <p className={cms.muted} style={{ marginBottom: 0 }}>
-                  Sign in or register an 18+ account to view cohort analytics, author courses,
-                  review content, or administer platform operations.
-                </p>
-              </div>
+          <div
+            key="auth"
+            style={{
+              maxWidth: authTab === 'signup' ? '580px' : '460px',
+              margin: '44px auto',
+              transition: 'max-width 180ms ease',
+            }}
+          >
+            <div style={{ textAlign: 'center', marginBottom: '26px' }}>
+              <h1
+                className={cms.pageTitle}
+                style={{
+                  fontSize: 'clamp(1.75rem, 3vw, 2.2rem)',
+                  letterSpacing: '-0.025em',
+                  color: 'var(--color-dark-surface)',
+                  marginBottom: '8px',
+                }}
+              >
+                Practice Desk Studio
+              </h1>
+              <p
+                className={cms.muted}
+                style={{
+                  margin: '0 auto',
+                  maxWidth: '400px',
+                  fontSize: '0.94rem',
+                  lineHeight: 1.55,
+                }}
+              >
+                Sign in or create an 18+ account to manage programmes, live clinics, and learner
+                progress.
+              </p>
             </div>
 
-            <div className={cms.cardBox}>
+            <div
+              className={cms.cardBox}
+              style={{
+                padding: '28px 26px',
+                borderTop: '3px solid var(--color-primary)',
+                boxShadow: '0 22px 48px -28px rgba(38, 15, 24, 0.28)',
+              }}
+            >
               {authError && (
                 <div className={cms.errorBox} role="alert">
                   {authError}
@@ -926,9 +953,9 @@ function StudioHomePageInner() {
               )}
 
               {regSuccessEmail ? (
-                <div>
-                  <h2 style={{ fontSize: '1.35rem', marginBottom: '8px' }}>Verify your email</h2>
-                  <p className={cms.muted}>
+                <div style={{ textAlign: 'center', padding: '12px 0' }}>
+                  <h2 style={{ fontSize: '1.3rem', marginBottom: '8px' }}>Verify your email</h2>
+                  <p className={cms.muted} style={{ marginBottom: '18px' }}>
                     A verification link was sent to <strong>{regSuccessEmail}</strong>. Open it on
                     the verification page, then sign in here to submit your educator application.
                   </p>
@@ -945,7 +972,7 @@ function StudioHomePageInner() {
                   {nextTarget.startsWith('/webinars') && (
                     <div
                       style={{
-                        marginBottom: '14px',
+                        marginBottom: '16px',
                         padding: '10px 13px',
                         borderRadius: '10px',
                         background: 'var(--color-primary-container)',
@@ -961,7 +988,7 @@ function StudioHomePageInner() {
                   {nextTarget.startsWith('/mentor-profile') && (
                     <div
                       style={{
-                        marginBottom: '14px',
+                        marginBottom: '16px',
                         padding: '10px 13px',
                         borderRadius: '10px',
                         background: 'var(--color-primary-container)',
@@ -974,12 +1001,16 @@ function StudioHomePageInner() {
                       <strong>Verified Mentor Application</strong>.
                     </div>
                   )}
-                  <Tabs.List className={cms.tabsList} aria-label="Studio access mode">
+                  <Tabs.List
+                    className={cms.tabsList}
+                    aria-label="Studio access mode"
+                    style={{ justifyContent: 'center', marginBottom: '22px' }}
+                  >
                     <Tabs.Trigger value="signin" className={cms.tabTrigger}>
                       Sign in
                     </Tabs.Trigger>
                     <Tabs.Trigger value="signup" className={cms.tabTrigger}>
-                      New Mentor / User Sign up
+                      Create account
                     </Tabs.Trigger>
                   </Tabs.List>
 
@@ -992,7 +1023,8 @@ function StudioHomePageInner() {
                           type="email"
                           value={loginEmail}
                           onChange={(e) => setLoginEmail(e.target.value)}
-                          placeholder="meera.kulkarni@practicedesk.in"
+                          placeholder="you@example.com"
+                          autoComplete="email"
                           required
                         />
                       </div>
@@ -1010,22 +1042,11 @@ function StudioHomePageInner() {
                         type="submit"
                         className={`${cms.btn} ${cms.btnPrimary}`}
                         disabled={authSubmitting}
+                        style={{ width: '100%', marginTop: '6px' }}
                       >
                         {authSubmitting ? 'Signing in…' : 'Sign in to Studio'}
                       </button>
                     </form>
-
-                    <div
-                      className={cms.warnBox}
-                      style={{ marginTop: '18px', marginBottom: 0, fontSize: '0.82rem' }}
-                    >
-                      <strong>Seeded accounts for local review</strong> (password:{' '}
-                      <code>DeskPass123!</code>):
-                      <br />
-                      Educator: <code>meera.kulkarni@practicedesk.in</code> · Quality:{' '}
-                      <code>quality@practicedesk.in</code> · Admin:{' '}
-                      <code>admin@practicedesk.in</code>
-                    </div>
                   </Tabs.Content>
 
                   <Tabs.Content value="signup">
