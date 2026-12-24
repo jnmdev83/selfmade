@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import * as Tabs from '@radix-ui/react-tabs';
+import { UserSwitch } from '@phosphor-icons/react';
 import { PageHeaderSkeleton, TableSkeleton, TabsSkeleton } from '../../components/Skeleton';
 import Pagination, { usePagination } from '../../components/Pagination';
 import ProgrammesPageEditor from '../../components/ProgrammesPageEditor';
@@ -21,9 +23,11 @@ const ALL_ROLES = ['STUDENT', 'EDUCATOR', 'QUALITY_MANAGER', 'ADMIN'];
  * category management, and featured programme curation.
  */
 export default function AdminConsolePage() {
-  const { user, loading } = useAuth();
+  const router = useRouter();
+  const { user, loading, impersonation, startImpersonating } = useAuth();
   const roles = user?.roles || [];
   const isAdmin = roles.includes('ADMIN');
+  const [impersonatingId, setImpersonatingId] = useState('');
 
   // Users state
   const [userSearch, setUserSearch] = useState('');
@@ -194,6 +198,23 @@ export default function AdminConsolePage() {
     setRoleSelection((prev) =>
       prev.includes(code) ? prev.filter((r) => r !== code) : [...prev, code]
     );
+  }
+
+  async function handleImpersonateRow(target) {
+    setNotice('');
+    setErrorMsg('');
+    setImpersonatingId(target.id);
+    try {
+      const result = await startImpersonating(target.id, { returnPath: '/admin' });
+      const nextRoles = result?.user?.roles || target.roles || [];
+      if (!nextRoles.includes('ADMIN')) {
+        router.push('/');
+      }
+    } catch (err) {
+      setErrorMsg(err.message || 'Could not impersonate selected user.');
+    } finally {
+      setImpersonatingId('');
+    }
   }
 
   async function saveRoles(targetId) {
@@ -569,6 +590,22 @@ export default function AdminConsolePage() {
                             </td>
                             <td>
                               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                                {u.status === 'ACTIVE' &&
+                                  u.id !== user?.id &&
+                                  u.id !== impersonation?.actor?.id && (
+                                    <button
+                                      type="button"
+                                      disabled={impersonatingId === u.id}
+                                      onClick={() => handleImpersonateRow(u)}
+                                      className={`${cms.btn} ${cms.btnSecondary} ${cms.btnSm}`}
+                                      title={`Preview Studio as ${u.fullName || u.email}`}
+                                    >
+                                      <UserSwitch size={14} aria-hidden="true" />
+                                      <span>
+                                        {impersonatingId === u.id ? 'Switching…' : 'Impersonate'}
+                                      </span>
+                                    </button>
+                                  )}
                                 <button
                                   type="button"
                                   onClick={() => startEditRoles(u)}

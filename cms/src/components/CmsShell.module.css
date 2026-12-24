@@ -137,6 +137,30 @@
   border-color: #e39aab;
 }
 
+.impersonateBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(240, 196, 206, 0.36);
+  background: rgba(168, 59, 84, 0.22);
+  color: #fce7ec;
+  font-family: var(--font-headline);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.impersonateBtn:hover {
+  background: rgba(168, 59, 84, 0.38);
+  border-color: #f0c4ce;
+  color: #ffffff;
+}
+
 .userChip {
   font-size: 0.82rem;
   font-weight: 600;
@@ -437,6 +461,7 @@
   .sidebar,
   .roleStrip,
   .publicLink,
+  .impersonateBtn,
   .userChip {
     display: none;
   }

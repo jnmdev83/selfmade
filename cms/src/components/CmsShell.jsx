@@ -16,11 +16,15 @@ import {
   List,
   ShieldCheck,
   SlidersHorizontal,
+  UserSwitch,
   UsersThree,
   X,
 } from '@phosphor-icons/react';
 import { useAuth } from '../lib/auth-context';
 import { prefetchCmsRouteData } from '../lib/route-prefetch';
+import ImpersonationBanner from './ImpersonationBanner';
+import ImpersonatePickerModal from './ImpersonatePickerModal';
+import SidebarProfileSwitcher from './SidebarProfileSwitcher';
 import {
   CmsRoleStripSkeleton,
   CmsSidebarSkeleton,
@@ -61,8 +65,10 @@ function getPendingSkeletonVariant(href) {
 export default function CmsShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, loading, logout } = useAuth();
+  const { user, loading, logout, impersonation, isRealAdmin, startImpersonating, stopImpersonating } =
+    useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [impModalOpen, setImpModalOpen] = useState(false);
   const [pendingHref, setPendingHref] = useState(null);
   const [showPendingSkeleton, setShowPendingSkeleton] = useState(false);
   const rightColRef = useRef(null);
@@ -234,8 +240,47 @@ export default function CmsShell({ children }) {
     return pendingHref.startsWith(item.href);
   }
 
+  async function handleStartImpersonate(targetUserId, targetHint = null) {
+    const result = await startImpersonating(targetUserId, {
+      returnPath: pathname || '/',
+    });
+    const nextRoles = result?.user?.roles || targetHint?.roles || [];
+    const curPath = pathname || '/';
+    const needsHome =
+      (curPath.startsWith('/admin') && !nextRoles.includes('ADMIN')) ||
+      (curPath.startsWith('/quality') &&
+        !nextRoles.includes('QUALITY_MANAGER') &&
+        !nextRoles.includes('ADMIN')) ||
+      ((curPath.startsWith('/courses') ||
+        curPath.startsWith('/batches') ||
+        curPath.startsWith('/webinars') ||
+        curPath.startsWith('/students') ||
+        curPath.startsWith('/grading') ||
+        curPath.startsWith('/mentorship') ||
+        curPath.startsWith('/revenue')) &&
+        !nextRoles.includes('EDUCATOR') &&
+        !nextRoles.includes('ADMIN'));
+    if (needsHome) {
+      router.push('/');
+    } else if (result?.returnPath && result.returnPath !== curPath && !impersonation?.active) {
+      router.push(result.returnPath);
+    }
+  }
+
+  async function handleExitImpersonate() {
+    const result = await stopImpersonating();
+    if (result?.returnPath && result.returnPath !== pathname) {
+      router.push(result.returnPath);
+    }
+  }
+
   return (
     <div className={styles.shellRoot}>
+      <ImpersonationBanner
+        onSwitchProfile={(nextId, cand) => handleStartImpersonate(nextId, cand)}
+        onExit={handleExitImpersonate}
+      />
+
       <header className={styles.header}>
         <div className={styles.inner}>
           <div className={styles.left}>
@@ -289,6 +334,18 @@ export default function CmsShell({ children }) {
           </div>
 
           <div className={styles.right}>
+            {user && isRealAdmin ? (
+              <button
+                type="button"
+                onClick={() => setImpModalOpen(true)}
+                className={styles.impersonateBtn}
+                title="View Studio as another user"
+              >
+                <UserSwitch size={15} aria-hidden="true" />
+                <span>{impersonation?.active ? 'Switch Profile' : 'View as'}</span>
+              </button>
+            ) : null}
+
             <a
               href={PUBLIC_WEB_URL}
               target="_blank"
@@ -341,6 +398,21 @@ export default function CmsShell({ children }) {
                 })}
               </div>
             ))}
+            {isRealAdmin ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setImpModalOpen(true);
+                }}
+                className={styles.sideLink}
+                style={{ width: '100%', background: 'transparent', border: 'none', textAlign: 'left', cursor: 'pointer' }}
+              >
+                <UserSwitch size={17} aria-hidden="true" />
+                <span>{impersonation?.active ? 'Switch Impersonated Profile' : 'View as Another User'}</span>
+              </button>
+            ) : null}
+
             <a
               href={PUBLIC_WEB_URL}
               target="_blank"
@@ -360,35 +432,44 @@ export default function CmsShell({ children }) {
             {loading && !user ? (
               <CmsSidebarSkeleton />
             ) : (
-              <nav className={styles.sideNav}>
-                {navSections.map((sec) => (
-                  <div key={sec.heading} className={styles.sideGroup}>
-                    <span className={styles.sideGroupTitle}>{sec.heading}</span>
-                    <div className={styles.sideLinkList}>
-                      {sec.items.map((item) => {
-                        const Icon = item.icon;
-                        const active = isItemActive(item);
-                        const pending = isItemPending(item);
-                        return (
-                          <Link
-                            key={item.href}
-                            href={item.href}
-                            prefetch={IS_PROD}
-                            onMouseEnter={() => handleNavIntent(item.href)}
-                            onFocus={() => handleNavIntent(item.href)}
-                            onClick={() => handleNavClick(item.href)}
-                            className={`${styles.sideLink} ${active ? styles.sideLinkActive : ''} ${pending ? styles.sideLinkPending : ''}`}
-                          >
-                            <Icon size={18} aria-hidden="true" />
-                            <span>{item.label}</span>
-                            {pending && <span className={styles.navPendingDot} aria-hidden="true" />}
-                          </Link>
-                        );
-                      })}
+              <>
+                <nav className={styles.sideNav}>
+                  {navSections.map((sec) => (
+                    <div key={sec.heading} className={styles.sideGroup}>
+                      <span className={styles.sideGroupTitle}>{sec.heading}</span>
+                      <div className={styles.sideLinkList}>
+                        {sec.items.map((item) => {
+                          const Icon = item.icon;
+                          const active = isItemActive(item);
+                          const pending = isItemPending(item);
+                          return (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              prefetch={IS_PROD}
+                              onMouseEnter={() => handleNavIntent(item.href)}
+                              onFocus={() => handleNavIntent(item.href)}
+                              onClick={() => handleNavClick(item.href)}
+                              className={`${styles.sideLink} ${active ? styles.sideLinkActive : ''} ${pending ? styles.sideLinkPending : ''}`}
+                            >
+                              <Icon size={18} aria-hidden="true" />
+                              <span>{item.label}</span>
+                              {pending && <span className={styles.navPendingDot} aria-hidden="true" />}
+                            </Link>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </nav>
+                  ))}
+                </nav>
+
+                {isRealAdmin ? (
+                  <SidebarProfileSwitcher
+                    onSwitchProfile={(nextId, cand) => handleStartImpersonate(nextId, cand)}
+                    onExit={handleExitImpersonate}
+                  />
+                ) : null}
+              </>
             )}
           </aside>
         ) : null}
@@ -405,7 +486,7 @@ export default function CmsShell({ children }) {
                 <PageContentSkeleton variant={getPendingSkeletonVariant(pendingHref)} />
               </div>
             ) : (
-              children
+              <div key={user?.id || 'anon'}>{children}</div>
             )}
           </main>
 
@@ -465,6 +546,16 @@ export default function CmsShell({ children }) {
           </div>
         </nav>
       ) : null}
+
+      <ImpersonatePickerModal
+        open={impModalOpen}
+        onOpenChange={setImpModalOpen}
+        onPickUser={(cand) =>
+          impersonation?.actor?.id && cand.id === impersonation.actor.id
+            ? handleExitImpersonate()
+            : handleStartImpersonate(cand.id, cand)
+        }
+      />
     </div>
   );
 }

@@ -8,9 +8,43 @@ const USR_FRESH_MS = 30000;
 const PUB_STALE_MS = 300000;
 const USR_STALE_MS = 300000;
 const SESSION_CACHE_PREFIX = 'pd_cms_cache_v1:';
+const IMPERSONATE_STORAGE_KEY = 'pd_cms_impersonate_user_id';
 
 let inMemoryAccessToken = null;
+let inMemoryImpersonateUserId = null;
 let refreshInFlight = null;
+
+if (typeof window !== 'undefined') {
+  try {
+    inMemoryImpersonateUserId = window.sessionStorage.getItem(IMPERSONATE_STORAGE_KEY) || null;
+  } catch {
+    inMemoryImpersonateUserId = null;
+  }
+}
+
+export function getImpersonateUserId() {
+  return inMemoryImpersonateUserId;
+}
+
+export function setImpersonateUserId(userId) {
+  const next = userId ? String(userId).trim() : null;
+  const changed = next !== inMemoryImpersonateUserId;
+  inMemoryImpersonateUserId = next;
+  if (typeof window !== 'undefined') {
+    try {
+      if (next) {
+        window.sessionStorage.setItem(IMPERSONATE_STORAGE_KEY, next);
+      } else {
+        window.sessionStorage.removeItem(IMPERSONATE_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage access errors cleanly.
+    }
+  }
+  if (changed) {
+    clearUserApiCache();
+  }
+}
 
 const memoryGetCache = new Map();
 const inFlightGets = new Map();
@@ -209,6 +243,13 @@ async function performFetch(path, options) {
     };
     if (inMemoryAccessToken) {
       h.Authorization = `Bearer ${inMemoryAccessToken}`;
+    }
+    if (
+      inMemoryImpersonateUserId &&
+      !path.startsWith('/auth/') &&
+      !path.startsWith('/admin/impersonate')
+    ) {
+      h['X-Impersonate-User-Id'] = inMemoryImpersonateUserId;
     }
     return h;
   };
@@ -545,6 +586,7 @@ export async function uploadVideoToBackblaze(
     headers: {
       'Content-Type': mimeType,
       ...(inMemoryAccessToken ? { Authorization: `Bearer ${inMemoryAccessToken}` } : {}),
+      ...(inMemoryImpersonateUserId ? { 'X-Impersonate-User-Id': inMemoryImpersonateUserId } : {}),
     },
     withCredentials: true,
     signal,

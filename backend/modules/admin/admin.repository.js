@@ -44,7 +44,36 @@ export function findUserById(userId) {
   return prisma.user.findFirst({
     where: { id: userId, deletedAt: null },
     include: {
+      profile: { select: { fullName: true, city: true } },
       userRoles: { include: { role: true } },
+      educatorProfile: { select: { id: true, headline: true, verificationStatus: true } },
+    },
+  });
+}
+
+export function listActiveImpersonationCandidates({ q, limit = 50 }) {
+  return prisma.user.findMany({
+    where: {
+      deletedAt: null,
+      status: 'ACTIVE',
+      ...(q
+        ? {
+            OR: [
+              { email: { contains: q, mode: 'insensitive' } },
+              { profile: { fullName: { contains: q, mode: 'insensitive' } } },
+            ],
+          }
+        : {}),
+    },
+    take: limit,
+    orderBy: [{ lastLoginAt: 'desc' }, { createdAt: 'desc' }],
+    select: {
+      id: true,
+      email: true,
+      status: true,
+      profile: { select: { fullName: true, city: true } },
+      userRoles: { select: { role: { select: { code: true } } } },
+      educatorProfile: { select: { verificationStatus: true } },
     },
   });
 }

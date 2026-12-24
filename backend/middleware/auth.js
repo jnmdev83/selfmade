@@ -37,12 +37,81 @@ const ACCOUNT_USER_SELECT = {
   notificationPreference: true,
 };
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 function isUsersMeGetRequest(req) {
   return Boolean(
     req &&
       req.method === 'GET' &&
       /^\/api\/v1\/users\/me(?:\?.*)?$/.test(req.originalUrl || '')
   );
+}
+
+function isImpersonationControlRequest(req) {
+  return Boolean(
+    req && /^\/api\/v1\/admin\/impersonate(?:\/|$|\?)/.test(req.originalUrl || '')
+  );
+}
+
+/**
+ * Resolves an optional `X-Impersonate-User-Id` header strictly for real ADMIN callers.
+ * Control routes under `/api/v1/admin/impersonate/*` always operate as the real admin.
+ */
+async function resolveImpersonation(req, realUser, realAccount, includeAccount) {
+  req.realUser = realUser;
+  const rawTargetId = req.get('x-impersonate-user-id')?.trim();
+
+  if (!rawTargetId || isImpersonationControlRequest(req)) {
+    req.user = realUser;
+    if (realAccount) {
+      req.authAccount = realAccount;
+    }
+    return null;
+  }
+
+  if (!realUser.roles.includes('ADMIN')) {
+    return new AppError(
+      403,
+      'IMPERSONATION_FORBIDDEN',
+      'Only platform administrators can impersonate other users.'
+    );
+  }
+
+  if (!UUID_REGEX.test(rawTargetId)) {
+    return new AppError(400, 'INVALID_IMPERSONATION_TARGET', 'Invalid user ID for impersonation.');
+  }
+
+  if (rawTargetId === realUser.id) {
+    req.user = realUser;
+    if (realAccount) {
+      req.authAccount = realAccount;
+    }
+    return null;
+  }
+
+  const { activeUser: targetUser, account: targetAccount } = await loadActiveUser(
+    rawTargetId,
+    includeAccount
+  );
+  if (!targetUser) {
+    return new AppError(
+      404,
+      'IMPERSONATION_TARGET_UNAVAILABLE',
+      'The selected profile is suspended, deleted, or does not exist.'
+    );
+  }
+
+  req.user = targetUser;
+  if (targetAccount) {
+    req.authAccount = targetAccount;
+  }
+  req.impersonation = {
+    active: true,
+    actorId: realUser.id,
+    actorEmail: realUser.email,
+    targetUserId: targetUser.id,
+  };
+  return null;
 }
 
 function mapActiveUser(user) {
@@ -193,9 +262,9 @@ export async function requireAuth(req, _res, next) {
         return next(new AppError(401, 'ACCOUNT_INACTIVE', 'Account is suspended or unavailable.'));
       }
 
-      req.user = activeUser;
-      if (account) {
-        req.authAccount = account;
+      const impError = await resolveImpersonation(req, activeUser, account, includeAccount);
+      if (impError) {
+        return next(impError);
       }
       req.authProvider = 'supabase';
       return next();
@@ -221,9 +290,9 @@ export async function requireAuth(req, _res, next) {
       return next(new AppError(401, 'ACCOUNT_INACTIVE', 'Account is suspended or unavailable.'));
     }
 
-    req.user = activeUser;
-    if (account) {
-      req.authAccount = account;
+    const impError = await resolveImpersonation(req, activeUser, account, includeAccount);
+    if (impError) {
+      return next(impError);
     }
     req.authProvider = 'legacy';
     return next();

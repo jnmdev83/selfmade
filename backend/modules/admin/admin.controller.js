@@ -110,3 +110,22 @@ export async function putSiteConfigAdmin(req, res) {
   const result = await saveSiteConfig(req.user.id, req.body);
   res.status(200).json(result);
 }
+
+export async function getImpersonationCandidates(req, res) {
+  const result = await adminService.listImpersonationCandidates(req.query);
+  res.status(200).json(result);
+}
+
+export async function postStartImpersonation(req, res) {
+  const result = await adminService.startImpersonation(req.user.id, req.body.userId, req.ip);
+  res.status(200).json(result);
+}
+
+export async function postStopImpersonation(req, res) {
+  const result = await adminService.stopImpersonation(
+    req.user.id,
+    req.body?.targetUserId || null,
+    req.ip
+  );
+  res.status(200).json(result);
+}

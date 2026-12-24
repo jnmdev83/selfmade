@@ -4,25 +4,29 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import {
   apiRequest,
   clearUserApiCache,
+  getImpersonateUserId,
   refreshAccessToken,
   setAccessToken,
+  setImpersonateUserId,
 } from './api-client';
 import { createClient as createSupabaseBrowserClient } from './supabase/client';
 import { isSupabaseConfigured } from './supabase/config';
+
+const IMPERSONATE_RETURN_KEY = 'pd_cms_impersonate_return';
 
 const AuthContext = createContext({
   user: null,
   loading: true,
   needsProfileCompletion: false,
+  impersonation: null,
+  isRealAdmin: false,
   login: async () => {},
   logout: async () => {},
   refreshMe: async () => {},
+  startImpersonating: async () => {},
+  stopImpersonating: async () => {},
 });
 
-/**
- * Studio authentication provider using Supabase Auth (when configured) bridged
- * to PostgreSQL Prisma RBAC, or legacy rotating HttpOnly refresh cookies.
- */
 // Lightweight non-sensitive UI hint cookie (never stores tokens or secrets) so CMS
 // middleware can redirect signed-out visitors to `/` before rendering the sidebar skeleton.
 function clearNextCookie() {
@@ -41,8 +45,36 @@ function setSessionHintCookie(active) {
   }
 }
 
+function clearImpersonateReturn() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const val = window.sessionStorage.getItem(IMPERSONATE_RETURN_KEY);
+    window.sessionStorage.removeItem(IMPERSONATE_RETURN_KEY);
+    return val;
+  } catch {
+    return null;
+  }
+}
+
+function saveImpersonateReturn(path) {
+  if (typeof window === 'undefined' || !path) return;
+  try {
+    if (!window.sessionStorage.getItem(IMPERSONATE_RETURN_KEY)) {
+      window.sessionStorage.setItem(IMPERSONATE_RETURN_KEY, path);
+    }
+  } catch {
+    // Ignore storage access errors cleanly.
+  }
+}
+
+/**
+ * Studio authentication provider using Supabase Auth (when configured) bridged
+ * to PostgreSQL Prisma RBAC, or legacy rotating HttpOnly refresh cookies.
+ * Supports server-verified ADMIN impersonation via `X-Impersonate-User-Id`.
+ */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [impersonation, setImpersonation] = useState(null);
   const [loading, setLoading] = useState(true);
   const [needsProfileCompletion, setNeedsProfileCompletion] = useState(false);
 
@@ -51,17 +83,46 @@ export function AuthProvider({ children }) {
       const data = await apiRequest('/users/me', { fresh: true });
       setSessionHintCookie(true);
       setUser(data.user);
+      setImpersonation(data.impersonation?.active ? data.impersonation : null);
       setNeedsProfileCompletion(false);
       return data.user;
     } catch (err) {
+      // If a persisted impersonation target became invalid/suspended or caller is no longer
+      // an admin, gracefully drop impersonation and fall back to the real account session.
+      const recoverableCodes = [
+        'IMPERSONATION_TARGET_UNAVAILABLE',
+        'IMPERSONATION_FORBIDDEN',
+        'INVALID_IMPERSONATION_TARGET',
+      ];
+      if (getImpersonateUserId() && recoverableCodes.includes(err?.code)) {
+        setImpersonateUserId(null);
+        clearImpersonateReturn();
+        setImpersonation(null);
+        try {
+          const fallback = await apiRequest('/users/me', { fresh: true });
+          setSessionHintCookie(true);
+          setUser(fallback.user);
+          setNeedsProfileCompletion(false);
+          return fallback.user;
+        } catch (fallbackErr) {
+          setSessionHintCookie(false);
+          setUser(null);
+          setNeedsProfileCompletion(false);
+          if (throwOnError) throw fallbackErr;
+          return null;
+        }
+      }
+
       if (isSupabaseConfigured() && err?.code === 'PROFILE_NOT_SYNCED') {
         setSessionHintCookie(false);
         setUser(null);
+        setImpersonation(null);
         setNeedsProfileCompletion(true);
         return null;
       }
       setSessionHintCookie(false);
       setUser(null);
+      setImpersonation(null);
       setNeedsProfileCompletion(false);
       if (throwOnError) throw err;
       return null;
@@ -74,9 +135,12 @@ export function AuthProvider({ children }) {
     async function init() {
       const refreshed = await refreshAccessToken();
       if (active && refreshed?.accessToken) {
-        if (refreshed.user) {
+        if (getImpersonateUserId()) {
+          await refreshMe();
+        } else if (refreshed.user) {
           setSessionHintCookie(true);
           setUser(refreshed.user);
+          setImpersonation(null);
         } else {
           await refreshMe();
         }
@@ -97,6 +161,9 @@ export function AuthProvider({ children }) {
         const { data } = supabase.auth.onAuthStateChange((event, session) => {
           if (!active) return;
           if (event === 'SIGNED_OUT') {
+            setImpersonateUserId(null);
+            clearImpersonateReturn();
+            setImpersonation(null);
             setSessionHintCookie(false);
             clearNextCookie();
             setAccessToken(null);
@@ -124,6 +191,10 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(
     async (email, password) => {
+      setImpersonateUserId(null);
+      clearImpersonateReturn();
+      setImpersonation(null);
+
       if (isSupabaseConfigured()) {
         const supabase = createSupabaseBrowserClient();
         if (!supabase) {
@@ -169,6 +240,9 @@ export function AuthProvider({ children }) {
         });
       }
     } finally {
+      setImpersonateUserId(null);
+      clearImpersonateReturn();
+      setImpersonation(null);
       setSessionHintCookie(false);
       clearNextCookie();
       setAccessToken(null);
@@ -178,9 +252,78 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  const startImpersonating = useCallback(
+    async (targetUserId, { returnPath = null } = {}) => {
+      if (!targetUserId) return null;
+      const actorId = impersonation?.actor?.id || user?.id;
+      if (actorId && targetUserId === actorId) {
+        const targetReturn = clearImpersonateReturn();
+        setImpersonateUserId(null);
+        setImpersonation(null);
+        await apiRequest('/admin/impersonate/stop', {
+          method: 'POST',
+          body: { targetUserId: user?.id },
+        }).catch(() => {});
+        const realAccount = await refreshMe({ throwOnError: true });
+        return { user: realAccount, returnPath: targetReturn };
+      }
+
+      const res = await apiRequest('/admin/impersonate/start', {
+        method: 'POST',
+        body: { userId: targetUserId },
+      });
+
+      if (returnPath) {
+        saveImpersonateReturn(returnPath);
+      }
+
+      setImpersonateUserId(targetUserId);
+      const nextUser = await refreshMe({ throwOnError: true });
+      return { user: nextUser || res.target, target: res.target };
+    },
+    [impersonation, user, refreshMe]
+  );
+
+  const stopImpersonating = useCallback(async () => {
+    const prevTargetId = getImpersonateUserId() || user?.id || null;
+    const savedReturnPath = clearImpersonateReturn();
+    await apiRequest('/admin/impersonate/stop', {
+      method: 'POST',
+      body: prevTargetId ? { targetUserId: prevTargetId } : {},
+    }).catch(() => {});
+    setImpersonateUserId(null);
+    setImpersonation(null);
+    const realAccount = await refreshMe();
+    return { user: realAccount, returnPath: savedReturnPath };
+  }, [user, refreshMe]);
+
+  const isRealAdmin = Boolean(impersonation?.active || user?.roles?.includes('ADMIN'));
+
   const value = useMemo(
-    () => ({ user, loading, needsProfileCompletion, login, logout, refreshMe }),
-    [user, loading, needsProfileCompletion, login, logout, refreshMe]
+    () => ({
+      user,
+      loading,
+      needsProfileCompletion,
+      impersonation,
+      isRealAdmin,
+      login,
+      logout,
+      refreshMe,
+      startImpersonating,
+      stopImpersonating,
+    }),
+    [
+      user,
+      loading,
+      needsProfileCompletion,
+      impersonation,
+      isRealAdmin,
+      login,
+      logout,
+      refreshMe,
+      startImpersonating,
+      stopImpersonating,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

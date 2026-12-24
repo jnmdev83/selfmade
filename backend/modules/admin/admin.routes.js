@@ -87,6 +87,19 @@ const featuredBodySchema = z.object({
   isFeatured: z.boolean(),
 });
 
+const impersonateCandidatesQuerySchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+});
+
+const startImpersonationBodySchema = z.object({
+  userId: z.string().uuid('Invalid user ID.'),
+});
+
+const stopImpersonationBodySchema = z.object({
+  targetUserId: z.string().uuid('Invalid user ID.').optional(),
+});
+
 router.use(requireAuth, requireRole('ADMIN'));
 
 router.get('/users', validate({ query: listUsersQuerySchema }), asyncHandler(controller.getUsers));
@@ -204,6 +217,24 @@ router.put(
   '/site',
   validate({ body: siteConfigSchema }),
   asyncHandler(controller.putSiteConfigAdmin)
+);
+
+router.get(
+  '/impersonate/candidates',
+  validate({ query: impersonateCandidatesQuerySchema }),
+  asyncHandler(controller.getImpersonationCandidates)
+);
+
+router.post(
+  '/impersonate/start',
+  validate({ body: startImpersonationBodySchema }),
+  asyncHandler(controller.postStartImpersonation)
+);
+
+router.post(
+  '/impersonate/stop',
+  validate({ body: stopImpersonationBodySchema }),
+  asyncHandler(controller.postStopImpersonation)
 );
 
 export default router;

@@ -176,3 +176,85 @@ export async function toggleCourseFeatured(courseId, actorId, isFeatured) {
   });
   return updated;
 }
+
+/**
+ * Lists active users available for admin profile impersonation.
+ * @param {{ q?: string, limit?: number }} query
+ */
+export async function listImpersonationCandidates(query) {
+  const rows = await adminRepo.listActiveImpersonationCandidates({
+    q: query.q || '',
+    limit: query.limit || 50,
+  });
+  return {
+    users: rows.map((u) => ({
+      id: u.id,
+      email: u.email,
+      fullName: u.profile?.fullName || '',
+      city: u.profile?.city || null,
+      roles: u.userRoles.map((ur) => ur.role.code),
+      educatorStatus: u.educatorProfile?.verificationStatus || null,
+    })),
+  };
+}
+
+/**
+ * Validates and audit-logs an admin starting profile impersonation.
+ * @param {string} actorId
+ * @param {string} targetUserId
+ * @param {string|null} [ipAddress]
+ */
+export async function startImpersonation(actorId, targetUserId, ipAddress = null) {
+  if (actorId === targetUserId) {
+    throw new AppError(400, 'CANNOT_IMPERSONATE_SELF', 'You are already signed in as this account.');
+  }
+
+  const target = await adminRepo.findUserById(targetUserId);
+  if (!target || target.status !== 'ACTIVE') {
+    throw new AppError(
+      404,
+      'IMPERSONATION_TARGET_UNAVAILABLE',
+      'Only active accounts can be impersonated.'
+    );
+  }
+
+  const targetRoles = target.userRoles.map((ur) => ur.role.code);
+
+  await recordAuditLog({
+    actorId,
+    action: 'ADMIN_IMPERSONATION_STARTED',
+    entityType: 'USER',
+    entityId: target.id,
+    ipAddress,
+    metaJson: { targetEmail: target.email, targetRoles },
+  });
+
+  return {
+    target: {
+      id: target.id,
+      email: target.email,
+      fullName: target.profile?.fullName || '',
+      city: target.profile?.city || null,
+      roles: targetRoles,
+      educatorStatus: target.educatorProfile?.verificationStatus || null,
+    },
+  };
+}
+
+/**
+ * Audit-logs an admin exiting profile impersonation.
+ * @param {string} actorId
+ * @param {string|null} [targetUserId]
+ * @param {string|null} [ipAddress]
+ */
+export async function stopImpersonation(actorId, targetUserId = null, ipAddress = null) {
+  await recordAuditLog({
+    actorId,
+    action: 'ADMIN_IMPERSONATION_STOPPED',
+    entityType: 'USER',
+    entityId: targetUserId || actorId,
+    ipAddress,
+    metaJson: targetUserId ? { targetUserId } : null,
+  });
+  return { stopped: true };
+}
