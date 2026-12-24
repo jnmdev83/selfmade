@@ -858,8 +858,8 @@ function StudioHomePageInner() {
   return (
     <div className={cms.container}>
         {loading ? (
-          <div key="loading">
-            <DashboardSkeleton />
+          <div key="loading" style={{ maxWidth: '580px', margin: '48px auto', textAlign: 'center' }}>
+            <p className={cms.muted}>Loading Studio…</p>
           </div>
         ) : !user ? (
           <div key="auth" style={{ maxWidth: '580px', margin: '18px auto' }}>
@@ -1271,7 +1271,9 @@ export default function StudioHomePage() {
     <Suspense
       fallback={
         <div className={cms.container}>
-          <DashboardSkeleton />
+          <div style={{ maxWidth: '580px', margin: '48px auto', textAlign: 'center' }}>
+            <p className={cms.muted}>Loading Studio…</p>
+          </div>
         </div>
       }
     >

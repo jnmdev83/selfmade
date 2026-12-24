@@ -94,9 +94,9 @@ export default function CmsShell({ children }) {
 
   useEffect(() => () => clearPendingNav(), []);
 
-  // Keep the Studio workspace chrome visible while auth restores so refreshing
-  // never collapses the sidebar or shifts the main column horizontally.
-  const showWorkspaceShell = Boolean(user) || loading;
+  // Only show workspace chrome skeleton while restoring auth on sub-routes,
+  // never flashing the dark sidebar skeleton over the centered sign-in page on `/`.
+  const showWorkspaceShell = Boolean(user) || (loading && pathname !== '/');
 
   const roles = user?.roles || [];
   const isAuthor = roles.includes('EDUCATOR') || roles.includes('ADMIN');
@@ -273,7 +273,7 @@ export default function CmsShell({ children }) {
               </Link>
             </div>
 
-            {loading ? (
+            {loading && pathname !== '/' ? (
               <CmsRoleStripSkeleton />
             ) : user && roles.length > 0 ? (
               <div className={styles.roleStrip} aria-label="Active roles">
@@ -299,7 +299,7 @@ export default function CmsShell({ children }) {
               <ArrowSquareOut size={14} aria-hidden="true" />
             </a>
 
-            {loading ? (
+            {loading && pathname !== '/' ? (
               <CmsTopbarAuthSkeleton />
             ) : user ? (
               <div className={styles.accountActions}>

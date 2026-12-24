@@ -288,11 +288,11 @@ export default function StudioWebinarsPage() {
     }
   }
 
-  if (!loading && !user) {
+  if (loading || !user) {
     return null;
   }
 
-  if (!loading && !isAuthor) {
+  if (!isAuthor) {
     return (
       <div className={cms.container}>
         <div className={cms.panel}>
