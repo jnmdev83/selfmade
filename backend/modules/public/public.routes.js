@@ -88,7 +88,7 @@ router.get(
         ratingCount: c.ratingCount,
         category: c.category,
         educatorName:
-          c.educator.profile?.displayName || c.educator.profile?.fullName || 'Practice Desk',
+          c.educator.profile?.displayName || c.educator.profile?.fullName || 'LearnNEarn',
         moduleCount: c.modules.length,
         lessonCount: c.modules.reduce((acc, m) => acc + m._count.lessons, 0),
       })),

@@ -14,7 +14,7 @@ import {
 } from '../modules/public/listing-pages-config.service.js';
 
 const PROGRAMMES_EXTENSION_DEFAULTS = {
-  heroBadge: 'PRACTICE DESK TRACKS',
+  heroBadge: 'LEARNNEARN TRACKS',
   heroMeta: 'Official + Quality-Audited Indian Equity Syllabi',
   heroTitle: 'Structured Equity Programmes',
   heroLead:
@@ -164,7 +164,7 @@ const PROGRAMMES_EXTENSION_DEFAULTS = {
   certBody:
     'Issued once lessons, pass marks, and 5×20 practical chart drills are cleared—with a public verification link and a clear non-professional notice.',
   certCtaLabel: 'Create 18+ student account',
-  certCardBrand: 'Practice Desk',
+  certCardBrand: 'LearnNEarn',
   certCardBadge: 'Public Verification ID',
   certCardTitle: 'Practical Equity Trading',
   certCardMeta: '8 structured modules · 5×20 rubric evaluations · 30-day+ historical NSE drills',
@@ -172,12 +172,12 @@ const PROGRAMMES_EXTENSION_DEFAULTS = {
   faqHeading: 'Frequently asked questions',
   faqs: [
     {
-      q: 'Who are Practice Desk programmes designed for?',
+      q: 'Who are LearnNEarn programmes designed for?',
       a: 'Indian retail market learners aged 18+ seeking structured equity education, historical chart drills, and repeatable risk management instead of stock tips.',
     },
     {
       q: 'Why are all market examples at least 30 days old?',
-      a: 'All NSE and BSE charts are delayed by 30+ days strictly for study. Practice Desk never offers live market tips, predictions, or real order execution.',
+      a: 'All NSE and BSE charts are delayed by 30+ days strictly for study. LearnNEarn never offers live market tips, predictions, or real order execution.',
     },
     {
       q: 'Can I preview lessons before enrolling?',

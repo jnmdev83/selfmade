@@ -40,7 +40,7 @@ test('Milestone 3: Video gating, Razorpay webhook idempotency, progress, notes, 
 
   // 1. Register & verify a fresh 18+ student
   const suffix = Date.now();
-  const studentEmail = `m3.student.${suffix}@practicedesk.in`;
+  const studentEmail = `m3.student.${suffix}@learnnearn.in`;
   clearDevOutbox();
   const reg = await reqJson('/auth/register', {
     method: 'POST',
@@ -76,7 +76,7 @@ test('Milestone 3: Video gating, Razorpay webhook idempotency, progress, notes, 
   // 2. Admin sign-in to look up seeded courses & issue refund later
   const adminLogin = await reqJson('/auth/login', {
     method: 'POST',
-    body: { email: 'admin@practicedesk.in', password: 'DeskPass123!' },
+    body: { email: 'admin@learnnearn.in', password: 'DeskPass123!' },
   });
   assert.equal(adminLogin.status, 200);
   const adminToken = adminLogin.data.accessToken;

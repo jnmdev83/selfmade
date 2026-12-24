@@ -61,7 +61,7 @@ function write(level, msg, meta) {
 }
 
 /**
- * Lightweight isomorphic logger for Practice Desk Studio CMS (server, Edge, and client).
+ * Lightweight isomorphic logger for LearnNEarn Studio CMS (server, Edge, and client).
  * Zero bundle bloat, structured JSON on Vercel server logs, auto-redacts secrets.
  */
 export const logger = {

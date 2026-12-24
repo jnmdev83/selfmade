@@ -464,7 +464,7 @@ function buildCoursesData(users) {
       title: 'Position Sizing, Drawdown Caps & Trade Journaling',
       subtitle: 'Mathematical capital preservation, R-multiple expectancy, and honest psychology audits.',
       description:
-        'A practical risk-first course proving why execution discipline and position sizing outweigh entry patterns. Build your own spreadsheet-free review loop using the Practice Desk journal.',
+        'A practical risk-first course proving why execution discipline and position sizing outweigh entry patterns. Build your own spreadsheet-free review loop using the LearnNEarn journal.',
       objectives: [
         'Calculate expectancy using win rate and average R-multiple',
         'Design strict daily, weekly, and monthly drawdown caps',
@@ -973,15 +973,15 @@ async function main() {
   ]);
 
   const keepEmails = [
-    'admin@practicedesk.in',
-    'quality@practicedesk.in',
-    'meera.kulkarni@practicedesk.in',
-    'student@practicedesk.in',
-    'vikram.menon@practicedesk.in',
-    'priya.sharma@practicedesk.in',
-    'aarav.mehta@practicedesk.in',
-    'sneha.verma@practicedesk.in',
-    'kabir.joshi@practicedesk.in',
+    'admin@learnnearn.in',
+    'quality@learnnearn.in',
+    'meera.kulkarni@learnnearn.in',
+    'student@learnnearn.in',
+    'vikram.menon@learnnearn.in',
+    'priya.sharma@learnnearn.in',
+    'aarav.mehta@learnnearn.in',
+    'sneha.verma@learnnearn.in',
+    'kabir.joshi@learnnearn.in',
   ];
   await prisma.refreshToken.deleteMany({ where: { user: { email: { notIn: keepEmails } } } });
   await prisma.emailVerificationToken.deleteMany({ where: { user: { email: { notIn: keepEmails } } } });
@@ -994,7 +994,7 @@ async function main() {
 
   console.log('3/8 Upserting clean staff, verified mentors & student accounts...');
   const adminUser = await upsertUser({
-    email: 'admin@practicedesk.in',
+    email: 'admin@learnnearn.in',
     passwordHash,
     fullName: 'Rohan Deshmukh',
     displayName: 'Rohan',
@@ -1006,7 +1006,7 @@ async function main() {
   });
 
   const qualityUser = await upsertUser({
-    email: 'quality@practicedesk.in',
+    email: 'quality@learnnearn.in',
     passwordHash,
     fullName: 'Ananya Iyer',
     displayName: 'Ananya',
@@ -1018,7 +1018,7 @@ async function main() {
   });
 
   const meera = await upsertUser({
-    email: 'meera.kulkarni@practicedesk.in',
+    email: 'meera.kulkarni@learnnearn.in',
     passwordHash,
     fullName: 'Meera Kulkarni',
     displayName: 'Meera',
@@ -1030,7 +1030,7 @@ async function main() {
   });
 
   const vikram = await upsertUser({
-    email: 'vikram.menon@practicedesk.in',
+    email: 'vikram.menon@learnnearn.in',
     passwordHash,
     fullName: 'Vikram Menon',
     displayName: 'Vikram',
@@ -1042,7 +1042,7 @@ async function main() {
   });
 
   const priya = await upsertUser({
-    email: 'priya.sharma@practicedesk.in',
+    email: 'priya.sharma@learnnearn.in',
     passwordHash,
     fullName: 'Priya Sharma',
     displayName: 'Priya',
@@ -1054,7 +1054,7 @@ async function main() {
   });
 
   const studentKavya = await upsertUser({
-    email: 'student@practicedesk.in',
+    email: 'student@learnnearn.in',
     passwordHash,
     fullName: 'Kavya Nair',
     displayName: 'Kavya',
@@ -1066,7 +1066,7 @@ async function main() {
   });
 
   const studentAarav = await upsertUser({
-    email: 'aarav.mehta@practicedesk.in',
+    email: 'aarav.mehta@learnnearn.in',
     passwordHash,
     fullName: 'Aarav Mehta',
     displayName: 'Aarav',
@@ -1078,7 +1078,7 @@ async function main() {
   });
 
   const studentSneha = await upsertUser({
-    email: 'sneha.verma@practicedesk.in',
+    email: 'sneha.verma@learnnearn.in',
     passwordHash,
     fullName: 'Sneha Verma',
     displayName: 'Sneha',
@@ -1090,7 +1090,7 @@ async function main() {
   });
 
   const studentKabir = await upsertUser({
-    email: 'kabir.joshi@practicedesk.in',
+    email: 'kabir.joshi@learnnearn.in',
     passwordHash,
     fullName: 'Kabir Joshi',
     displayName: 'Kabir',
@@ -1121,7 +1121,7 @@ async function main() {
       headline: 'Price action, volume structure, and swing trade planning for Indian equities',
       biography: '9 years analysing Nifty 500 swing structures, weekly shelves, and intraday VWAP execution discipline.',
       tradingExperienceYears: 9,
-      teachingExperience: 'Reviewed 600+ student chart assignments using the 5×20 Practice Desk rubric.',
+      teachingExperience: 'Reviewed 600+ student chart assignments using the 5×20 LearnNEarn rubric.',
       specialisations: ['Swing', 'Intraday', 'Technical Analysis'],
       methodSummary: 'Clean horizontal structure + volume confirmation + mandatory invalidation stops before entry.',
       certifications: ['CMT Level II Candidate'],
@@ -1852,7 +1852,7 @@ async function main() {
         userId: adminUser.id,
         type: 'COURSE_QUALITY_REVIEW',
         title: 'All 8 Learning Paths published (16 courses live)',
-        body: 'Curriculum refresh complete. Review and manage programmes inside Practice Desk Studio.',
+        body: 'Curriculum refresh complete. Review and manage programmes inside LearnNEarn Studio.',
         linkPath: `/courses/${courseMap['practical-equity-trading'].id}`,
       },
       {
@@ -1867,7 +1867,7 @@ async function main() {
 
   console.log('8/8 Updating CMS page:programmes config across all 8 Learning Paths...');
   const programmesPageConfig = {
-    heroBadge: 'PRACTICE DESK CATALOG',
+    heroBadge: 'LEARNNEARN CATALOG',
     heroMeta: '8 Learning Paths · 16 Quality-Reviewed Courses',
     heroTitle: 'Structured Indian Market Programmes',
     heroLead:
@@ -1903,15 +1903,15 @@ async function main() {
     certBody:
       'Issued once lessons, pass marks, and practical drills are cleared — with a public verification link and a clear non-professional notice.',
     certCtaLabel: 'Create 18+ student account',
-    certCardBrand: 'Practice Desk',
+    certCardBrand: 'LearnNEarn',
     certCardBadge: 'Public Verification ID',
     certCardTitle: 'Practical Equity Trading',
     certCardMeta: '4 structured modules · 5×20 rubric evaluation · 30-day+ NSE chart drills',
     certCardDisclaimer: 'SPECIMEN · Not a professional or SEBI qualification',
     faqHeading: 'Frequently asked questions',
     faqs: [
-      { q: 'Who are Practice Desk programmes designed for?', a: 'Indian retail market learners aged 18+ seeking structured equity education, historical chart drills, and repeatable risk management instead of stock tips.' },
-      { q: 'Why are all market examples at least 30 days old?', a: 'All NSE and BSE charts are delayed by 30+ days strictly for study. Practice Desk never offers live market tips, predictions, or real order execution.' },
+      { q: 'Who are LearnNEarn programmes designed for?', a: 'Indian retail market learners aged 18+ seeking structured equity education, historical chart drills, and repeatable risk management instead of stock tips.' },
+      { q: 'Why are all market examples at least 30 days old?', a: 'All NSE and BSE charts are delayed by 30+ days strictly for study. LearnNEarn never offers live market tips, predictions, or real order execution.' },
       { q: 'Can I preview lessons before enrolling?', a: 'Yes. Free starter courses and marked preview lessons help you evaluate teaching quality before paying.' },
       { q: 'Are completion certificates professional qualifications?', a: 'No. Certificates document finished lessons, quizzes, and 5×20 rubric evaluations with a public verification ID and explicitly state they are not professional qualifications.' },
     ],

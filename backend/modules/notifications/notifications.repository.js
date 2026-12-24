@@ -69,7 +69,7 @@ export async function dispatchNotification({ userId, type, title, body, linkPath
   if (shouldEmail && user.email) {
     await sendEmail({
       to: user.email,
-      subject: `Practice Desk: ${title}`,
+      subject: `LearnNEarn: ${title}`,
       text: `${body}${linkPath ? `\n\nOpen: ${linkPath}` : ''}`,
     }).catch(() => {});
   }

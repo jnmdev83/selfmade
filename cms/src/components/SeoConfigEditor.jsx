@@ -259,7 +259,7 @@ export default function SeoConfigEditor({ onNotice, onError }) {
             <input
               id="seo-title-tpl"
               type="text"
-              placeholder="%s | Practice Desk"
+              placeholder="%s | LearnNEarn"
               value={form.titleTemplate}
               onChange={(e) => updateField('titleTemplate', e.target.value)}
             />
@@ -368,7 +368,7 @@ export default function SeoConfigEditor({ onNotice, onError }) {
             <input
               id="seo-tw-handle"
               type="text"
-              placeholder="@practicedesk"
+              placeholder="@learnnearn"
               value={form.twitterHandle}
               onChange={(e) => updateField('twitterHandle', e.target.value)}
             />

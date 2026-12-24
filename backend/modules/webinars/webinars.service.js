@@ -130,7 +130,7 @@ function formatHostDto(hostUser, fallbackHostId, photoUrl = null) {
   const ep = hostUser?.educatorProfile || null;
   const prof = hostUser?.profile || null;
   const hostName =
-    prof?.fullName || prof?.displayName || hostUser?.email || 'Practice Desk Mentor';
+    prof?.fullName || prof?.displayName || hostUser?.email || 'LearnNEarn Mentor';
   const photoKey = ep?.photoS3Key || prof?.avatarS3Key || null;
 
   return {

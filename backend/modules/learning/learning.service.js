@@ -105,7 +105,7 @@ export async function getStudentLearningCourses(userId) {
         educatorName:
           enr.course.educator?.profile?.displayName ||
           enr.course.educator?.profile?.fullName ||
-          'Practice Desk',
+          'LearnNEarn',
       },
       progress: {
         totalLessons,
@@ -228,7 +228,7 @@ export async function getCourseClassroom(slug, user) {
       educatorName:
         course.educator?.profile?.displayName ||
         course.educator?.profile?.fullName ||
-        'Practice Desk',
+        'LearnNEarn',
       modules: modulesWithSignedResources,
     },
     progressByLesson,
@@ -311,7 +311,7 @@ export async function savePrivateLessonNote(lessonId, user, content) {
 }
 
 /**
- * Builds the student's ordered Practice Desk Home agenda: enrolled courses, upcoming live
+ * Builds the student's ordered LearnNEarn Home agenda: enrolled courses, upcoming live
  * classes, pending assignments, latest published educator feedback, notifications, and certificates.
  * @param {string} userId
  */

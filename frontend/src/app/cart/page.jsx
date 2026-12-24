@@ -32,7 +32,7 @@ function formatPaiseInr(paise) {
 }
 
 /**
- * Practice Desk Study Enrolment Bag (/cart) synced with CartProvider and live API recommendations.
+ * LearnNEarn Study Enrolment Bag (/cart) synced with CartProvider and live API recommendations.
  */
 export default function ShoppingCartPage() {
   const router = useRouter();
@@ -131,7 +131,7 @@ export default function ShoppingCartPage() {
           key: res.checkout.keyId,
           amount: res.order.amountPaise,
           currency: res.order.currency,
-          name: 'Practice Desk Education',
+          name: 'LearnNEarn Education',
           description: res.order.courseTitle,
           order_id: res.order.razorpayOrderId,
           prefill: { email: user.email, name: user.profile?.fullName || '' },

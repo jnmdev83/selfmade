@@ -132,12 +132,12 @@ export async function claimCourseCertificate(userId, courseId, type = 'BASIC') {
       courseId,
       certificateCode: code,
       type,
-      studentName: snap.user.profile?.fullName || 'Practice Desk Learner',
+      studentName: snap.user.profile?.fullName || 'LearnNEarn Learner',
       courseTitle: snap.course.title,
       educatorName:
         snap.course.educator?.profile?.displayName ||
         snap.course.educator?.profile?.fullName ||
-        'Practice Desk',
+        'LearnNEarn',
       disclaimerText: CERTIFICATE_DISCLAIMER,
     },
   });

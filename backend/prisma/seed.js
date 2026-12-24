@@ -131,7 +131,7 @@ async function main() {
   }
 
   const adminUser = await ensureUser({
-    email: 'admin@practicedesk.in',
+    email: 'admin@learnnearn.in',
     fullName: 'Rohan Deshmukh',
     city: 'Mumbai',
     state: 'Maharashtra',
@@ -146,9 +146,9 @@ async function main() {
       userId: adminUser.id,
       headline: 'Official curriculum lead — NSE/BSE market structure & risk discipline',
       biography:
-        'Curriculum director at Practice Desk focused on structured Indian cash-market education, position sizing, and trade review.',
+        'Curriculum director at LearnNEarn focused on structured Indian cash-market education, position sizing, and trade review.',
       tradingExperienceYears: 14,
-      teachingExperience: 'Authored Practice Desk official foundational programmes.',
+      teachingExperience: 'Authored LearnNEarn official foundational programmes.',
       specialisations: ['Delivery', 'Swing', 'Risk management'],
       methodSummary:
         'Rule-based trade planning on 30-day+ historical charts, explicit stop-loss invalidation, and post-trade journaling.',
@@ -163,7 +163,7 @@ async function main() {
   });
 
   await ensureUser({
-    email: 'quality@practicedesk.in',
+    email: 'quality@learnnearn.in',
     fullName: 'Ananya Iyer',
     city: 'Bengaluru',
     state: 'Karnataka',
@@ -172,7 +172,7 @@ async function main() {
   });
 
   const meera = await ensureUser({
-    email: 'meera.kulkarni@practicedesk.in',
+    email: 'meera.kulkarni@learnnearn.in',
     fullName: 'Meera Kulkarni',
     city: 'Pune',
     state: 'Maharashtra',
@@ -204,7 +204,7 @@ async function main() {
   });
 
   const arjun = await ensureUser({
-    email: 'arjun.mehta@practicedesk.in',
+    email: 'arjun.mehta@learnnearn.in',
     fullName: 'Arjun Mehta',
     city: 'Ahmedabad',
     state: 'Gujarat',
@@ -234,7 +234,7 @@ async function main() {
   });
 
   const studentUser = await ensureUser({
-    email: 'student@practicedesk.in',
+    email: 'student@learnnearn.in',
     fullName: 'Kavya Nair',
     city: 'Kochi',
     state: 'Kerala',
@@ -331,7 +331,7 @@ async function main() {
         subtitle:
           'Complete 8-module Indian equity programme covering NSE/BSE mechanics, technical analysis, strategies, risk management, and graded trade plans.',
         description:
-          'Practice Desk’s flagship official programme. Built around Learn, Practise, Review, and Improve, you progress from demat and order types through candlesticks, indicators, position sizing, trading psychology, historical chart labs, and a graded final assessment.',
+          'LearnNEarn’s flagship official programme. Built around Learn, Practise, Review, and Improve, you progress from demat and order types through candlesticks, indicators, position sizing, trading psychology, historical chart labs, and a graded final assessment.',
         objectives: [
           'Understand NSE and BSE settlement, participants, demat/trading accounts, and limit/SL order types.',
           'Read price, volume, candlestick structure, and multi-timeframe support and resistance.',
@@ -1372,7 +1372,7 @@ async function main() {
 
   const extraTestimonials = [
     {
-      email: 'ananya.iyer@practicedesk.in',
+      email: 'ananya.iyer@learnnearn.in',
       fullName: 'Ananya Iyer',
       city: 'Chennai',
       state: 'Tamil Nadu',
@@ -1383,7 +1383,7 @@ async function main() {
         'The 5x20 rubric notes forced me to define my invalidation level before entering any setup instead of guessing mid-session.',
     },
     {
-      email: 'siddharth.rao@practicedesk.in',
+      email: 'siddharth.rao@learnnearn.in',
       fullName: 'Siddharth Rao',
       city: 'Bengaluru',
       state: 'Karnataka',
@@ -1394,7 +1394,7 @@ async function main() {
         'Keeping a 30-day private journal alongside delayed NSE practice charts built consistency without chasing live noise.',
     },
     {
-      email: 'pranav.kulkarni@practicedesk.in',
+      email: 'pranav.kulkarni@learnnearn.in',
       fullName: 'Pranav Kulkarni',
       city: 'Pune',
       state: 'Maharashtra',

@@ -7,6 +7,6 @@ const app = createApp();
 app.listen(env.port, () => {
   logger.info(
     { port: env.port, env: env.nodeEnv, logLevel: env.logLevel },
-    `Practice Desk API listening on http://localhost:${env.port}`
+    `LearnNEarn API listening on http://localhost:${env.port}`
   );
 });

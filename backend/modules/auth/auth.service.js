@@ -114,8 +114,8 @@ export async function registerUser(input, ipAddress = null) {
   const verifyUrl = `${env.webOrigin}${verifyPath}`;
   await sendEmail({
     to: created.email,
-    subject: 'Verify your Practice Desk email address',
-    text: `Welcome to Practice Desk.\n\nVerify your email by opening:\n${verifyUrl}\n\nThis link expires in 24 hours.`,
+    subject: 'Verify your LearnNEarn email address',
+    text: `Welcome to LearnNEarn.\n\nVerify your email by opening:\n${verifyUrl}\n\nThis link expires in 24 hours.`,
   });
 
   return {
@@ -313,7 +313,7 @@ export async function requestPasswordReset(email) {
   const resetUrl = `${env.webOrigin}/reset-password?token=${encodeURIComponent(plainToken)}`;
   await sendEmail({
     to: user.email,
-    subject: 'Reset your Practice Desk password',
+    subject: 'Reset your LearnNEarn password',
     text: `You requested a password reset.\n\nSet a new password at:\n${resetUrl}\n\nThis link expires in 1 hour.`,
   });
 

@@ -32,7 +32,7 @@ function formatClock(sec) {
 }
 
 /**
- * Reusable Practice Desk Pro video player wrapped in a responsive 16:9 container.
+ * Reusable LearnNEarn Pro video player wrapped in a responsive 16:9 container.
  *
  * - For direct Backblaze B2 `streamUrl` videos: renders a custom-skinned HTML5
  *   player with zero native-bar overlap, single-tap Play/Pause, double-tap & ArrowLeft/Right
@@ -637,7 +637,7 @@ export default function LessonPlayer({
               </div>
             )}
 
-            {/* Custom Practice Desk Pro control dock */}
+            {/* Custom LearnNEarn Pro control dock */}
             <div
               className={`${styles.controlDock} ${
                 controlsVisible || !isPlaying || notesOpen || speedMenuOpen

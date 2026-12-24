@@ -44,7 +44,7 @@ test('Milestone 4: Live classes, assignments 5x20 grading, timed quizzes, notifi
   });
 
   const suffix = Date.now();
-  const studentEmail = `m4.student.${suffix}@practicedesk.in`;
+  const studentEmail = `m4.student.${suffix}@learnnearn.in`;
   clearDevOutbox();
 
   const reg = await reqJson('/auth/register', {
@@ -74,7 +74,7 @@ test('Milestone 4: Live classes, assignments 5x20 grading, timed quizzes, notifi
   // Sign in educator Meera Kulkarni & create a test free course so Milestone 4 isolates cleanly
   const eduLogin = await reqJson('/auth/login', {
     method: 'POST',
-    body: { email: 'meera.kulkarni@practicedesk.in', password: 'DeskPass123!' },
+    body: { email: 'meera.kulkarni@learnnearn.in', password: 'DeskPass123!' },
   });
   assert.equal(eduLogin.status, 200);
   const eduToken = eduLogin.data.accessToken;
@@ -126,7 +126,7 @@ test('Milestone 4: Live classes, assignments 5x20 grading, timed quizzes, notifi
   await reqJson(`/courses/${courseId}/submit`, { method: 'POST', token: eduToken });
   const adminLogin = await reqJson('/auth/login', {
     method: 'POST',
-    body: { email: 'admin@practicedesk.in', password: 'DeskPass123!' },
+    body: { email: 'admin@learnnearn.in', password: 'DeskPass123!' },
   });
   const adminToken = adminLogin.data.accessToken;
   await reqJson(`/quality/courses/${courseId}/decision`, {
@@ -181,7 +181,7 @@ test('Milestone 4: Live classes, assignments 5x20 grading, timed quizzes, notifi
       questions: [
         {
           type: 'MULTIPLE_CHOICE',
-          prompt: 'Which data age is enforced on Practice Desk charts?',
+          prompt: 'Which data age is enforced on LearnNEarn charts?',
           marks: 2,
           options: [
             { label: 'At least 30 days old', isCorrect: true },

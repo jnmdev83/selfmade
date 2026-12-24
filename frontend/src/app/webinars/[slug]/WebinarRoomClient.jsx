@@ -1885,7 +1885,7 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
           key: res.checkout.keyId,
           amount: res.order.amountPaise,
           currency: 'INR',
-          name: 'Practice Desk',
+          name: 'LearnNEarn',
           description: res.order.webinarTitle,
           order_id: res.order.razorpayOrderId,
           prefill: { name: displayName, email: user?.email || '' },

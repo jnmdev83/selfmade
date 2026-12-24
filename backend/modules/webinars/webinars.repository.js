@@ -201,7 +201,7 @@ export async function upsertHostProfileInfo(hostId, { profileData, educatorData 
       update: profileData,
       create: {
         userId: hostId,
-        fullName: profileData.fullName || 'Practice Desk Mentor',
+        fullName: profileData.fullName || 'LearnNEarn Mentor',
         city: profileData.city ?? null,
         bio: profileData.bio ?? null,
         avatarS3Key: profileData.avatarS3Key ?? null,
@@ -213,7 +213,7 @@ export async function upsertHostProfileInfo(hostId, { profileData, educatorData 
       update: educatorData,
       create: {
         userId: hostId,
-        headline: educatorData.headline || 'Practice Desk Live Mentor',
+        headline: educatorData.headline || 'LearnNEarn Live Mentor',
         biography:
           educatorData.biography ||
           'Shares structured historical chart analysis and risk-first trading discipline.',

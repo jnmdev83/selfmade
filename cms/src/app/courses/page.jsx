@@ -401,7 +401,7 @@ export default function StudioCoursesPage() {
                                   <Check size={14} weight="bold" />
                                 </Checkbox.Indicator>
                               </Checkbox.Root>
-                              <span>Mark as Official Practice Desk Programme (Admin only)</span>
+                              <span>Mark as Official LearnNEarn Programme (Admin only)</span>
                             </label>
                           </div>
                         )}
@@ -474,7 +474,7 @@ export default function StudioCoursesPage() {
                           </td>
                           <td>
                             <strong style={{ display: 'block', fontSize: '0.9rem' }}>
-                              {course.educatorName || 'Practice Desk Faculty'}
+                              {course.educatorName || 'LearnNEarn Faculty'}
                             </strong>
                             {course.educatorEmail && (
                               <span className={cms.muted} style={{ fontSize: '0.78rem' }}>

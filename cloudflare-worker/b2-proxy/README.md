@@ -1,4 +1,4 @@
-# Practice Desk — Cloudflare Worker Proxy for Backblaze B2
+# LearnNEarn — Cloudflare Worker Proxy for Backblaze B2
 
 Serves **private** Backblaze B2 lesson videos through Cloudflare with:
 - **$0 egress** via the Backblaze + Cloudflare Bandwidth Alliance.
@@ -21,13 +21,13 @@ npx wrangler secret put CF_PROXY_SECRET   # generate a 32+ char random string
 npx wrangler deploy
 ```
 
-Note the deployed URL (e.g. `https://practicedesk-b2-proxy.<your-subdomain>.workers.dev` or attach a custom domain like `https://media.yourdomain.com`).
+Note the deployed URL (e.g. `https://learnnearn-b2-proxy.<your-subdomain>.workers.dev` or attach a custom domain like `https://media.yourdomain.com`).
 
-## 3. Connect Practice Desk Backend
+## 3. Connect LearnNEarn Backend
 Add these lines to `backend/.env` using the **exact same** `CF_PROXY_SECRET`:
 
 ```env
-CF_PROXY_URL="https://practicedesk-b2-proxy.<your-subdomain>.workers.dev"
+CF_PROXY_URL="https://learnnearn-b2-proxy.<your-subdomain>.workers.dev"
 CF_PROXY_SECRET="<same 32+ char secret>"
 CF_PROXY_TTL_SEC=1800
 ```

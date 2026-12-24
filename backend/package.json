@@ -2,7 +2,7 @@
   "name": "selfmade-backend",
   "version": "0.1.0",
   "private": true,
-  "description": "Practice Desk Express + Prisma REST API backend.",
+  "description": "LearnNEarn Express + Prisma REST API backend.",
   "main": "server.js",
   "type": "module",
   "engines": {

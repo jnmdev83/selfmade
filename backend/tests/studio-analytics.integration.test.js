@@ -36,19 +36,19 @@ test('Studio role-tailored analytics, CourseBatch CRUD, and student progress ros
   const [studentLogin, qualityLogin, educatorLogin, adminLogin] = await Promise.all([
     reqJson('/auth/login', {
       method: 'POST',
-      body: { email: 'student@practicedesk.in', password: 'DeskPass123!' },
+      body: { email: 'student@learnnearn.in', password: 'DeskPass123!' },
     }),
     reqJson('/auth/login', {
       method: 'POST',
-      body: { email: 'quality@practicedesk.in', password: 'DeskPass123!' },
+      body: { email: 'quality@learnnearn.in', password: 'DeskPass123!' },
     }),
     reqJson('/auth/login', {
       method: 'POST',
-      body: { email: 'meera.kulkarni@practicedesk.in', password: 'DeskPass123!' },
+      body: { email: 'meera.kulkarni@learnnearn.in', password: 'DeskPass123!' },
     }),
     reqJson('/auth/login', {
       method: 'POST',
-      body: { email: 'admin@practicedesk.in', password: 'DeskPass123!' },
+      body: { email: 'admin@learnnearn.in', password: 'DeskPass123!' },
     }),
   ]);
 

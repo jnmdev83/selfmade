@@ -73,7 +73,7 @@ test('Milestone 2 end-to-end flow: catalogue, 30d+ demo chart, builder, YouTube 
   // 4. Educator course builder flow
   const edLogin = await reqJson('/auth/login', {
     method: 'POST',
-    body: { email: 'meera.kulkarni@practicedesk.in', password: 'DeskPass123!' },
+    body: { email: 'meera.kulkarni@learnnearn.in', password: 'DeskPass123!' },
   });
   assert.equal(edLogin.status, 200);
   const edToken = edLogin.data.accessToken;
@@ -192,7 +192,7 @@ test('Milestone 2 end-to-end flow: catalogue, 30d+ demo chart, builder, YouTube 
   // 5. Quality Manager requests changes -> educator resubmits -> QM publishes
   const qmLogin = await reqJson('/auth/login', {
     method: 'POST',
-    body: { email: 'quality@practicedesk.in', password: 'DeskPass123!' },
+    body: { email: 'quality@learnnearn.in', password: 'DeskPass123!' },
   });
   const qmToken = qmLogin.data.accessToken;
 

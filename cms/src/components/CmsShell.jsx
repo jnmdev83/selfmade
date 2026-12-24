@@ -325,7 +325,7 @@ export default function CmsShell({ children }) {
                     <path d="M15 6h6v6" />
                   </svg>
                 </span>
-                <span>Practice Desk</span>
+                <span>LearnNEarn</span>
                 <span className={styles.brandTag}>STUDIO</span>
               </Link>
             </div>
@@ -364,7 +364,7 @@ export default function CmsShell({ children }) {
               rel="noopener noreferrer"
               className={styles.publicLink}
             >
-              <span>Public Desk</span>
+              <span>Public Site</span>
               <ArrowSquareOut size={14} aria-hidden="true" />
             </a>
 
@@ -432,7 +432,7 @@ export default function CmsShell({ children }) {
               className={styles.sideLink}
             >
               <ArrowSquareOut size={17} aria-hidden="true" />
-              <span>Public Desk</span>
+              <span>Public Site</span>
             </a>
           </nav>
         ) : null}
@@ -504,7 +504,7 @@ export default function CmsShell({ children }) {
 
           <footer className={styles.footer}>
             <div className={styles.footerInner}>
-              <span>Practice Desk Studio · Educator, Quality &amp; Admin Workspace</span>
+              <span>LearnNEarn Studio · Educator, Quality &amp; Admin Workspace</span>
             </div>
           </footer>
         </div>
@@ -514,7 +514,7 @@ export default function CmsShell({ children }) {
         <nav className={styles.mobileBottomNav} aria-label="Studio mobile bottom navigation">
           <div className={styles.bottomNavInner}>
             {[
-              { href: '/', label: 'Desk', icon: ChartBar, exact: true },
+              { href: '/', label: 'Home', icon: ChartBar, exact: true },
               { href: '/courses', label: 'Courses', icon: BookOpen },
               { href: '/batches', label: 'Batches', icon: CalendarCheck },
               { href: '/grading', label: 'Grading', icon: ClipboardText },

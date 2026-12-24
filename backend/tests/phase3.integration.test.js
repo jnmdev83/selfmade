@@ -38,7 +38,7 @@ test('Phase 3: Educator revenue & payouts, verified reviews, community Q&A moder
   });
 
   const suffix = Date.now();
-  const studentEmail = `p3.student.${suffix}@practicedesk.in`;
+  const studentEmail = `p3.student.${suffix}@learnnearn.in`;
   clearDevOutbox();
 
   const reg = await reqJson('/auth/register', {
@@ -64,11 +64,11 @@ test('Phase 3: Educator revenue & payouts, verified reviews, community Q&A moder
     }),
     reqJson('/auth/login', {
       method: 'POST',
-      body: { email: 'meera.kulkarni@practicedesk.in', password: 'DeskPass123!' },
+      body: { email: 'meera.kulkarni@learnnearn.in', password: 'DeskPass123!' },
     }),
     reqJson('/auth/login', {
       method: 'POST',
-      body: { email: 'admin@practicedesk.in', password: 'DeskPass123!' },
+      body: { email: 'admin@learnnearn.in', password: 'DeskPass123!' },
     }),
   ]);
 
@@ -136,7 +136,7 @@ test('Phase 3: Educator revenue & payouts, verified reviews, community Q&A moder
   const admRev = await reqJson('/revenue/admin/summary', { token: adToken });
   assert.equal(admRev.status, 200);
   const meeraPending = admRev.data.pendingByEducator.find(
-    (e) => e.educatorEmail === 'meera.kulkarni@practicedesk.in'
+    (e) => e.educatorEmail === 'meera.kulkarni@learnnearn.in'
   );
   assert.ok(meeraPending && meeraPending.unpaidInr > 0);
 

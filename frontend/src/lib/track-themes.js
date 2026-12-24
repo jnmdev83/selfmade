@@ -1,4 +1,4 @@
-// Shared Practice Desk flat editorial artwork & accent theme per learning path.
+// Shared LearnNEarn flat editorial artwork & accent theme per learning path.
 export const TRACK_THEMES = {
   'equity-foundations': {
     accent: '#14b57f',

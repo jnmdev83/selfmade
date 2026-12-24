@@ -176,7 +176,7 @@ function RegisterFormInner() {
         </section>
       ) : (
         <section className={ui.cardBox}>
-          <h1 style={{ fontSize: '1.85rem', marginBottom: '6px' }}>Join Practice Desk</h1>
+          <h1 style={{ fontSize: '1.85rem', marginBottom: '6px' }}>Join LearnNEarn</h1>
           <p className={ui.muted} style={{ marginBottom: '20px' }}>
             Open to learners aged 18+. Educational market courses only — no stock tips or live
             order execution.

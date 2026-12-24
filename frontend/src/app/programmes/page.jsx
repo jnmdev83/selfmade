@@ -1388,7 +1388,7 @@ function ListingInner() {
 }
 
 /**
- * Programmes listing page built around the bespoke Practice Desk editorial-finance palette.
+ * Programmes listing page built around the bespoke LearnNEarn editorial-finance palette.
  */
 export default function ProgrammesPage() {
   return (

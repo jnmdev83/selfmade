@@ -713,7 +713,7 @@ function LessonPlayerInner() {
           reason: 'Flagged by learner for moderation review (potential stock tip or policy issue).',
         },
       });
-      setTabNotice('Report submitted to Practice Desk moderators.');
+      setTabNotice('Report submitted to LearnNEarn moderators.');
     } catch (err) {
       setTabError(err.message || 'Could not submit report.');
     }
@@ -940,7 +940,7 @@ function LessonPlayerInner() {
                             </h2>
                             <p style={{ color: '#B8C4CE', maxWidth: '46ch', fontSize: '0.88rem', marginBottom: 0 }}>
                               {playbackError.toLowerCase().includes('not configured')
-                                ? 'Add a YouTube preview ID or upload a Backblaze B2 video for this lesson in Practice Desk Studio. Meanwhile, study the notes below.'
+                                ? 'Add a YouTube preview ID or upload a Backblaze B2 video for this lesson in LearnNEarn Studio. Meanwhile, study the notes below.'
                                 : playbackError}
                             </p>
                           </div>
@@ -1717,7 +1717,7 @@ function LessonPlayerInner() {
                             </ul>
                           )}
                           <p className={ui.muted} style={{ fontSize: '0.86rem' }}>
-                            Note: Practice Desk completion certificates document structured study
+                            Note: LearnNEarn completion certificates document structured study
                             completion only and are not professional or SEBI qualifications.
                           </p>
                           <button

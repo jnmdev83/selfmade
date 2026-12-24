@@ -108,7 +108,7 @@ export async function reviewEducatorApplication(applicationId, reviewerId, input
   await sendEmail({
     to: application.user.email,
     subject: `Educator application update: ${input.decision.replace('_', ' ')}`,
-    text: `Your Practice Desk educator application status is now ${input.decision}.\n\n${
+    text: `Your LearnNEarn educator application status is now ${input.decision}.\n\n${
       input.notes ? `Reviewer notes:\n${input.notes}` : ''
     }`,
   });

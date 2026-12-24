@@ -224,7 +224,7 @@ export default function MentorProfilePage() {
             <div className={cms.pageHead}>
               <div>
                 <h1 className={cms.pageTitle}>
-                  {profile ? 'Mentor Profile & Verification' : 'Apply as a Practice Desk Mentor'}
+                  {profile ? 'Mentor Profile & Verification' : 'Apply as a LearnNEarn Mentor'}
                 </h1>
                 <p className={cms.muted} style={{ marginBottom: 0 }}>
                   Everything here powers your public faculty profile and Quality verification audit.

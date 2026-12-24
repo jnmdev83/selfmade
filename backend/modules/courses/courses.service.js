@@ -79,7 +79,7 @@ function formatCatalogueEntry(course) {
       fullName:
         course.educator.profile?.fullName ||
         course.educator.profile?.displayName ||
-        'Practice Desk',
+        'LearnNEarn',
       verified: course.educator.educatorProfile?.verificationStatus === 'VERIFIED',
     },
     syllabusShape: {
@@ -180,7 +180,7 @@ export async function getPublishedProgrammeDetail(slug) {
       fullName:
         course.educator.profile?.fullName ||
         course.educator.profile?.displayName ||
-        'Practice Desk',
+        'LearnNEarn',
       city: course.educator.profile?.city || null,
       headline: course.educator.educatorProfile?.headline || null,
       biography: course.educator.educatorProfile?.biography || null,

@@ -55,7 +55,7 @@ function WhoCardIcon({ iconKey }) {
 }
 
 /**
- * Practice Desk homepage hydrated strictly from PostgreSQL CMS (`page:home`), categories, and courses.
+ * LearnNEarn homepage hydrated strictly from PostgreSQL CMS (`page:home`), categories, and courses.
  * Intentionally contains zero hardcoded fallback text, images, or chart settings.
  */
 export default function HomeClient({

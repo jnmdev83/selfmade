@@ -65,7 +65,7 @@ export const seoConfigSchema = z.object({
     .max(100)
     .refine(
       (val) => val === '' || val.includes('%s'),
-      'Title template must include %s (for example: %s | Practice Desk) or be left empty.'
+      'Title template must include %s (for example: %s | LearnNEarn) or be left empty.'
     )
     .default('%s'),
   defaultTitle: z.string().trim().min(2, 'Default title is required.').max(140),

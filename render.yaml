@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: practicedesk-api
+    name: learnnearn-api
     runtime: node
     rootDir: backend
     plan: free

@@ -11,7 +11,7 @@ const PROMISES = [
     icon: ShieldCheck,
     tag: 'ZERO LIVE TIPS',
     title: 'We will never sell you false certainty.',
-    text: 'No Telegram pings. No screenshots of rented luxury. No “sure-shot” calls dressed up as wisdom. Every single chart inside Practice Desk uses 30-day+ historical market data — because real respect means teaching you to stand on your own judgment, not obey a stranger’s alert.',
+    text: 'No Telegram pings. No screenshots of rented luxury. No “sure-shot” calls dressed up as wisdom. Every single chart inside LearnNEarn uses 30-day+ historical market data — because real respect means teaching you to stand on your own judgment, not obey a stranger’s alert.',
   },
   {
     icon: BookOpen,
@@ -28,7 +28,7 @@ const PROMISES = [
 ];
 
 /**
- * Editorial About Us manifesto page articulating why Practice Desk exists.
+ * Editorial About Us manifesto page articulating why LearnNEarn exists.
  */
 export default function AboutClient() {
   return (
@@ -49,7 +49,7 @@ export default function AboutClient() {
                 learn how markets work.
               </h1>
               <p className={styles.heroLead}>
-                We built Practice Desk for every person who has ever stared at a red screen at
+                We built LearnNEarn for every person who has ever stared at a red screen at
                 2:00 AM, carrying a quiet weight in their chest they couldn&apos;t explain at the
                 breakfast table.
               </p>
@@ -105,7 +105,7 @@ export default function AboutClient() {
                 <p className={styles.signatureLine}>
                   So we built the room we wished someone had given us on day one.
                 </p>
-                <span className={styles.signatureMeta}>— Practice Desk</span>
+                <span className={styles.signatureMeta}>— LearnNEarn</span>
               </div>
             </article>
           </div>

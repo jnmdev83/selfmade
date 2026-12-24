@@ -2,7 +2,7 @@
   "name": "selfmade-frontend",
   "version": "0.1.0",
   "private": true,
-  "description": "Practice Desk Next.js App Router frontend (plain JavaScript + CSS Modules).",
+  "description": "LearnNEarn Next.js App Router frontend (plain JavaScript + CSS Modules).",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",

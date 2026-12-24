@@ -3,7 +3,7 @@ import styles from './Skeleton.module.css';
 const CHART_BAR_HEIGHTS = [34, 48, 42, 61, 55, 72, 64, 80, 68, 76, 86, 74, 90, 82, 70, 88];
 
 /**
- * Reusable shimmering skeleton primitive matching Practice Desk design tokens.
+ * Reusable shimmering skeleton primitive matching LearnNEarn design tokens.
  * Use `dark` on dark navy hero/header surfaces.
  */
 export function Skeleton({

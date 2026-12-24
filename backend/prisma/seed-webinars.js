@@ -9,9 +9,9 @@ async function main() {
     where: {
       email: {
         in: [
-          'meera.kulkarni@practicedesk.in',
-          'arjun.mehta@practicedesk.in',
-          'admin@practicedesk.in',
+          'meera.kulkarni@learnnearn.in',
+          'arjun.mehta@learnnearn.in',
+          'admin@learnnearn.in',
         ],
       },
       deletedAt: null,
@@ -24,9 +24,9 @@ async function main() {
   }
 
   const byEmail = new Map(hosts.map((h) => [h.email, h.id]));
-  const meera = byEmail.get('meera.kulkarni@practicedesk.in') || hosts[0].id;
-  const arjun = byEmail.get('arjun.mehta@practicedesk.in') || hosts[0].id;
-  const rohan = byEmail.get('admin@practicedesk.in') || hosts[0].id;
+  const meera = byEmail.get('meera.kulkarni@learnnearn.in') || hosts[0].id;
+  const arjun = byEmail.get('arjun.mehta@learnnearn.in') || hosts[0].id;
+  const rohan = byEmail.get('admin@learnnearn.in') || hosts[0].id;
 
   const now = Date.now();
   const items = [

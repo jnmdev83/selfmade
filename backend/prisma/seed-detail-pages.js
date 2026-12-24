@@ -11,7 +11,7 @@ import {
 
 const PROGRAMME_DETAIL_SEED = {
   programmesBreadcrumbLabel: 'Programmes',
-  officialBadge: 'Official Practice Desk',
+  officialBadge: 'Official LearnNEarn',
   enrolledBadge: 'Enrolled',
   freeStarterBadge: 'Free Starter',
   freePriceLabel: 'Free',
@@ -141,7 +141,7 @@ const EDUCATOR_DETAIL_SEED = {
   nonSebiDisclosureText:
     'Educator role only — not a SEBI-registered investment adviser or research analyst',
   complianceBodyText:
-    'Practice Desk does not verify or publish self-declared profit returns. All chart assignments use historical NSE/BSE series at least 30 days old without buy/sell calls. Verify any SEBI registration directly on',
+    'LearnNEarn does not verify or publish self-declared profit returns. All chart assignments use historical NSE/BSE series at least 30 days old without buy/sell calls. Verify any SEBI registration directly on',
   complianceLinkLabel: 'sebi.gov.in',
   complianceLinkUrl: 'https://www.sebi.gov.in',
   exploreAllProgrammesLabel: 'Explore all programmes',
@@ -151,7 +151,7 @@ const CERTIFICATE_DETAIL_SEED = {
   notFoundHeading: 'Certificate not found',
   notFoundFallbackText: 'This certificate ID is invalid or revoked.',
   exploreCtaLabel: 'Explore Programmes',
-  verifiedRecordBadge: 'Verified Practice Desk Record',
+  verifiedRecordBadge: 'Verified LearnNEarn Record',
   idPrefix: 'ID:',
   typeSuffix: 'COMPLETION CERTIFICATE',
   bodyPrefix: 'has successfully met the lesson completion, assessment, and quiz requirements for',

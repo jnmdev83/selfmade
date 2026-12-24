@@ -23,7 +23,7 @@ This platform delivers practical Indian stock market education around the core l
 ├── frontend/               # Standalone Next.js App Router web app (Port 3000, JS/.jsx, CSS Modules)
 │   └── src/
 │       ├── app/            # Routes & pages
-│       ├── components/     # TopBar, LoopBar, Practice Desk UI
+│       ├── components/     # TopBar, LoopBar, LearnNEarn UI
 │       ├── config/         # Domain constants
 │       ├── lib/            # API client & AuthProvider
 │       └── styles/         # Shared CSS Module tokens & desk patterns

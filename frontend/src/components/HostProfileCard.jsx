@@ -174,7 +174,7 @@ export default function HostProfileCard({ host }) {
   const anchorRef = useRef(null);
   const cardId = useId();
 
-  const name = host?.name || 'Practice Desk Mentor';
+  const name = host?.name || 'LearnNEarn Mentor';
   const initial = String(name).trim().charAt(0).toUpperCase() || 'M';
   const hasPhoto = Boolean(host?.photoUrl);
   const ratingAvg = Number(host?.ratingAvg || 0);

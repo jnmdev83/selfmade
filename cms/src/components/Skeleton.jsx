@@ -1,7 +1,7 @@
 import styles from './Skeleton.module.css';
 
 /**
- * Reusable shimmering skeleton primitive for Practice Desk Studio CMS.
+ * Reusable shimmering skeleton primitive for LearnNEarn Studio CMS.
  * Use `dark` on the dark navy header and sidebar.
  */
 export function Skeleton({

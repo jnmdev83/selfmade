@@ -2,7 +2,7 @@
  * Cloudflare Worker proxy for PRIVATE Backblaze B2 lesson videos with edge caching.
  *
  * Security & performance model:
- * - Verifies short-lived HMAC-SHA256 signatures issued by the Practice Desk API
+ * - Verifies short-lived HMAC-SHA256 signatures issued by the LearnNEarn API
  *   (`cfget:<objectKey>:<exp>` signed with `env.CF_PROXY_SECRET`) BEFORE cache lookup.
  * - Uses Cloudflare Workers Cache API (`caches.default`) with a canonical key
  *   (stripped of `exp`/`sig`) so signed viewers share cached edge objects at PoPs
@@ -282,7 +282,7 @@ export default {
       return new Response(
         JSON.stringify({
           ok: true,
-          service: 'practicedesk-b2-proxy',
+          service: 'learnnearn-b2-proxy',
           edgeCacheEnabled: String(env.EDGE_CACHE_ENABLED || '').toLowerCase() !== 'false',
         }),
         { status: 200, headers }

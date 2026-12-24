@@ -370,7 +370,7 @@ export default function HomePageEditor({ onNotice, onError }) {
                 iconKey: 'graduation',
                 iconColor: '#a83b54',
                 title: 'New audience',
-                description: 'Describe how this group uses Practice Desk.',
+                description: 'Describe how this group uses LearnNEarn.',
               })
             }
           >

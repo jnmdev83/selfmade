@@ -54,7 +54,7 @@ function LoginFormInner() {
       <TopBar />
       <main id="main-content" className={ui.formShell}>
         <div className={ui.cardBox}>
-          <h1 style={{ fontSize: '1.85rem', marginBottom: '6px' }}>Sign in to Practice Desk</h1>
+          <h1 style={{ fontSize: '1.85rem', marginBottom: '6px' }}>Sign in to LearnNEarn</h1>
           <p className={ui.muted} style={{ marginBottom: '20px' }}>
             Access your study bag, profile, and DPDP privacy settings.
           </p>

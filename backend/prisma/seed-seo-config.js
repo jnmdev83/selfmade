@@ -3,9 +3,9 @@ import { SEO_CONFIG_KEY, seoConfigSchema } from '../modules/public/seo-config.se
 
 const SEO_CONFIG_SEED = {
   siteUrl: 'https://selfmade-mocha.vercel.app',
-  siteName: 'Practice Desk',
-  titleTemplate: '%s | Practice Desk',
-  defaultTitle: 'Practice Desk — Indian Stock Market Education & Paper Trading Lab',
+  siteName: 'LearnNEarn',
+  titleTemplate: '%s | LearnNEarn',
+  defaultTitle: 'LearnNEarn — Indian Stock Market Education & Paper Trading Lab',
   defaultDescription:
     'Learn Indian stock market concepts, practise on 30-day+ historical NSE/BSE charts with virtual money, and review every decision honestly inside your trade journal. Educational content only.',
   defaultKeywords: [
@@ -45,7 +45,7 @@ const SEO_CONFIG_SEED = {
   pages: [
     {
       path: '/',
-      title: 'Practice Desk — Learn Indian Stock Markets Without Risking Real Money',
+      title: 'LearnNEarn — Learn Indian Stock Markets Without Risking Real Money',
       description:
         'Structured market education, 30-day+ historical chart replay, virtual paper trading, and honest trade journaling built for disciplined Indian learners.',
       keywords: ['stock market learning India', 'paper trading lab', 'NSE BSE education'],
@@ -112,8 +112,8 @@ const SEO_CONFIG_SEED = {
       path: '/about',
       title: 'About Us — Our Manifesto',
       description:
-        'Why we built Practice Desk: so nobody has to lose their peace of mind or hard-earned family savings just to learn how markets really work.',
-      keywords: ['about Practice Desk', 'honest market education'],
+        'Why we built LearnNEarn: so nobody has to lose their peace of mind or hard-earned family savings just to learn how markets really work.',
+      keywords: ['about LearnNEarn', 'honest market education'],
       ogImageUrl: '',
       canonicalUrl: '',
       noIndex: false,

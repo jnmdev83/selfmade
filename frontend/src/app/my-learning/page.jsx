@@ -14,7 +14,7 @@ import ui from '../../styles/ui.module.css';
 import learn from './page.module.css';
 
 /**
- * Practice Desk Student Study Home (/my-learning) displaying ordered study agenda,
+ * LearnNEarn Student Study Home (/my-learning) displaying ordered study agenda,
  * enrolled courses, upcoming live classes, due assignments, Rani-pink educator feedback,
  * and earned completion certificates.
  */

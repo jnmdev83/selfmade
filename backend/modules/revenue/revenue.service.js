@@ -250,7 +250,7 @@ export async function createEducatorPayout(actorId, input) {
         referenceNumber,
         status: 'PAID',
         paidAt: new Date(),
-        notes: input.notes || 'Settled via Practice Desk Admin payout console',
+        notes: input.notes || 'Settled via LearnNEarn Admin payout console',
       },
     });
 

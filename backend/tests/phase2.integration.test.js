@@ -35,7 +35,7 @@ test('Phase 2: Trading journal 30-day privacy, practice lab scoring, 7-skill per
   });
 
   const suffix = Date.now();
-  const studentEmail = `p2.student.${suffix}@practicedesk.in`;
+  const studentEmail = `p2.student.${suffix}@learnnearn.in`;
   clearDevOutbox();
 
   const reg = await reqJson('/auth/register', {
@@ -60,11 +60,11 @@ test('Phase 2: Trading journal 30-day privacy, practice lab scoring, 7-skill per
   });
   const educatorLogin = await reqJson('/auth/login', {
     method: 'POST',
-    body: { email: 'meera.kulkarni@practicedesk.in', password: 'DeskPass123!' },
+    body: { email: 'meera.kulkarni@learnnearn.in', password: 'DeskPass123!' },
   });
   const adminLogin = await reqJson('/auth/login', {
     method: 'POST',
-    body: { email: 'admin@practicedesk.in', password: 'DeskPass123!' },
+    body: { email: 'admin@learnnearn.in', password: 'DeskPass123!' },
   });
 
   const stToken = studentLogin.data.accessToken;

@@ -43,7 +43,7 @@ function formatInr(amount) {
 }
 
 /**
- * Practice Desk Studio CMS Entry Auth & Role-Tailored Analytics Overview (/).
+ * LearnNEarn Studio CMS Entry Auth & Role-Tailored Analytics Overview (/).
  */
 function readNextCookie() {
   if (typeof document === 'undefined') return '/';
@@ -195,7 +195,7 @@ function StudioHomePageInner() {
       const account = await login(loginEmail, loginPassword);
       if (!account) {
         setAuthError(
-          'Your Supabase account needs an 18+ DPDP profile first. Complete signup on the main Practice Desk site.'
+          'Your Supabase account needs an 18+ DPDP profile first. Complete signup on the main LearnNEarn site.'
         );
         return;
       }
@@ -922,7 +922,7 @@ function StudioHomePageInner() {
                   marginBottom: '8px',
                 }}
               >
-                Practice Desk Studio
+                LearnNEarn Studio
               </h1>
               <p
                 className={cms.muted}
@@ -1327,7 +1327,7 @@ function StudioHomePageInner() {
 }
 
 /**
- * Practice Desk Studio CMS entry wrapped in Suspense for Next.js 15 useSearchParams().
+ * LearnNEarn Studio CMS entry wrapped in Suspense for Next.js 15 useSearchParams().
  */
 export default function StudioHomePage() {
   return (

@@ -1,4 +1,4 @@
-name = "practicedesk-b2-proxy"
+name = "learnnearn-b2-proxy"
 main = "src/index.js"
 compatibility_date = "2026-01-01"
 

@@ -41,14 +41,14 @@ test('CMS parity: course settings, custom rubric, chart drills CRUD, and review 
 
   const adminLogin = await reqJson('/auth/login', {
     method: 'POST',
-    body: { email: 'admin@practicedesk.in', password: 'DeskPass123!' },
+    body: { email: 'admin@learnnearn.in', password: 'DeskPass123!' },
   });
   assert.equal(adminLogin.status, 200);
   const adminToken = adminLogin.data.accessToken;
 
   const edLogin = await reqJson('/auth/login', {
     method: 'POST',
-    body: { email: 'meera.kulkarni@practicedesk.in', password: 'DeskPass123!' },
+    body: { email: 'meera.kulkarni@learnnearn.in', password: 'DeskPass123!' },
   });
   assert.equal(edLogin.status, 200);
   const edToken = edLogin.data.accessToken;

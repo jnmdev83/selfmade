@@ -88,7 +88,7 @@ export function createApp() {
   app.use(publicReadCacheMiddleware());
 
   app.get('/api/v1/health', (_req, res) => {
-    res.status(200).json({ status: 'ok', service: 'selfmade-api' });
+    res.status(200).json({ status: 'ok', service: 'learnnearn-api' });
   });
 
   app.use('/api/v1/auth', authRoutes);

@@ -169,7 +169,7 @@ const HOME_PAGE_SEED = {
   riskSection: {
     title: 'This is education, not investment advice.',
     paragraphs: [
-      'Practice Desk uses simulated money. Simulated results do not reflect real execution, slippage, liquidity or the emotions of trading with real capital.',
+      'LearnNEarn uses simulated money. Simulated results do not reflect real execution, slippage, liquidity or the emotions of trading with real capital.',
       'Trading in securities and derivatives involves a risk of loss. Past replay performance does not predict future results, and nothing here recommends buying, selling or holding any security.',
     ],
   },
@@ -182,8 +182,8 @@ const HOME_PAGE_SEED = {
 };
 
 const SITE_CONFIG_SEED = {
-  brandName: 'Practice Desk',
-  siteTitle: 'Practice Desk — Indian Stock Market Education',
+  brandName: 'LearnNEarn',
+  siteTitle: 'LearnNEarn — Indian Stock Market Education',
   siteDescription:
     'Learn, practise, review, and improve with structured Indian equity trading education. Educational use only; 30-day+ historical market charts.',
   header: {
@@ -248,7 +248,7 @@ const SITE_CONFIG_SEED = {
     ],
     legalText:
       'Educational content only. Paper trading uses simulated funds. Nothing on this site is investment, legal or tax advice. Trading involves risk of loss.',
-    copyrightText: '© Practice Desk',
+    copyrightText: '© LearnNEarn',
   },
   mobileNav: {
     ariaLabel: 'Mobile quick navigation',

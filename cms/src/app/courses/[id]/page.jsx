@@ -1345,7 +1345,7 @@ export default function CourseBuilderDetailPage() {
                           <Check size={14} weight="bold" />
                         </Checkbox.Indicator>
                       </Checkbox.Root>
-                      <span>Official Practice Desk Programme (Admin only)</span>
+                      <span>Official LearnNEarn Programme (Admin only)</span>
                     </label>
                   </div>
                 )}

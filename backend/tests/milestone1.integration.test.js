@@ -46,13 +46,13 @@ test('Milestone 1 end-to-end flow against PostgreSQL', async (t) => {
   });
 
   const uniqueSuffix = Date.now();
-  const studentEmail = `e2e.student.${uniqueSuffix}@practicedesk.in`;
+  const studentEmail = `e2e.student.${uniqueSuffix}@learnnearn.in`;
 
   // 1. Reject underage registration (< 18 years)
   const underage = await reqJson('/auth/register', {
     method: 'POST',
     body: {
-      email: `minor.${uniqueSuffix}@practicedesk.in`,
+      email: `minor.${uniqueSuffix}@learnnearn.in`,
       password: 'DeskPass123!',
       fullName: 'Minor User',
       dateOfBirth: '2012-01-01',
@@ -185,7 +185,7 @@ test('Milestone 1 end-to-end flow against PostgreSQL', async (t) => {
   // 6. Seeded Quality Manager requests changes, student resubmits, QM verifies
   const qmLogin = await reqJson('/auth/login', {
     method: 'POST',
-    body: { email: 'quality@practicedesk.in', password: 'DeskPass123!' },
+    body: { email: 'quality@learnnearn.in', password: 'DeskPass123!' },
   });
   assert.equal(qmLogin.status, 200);
   const qmToken = qmLogin.data.accessToken;

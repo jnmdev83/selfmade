@@ -188,7 +188,7 @@ export function CartProvider({ children }) {
           ratingAvg: course.ratingAvg || 0,
           ratingCount: course.ratingCount || 0,
           isOfficial: Boolean(course.isOfficial),
-          educatorName: course.educator?.fullName || 'Practice Desk Faculty',
+          educatorName: course.educator?.fullName || 'LearnNEarn Faculty',
           lessonCount:
             course.syllabusShape?.lessonCount ||
             (course.modules || []).reduce((acc, m) => acc + (m.lessons?.length || 0), 0),

@@ -1,6 +1,6 @@
 /**
  * Shared fallback mentor previews and deterministic portrait-slot helper for
- * the Practice Desk mentor carousel and educator profile views.
+ * the LearnNEarn mentor carousel and educator profile views.
  */
 
 export const SAMPLE_MENTORS = [
@@ -14,7 +14,7 @@ export const SAMPLE_MENTORS = [
     sebiRegistrationNo: 'INA000019482 (Sample)',
     headline: 'Opening-range liquidity, VWAP structure, and strict daily loss caps',
     biography:
-      'Sample faculty preview demonstrating how Practice Desk displays verified independent educators. Focuses on intraday cash-market risk limits, session discipline, and avoiding overtrading.',
+      'Sample faculty preview demonstrating how LearnNEarn displays verified independent educators. Focuses on intraday cash-market risk limits, session discipline, and avoiding overtrading.',
     teachingExperience:
       'Sample profile slot — independent intraday workshops and post-market chart teardown sessions.',
     specialisations: ['Intraday', 'Price action', 'Risk management'],
@@ -80,7 +80,7 @@ export const SAMPLE_MENTORS = [
     sebiRegistrationNo: 'INA000017811 (Sample)',
     headline: 'Journaling habits, rule adherence scores, and drawdown recovery plans',
     biography:
-      'Sample faculty preview dedicated to the Review and Improve stages of the Practice Desk loop — turning emotional mistakes into measurable process fixes.',
+      'Sample faculty preview dedicated to the Review and Improve stages of the LearnNEarn loop — turning emotional mistakes into measurable process fixes.',
     teachingExperience:
       'Sample profile slot — guided trade-journal audits and behavioural review workshops.',
     specialisations: ['Psychology', 'Journaling', 'Risk management'],

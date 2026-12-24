@@ -31,7 +31,7 @@ const STEPS = [
 ];
 
 /**
- * Public landing page explaining benefits and workflow for hosting live webinars on Practice Desk.
+ * Public landing page explaining benefits and workflow for hosting live webinars on LearnNEarn.
  */
 export default function HostWebinarClient() {
   return (
@@ -51,7 +51,7 @@ export default function HostWebinarClient() {
               </h1>
               <p className={styles.heroSub}>
                 Teach Indian equity structure, price action, risk management, and trade journaling
-                live inside Practice Desk. Get featured on our homepage, engage learners in a
+                live inside LearnNEarn. Get featured on our homepage, engage learners in a
                 browser-based live room, and manage free or paid seats from one Studio dashboard.
               </p>
 

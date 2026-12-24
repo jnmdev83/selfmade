@@ -34,7 +34,7 @@ function assertEducationalContent(text) {
     throw new AppError(
       400,
       'STOCK_TIPS_PROHIBITED',
-      'Live buy/sell stock tips and guaranteed profit claims are strictly prohibited on Practice Desk.'
+      'Live buy/sell stock tips and guaranteed profit claims are strictly prohibited on LearnNEarn.'
     );
   }
 }

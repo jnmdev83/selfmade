@@ -2,7 +2,7 @@
   "name": "selfmade-cms",
   "version": "0.1.0",
   "private": true,
-  "description": "Practice Desk Studio CMS for Mentor Applications, Course Builder, Quality Review, and Admin Governance (plain JS + CSS Modules).",
+  "description": "LearnNEarn Studio CMS for Mentor Applications, Course Builder, Quality Review, and Admin Governance (plain JS + CSS Modules).",
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build",

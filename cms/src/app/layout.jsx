@@ -4,13 +4,13 @@ import { AuthProvider } from '../lib/auth-context';
 import CmsShell from '../components/CmsShell';
 
 export const metadata = {
-  title: 'Practice Desk Studio — Mentor, Quality & Admin CMS',
+  title: 'LearnNEarn Studio — Mentor, Quality & Admin CMS',
   description:
     'Standalone management portal for educator verification, course and lesson authoring, quality review, and platform administration.',
 };
 
 /**
- * Root layout for the standalone Practice Desk Studio CMS app (port 3001).
+ * Root layout for the standalone LearnNEarn Studio CMS app (port 3001).
  */
 export default function RootLayout({ children }) {
   return (

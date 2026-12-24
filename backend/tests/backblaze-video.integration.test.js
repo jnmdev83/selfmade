@@ -48,14 +48,14 @@ test('Backblaze B2 video upload, completion verification, access gating, and Ran
 
   const edLogin = await reqJson('/auth/login', {
     method: 'POST',
-    body: { email: 'meera.kulkarni@practicedesk.in', password: 'DeskPass123!' },
+    body: { email: 'meera.kulkarni@learnnearn.in', password: 'DeskPass123!' },
   });
   assert.equal(edLogin.status, 200);
   const edToken = edLogin.data.accessToken;
 
   const studentLogin = await reqJson('/auth/login', {
     method: 'POST',
-    body: { email: 'student@practicedesk.in', password: 'DeskPass123!' },
+    body: { email: 'student@learnnearn.in', password: 'DeskPass123!' },
   });
   assert.equal(studentLogin.status, 200);
   const studentToken = studentLogin.data.accessToken;

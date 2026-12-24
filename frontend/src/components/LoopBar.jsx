@@ -15,7 +15,7 @@ const API_PATHS_BY_KEY = {
 };
 
 /**
- * Practice Desk study loop bar strictly hydrated from CMS `site:global` (`loopBar`).
+ * LearnNEarn study loop bar strictly hydrated from CMS `site:global` (`loopBar`).
  * Zero hardcoded step labels or subtitles.
  */
 export default function LoopBar({

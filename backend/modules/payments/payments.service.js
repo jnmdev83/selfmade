@@ -317,7 +317,7 @@ export async function handleRazorpayWebhook({ rawBody, signatureHeader, eventIdH
         userId: order.userId,
         type: 'ENROLMENT_CONFIRMED',
         title: `Enrolled in ${order.course.title}`,
-        body: `Your payment (${order.receiptNumber}) is confirmed. Start lesson 1 on your Practice Desk.`,
+        body: `Your payment (${order.receiptNumber}) is confirmed. Start lesson 1 on LearnNEarn.`,
         linkPath: `/learn/${order.course.slug}`,
       },
     });

@@ -1,4 +1,4 @@
-# Practice Desk — Stock Market Education Platform
+# LearnNEarn — Stock Market Education Platform
 
 Plain-JavaScript web platform for practical Indian stock market education around the loop **Learn → Practise → Review → Improve**.
 
@@ -20,7 +20,7 @@ selfmade/
 │       ├── components/
 │       ├── config/
 │       ├── lib/      ← API client & AuthContext
-│       └── styles/   ← CSS Modules (Practice Desk design tokens)
+│       └── styles/   ← CSS Modules (LearnNEarn design tokens)
 └── docs/             ← Architecture + ER diagram, permissions matrix, API spec
 ```
 
