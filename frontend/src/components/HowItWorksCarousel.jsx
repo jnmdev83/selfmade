@@ -1,0 +1,370 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import styles from './HowItWorksCarousel.module.css';
+
+function StepArtwork({ iconKey }) {
+  if (iconKey === 'chart') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 19h18" />
+        <path d="M5 15l4.5-5.5 4 3.5L19 6" />
+        <path d="M15.5 6H19v3.5" />
+      </svg>
+    );
+  }
+  if (iconKey === 'journal') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="4.5" y="3.5" width="15" height="17" rx="2.4" />
+        <path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4.5" />
+      </svg>
+    );
+  }
+  if (iconKey === 'repeat') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" />
+        <path d="M3.5 4v4.5H8" />
+        <path d="M12 7.5V12l3 2" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4.5 5a2 2 0 0 1 2-2h13v16h-13a2 2 0 0 0-2 2z" />
+      <path d="M4.5 19V5" />
+      <path d="M9.5 8h6.5M9.5 12h4" />
+    </svg>
+  );
+}
+
+const ART_THEMES = [
+  styles.themeCrimson,
+  styles.themeAmber,
+  styles.themeSilver,
+  styles.themeOculus,
+];
+
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+/**
+ * Pure 3D curved dark card transform for a signed float offset relative to center (0).
+ * Produces a convex rainbow-crown arch with subtle Y-axis perspective recession and
+ * luminance dimming (matching Daria's Dark Card Carousel without harsh bounce).
+ */
+function applyCardTransform(el, offset, isMobile) {
+  const abs = Math.abs(offset);
+  const sign = offset < 0 ? -1 : 1;
+
+  // Responsive arc coordinates with crisp dark gutters & gentle rainbow-crown bottom edge
+  const step1X = isMobile ? 222 : 292;
+  const step2X = isMobile ? 396 : 538;
+  const step3X = isMobile ? 540 : 748;
+
+  let x = 0;
+  let y = 0;
+  let scale = 1;
+  let rotateY = 0;
+  let brightness = 1;
+  let opacity = 1;
+
+  if (abs <= 1) {
+    x = sign * abs * step1X;
+    y = abs * (isMobile ? 18 : 22);
+    scale = 1 - abs * (isMobile ? 0.16 : 0.14);
+    rotateY = -sign * abs * (isMobile ? 16 : 14);
+    brightness = 1 - abs * 0.1;
+    opacity = 1 - abs * 0.1;
+  } else if (abs <= 2) {
+    const t = abs - 1;
+    x = sign * (step1X + t * (step2X - step1X));
+    y = (isMobile ? 18 : 22) + t * (isMobile ? 24 : 28);
+    scale = (isMobile ? 0.84 : 0.86) - t * (isMobile ? 0.14 : 0.15);
+    rotateY = -sign * ((isMobile ? 16 : 14) + t * 12);
+    brightness = 0.9 - t * 0.12;
+    opacity = isMobile ? Math.max(0, 0.88 - t * 0.78) : 0.9 - t * 0.24;
+  } else {
+    const t = Math.min(1, abs - 2);
+    x = sign * (step2X + t * (step3X - step2X));
+    y = (isMobile ? 42 : 50) + t * 34;
+    scale = 0.71 - t * 0.12;
+    rotateY = -sign * (26 + t * 8);
+    brightness = Math.max(0.68, 0.78 - t * 0.1);
+    opacity = Math.max(0, (isMobile ? 0.1 : 0.66) - t * 0.9);
+  }
+
+  const zIndex = Math.max(1, 20 - Math.round(abs * 5));
+  const detailOpacity = Math.max(0, 1 - abs * 1.35);
+  const pointerEvents = opacity < 0.15 ? 'none' : 'auto';
+
+  el.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotateY(${rotateY.toFixed(2)}deg)`;
+  el.style.filter = `brightness(${brightness.toFixed(3)})`;
+  el.style.opacity = opacity.toFixed(3);
+  el.style.zIndex = String(zIndex);
+  el.style.pointerEvents = pointerEvents;
+  el.style.setProperty('--detail-alpha', detailOpacity.toFixed(3));
+}
+
+/**
+ * 5-card 3D curved Dark Card Carousel strictly hydrated from CMS `page:home` `howItWorks`.
+ * Zero hardcoded copy; supports grab/drag, click-to-center, and keyboard Left/Right arrows.
+ */
+export default function HowItWorksCarousel({ section }) {
+  const steps = useMemo(() => (Array.isArray(section?.steps) ? section.steps : []), [section]);
+  const total = steps.length;
+
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const stageRef = useRef(null);
+  const cardRefs = useRef(new Map());
+  const posRef = useRef(0);
+  const animRafRef = useRef(null);
+  const dragRef = useRef(null);
+  const draggedRef = useRef(false);
+  const isMobileRef = useRef(false);
+
+  // Render a circular virtual ring of 7 slots centered on the current rounded position
+  // so dragging or clicking across wrap boundaries glides smoothly with zero pops.
+  const [windowCenter, setWindowCenter] = useState(0);
+
+  const visibleSlots = useMemo(() => {
+    if (total === 0) return [];
+    const list = [];
+    const radius = total <= 1 ? 0 : 3;
+    for (let rel = -radius; rel <= radius; rel += 1) {
+      const virtualIdx = windowCenter + rel;
+      const stepIdx = ((virtualIdx % total) + total) % total;
+      list.push({ virtualIdx, stepIdx, step: steps[stepIdx] });
+    }
+    return list;
+  }, [steps, total, windowCenter]);
+
+  const paintAll = useCallback((pos) => {
+    posRef.current = pos;
+    const isMob = isMobileRef.current;
+    for (const [vIdxStr, el] of cardRefs.current.entries()) {
+      if (!el) continue;
+      applyCardTransform(el, Number(vIdxStr) - pos, isMob);
+    }
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px)');
+    const sync = () => {
+      isMobileRef.current = mq.matches;
+      paintAll(posRef.current);
+    };
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, [paintAll]);
+
+  useEffect(() => {
+    paintAll(posRef.current);
+  }, [visibleSlots, paintAll]);
+
+  const stopAnim = useCallback(() => {
+    if (animRafRef.current) {
+      cancelAnimationFrame(animRafRef.current);
+      animRafRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => stopAnim(), [stopAnim]);
+
+  const animateTo = useCallback(
+    (targetPos) => {
+      if (total <= 1) return;
+      stopAnim();
+      const startPos = posRef.current;
+      const rounded = Math.round(targetPos);
+      const nextLogical = ((rounded % total) + total) % total;
+      setActiveIdx(nextLogical);
+
+      const reduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (reduced || Math.abs(targetPos - startPos) < 0.001) {
+        setWindowCenter(rounded);
+        paintAll(rounded);
+        return;
+      }
+
+      const distance = Math.abs(targetPos - startPos);
+      const duration = Math.min(720, Math.max(420, 480 * Math.sqrt(distance)));
+      const startedAt = performance.now();
+
+      const frame = (now) => {
+        const elapsed = now - startedAt;
+        const progress = Math.min(1, elapsed / duration);
+        const eased = easeOutCubic(progress);
+        paintAll(startPos + (targetPos - startPos) * eased);
+
+        if (progress < 1) {
+          animRafRef.current = requestAnimationFrame(frame);
+        } else {
+          animRafRef.current = null;
+          setWindowCenter(rounded);
+          paintAll(rounded);
+        }
+      };
+
+      animRafRef.current = requestAnimationFrame(frame);
+    },
+    [paintAll, stopAnim, total]
+  );
+
+  function handlePointerDown(e) {
+    if (total <= 1) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    stopAnim();
+    dragRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      startPos: posRef.current,
+      locked: false,
+      pointerId: e.pointerId,
+    };
+    draggedRef.current = false;
+  }
+
+  function handlePointerMove(e) {
+    const drag = dragRef.current;
+    if (!drag) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+
+    if (!drag.locked) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+        dragRef.current = null;
+        return;
+      }
+      if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+        drag.locked = true;
+        draggedRef.current = true;
+        setIsDragging(true);
+        try {
+          stageRef.current?.setPointerCapture(drag.pointerId);
+        } catch {
+          // Ignore pointer capture restrictions cleanly.
+        }
+      } else {
+        return;
+      }
+    }
+
+    const stride = isMobileRef.current ? 210 : 270;
+    const nextPos = drag.startPos + -dx / stride;
+    paintAll(nextPos);
+  }
+
+  function handlePointerEnd(e) {
+    const drag = dragRef.current;
+    if (!drag) return;
+    dragRef.current = null;
+    setIsDragging(false);
+
+    if (!drag.locked) return;
+    const dx = e.clientX - drag.startX;
+    let target = Math.round(posRef.current);
+    if (Math.abs(dx) > 38 && Math.abs(posRef.current - drag.startPos) < 0.5) {
+      target = Math.round(drag.startPos) + (dx < 0 ? 1 : -1);
+    }
+    animateTo(target);
+    setTimeout(() => {
+      draggedRef.current = false;
+    }, 60);
+  }
+
+  function handleKeyDown(e) {
+    if (total <= 1) return;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      animateTo(Math.round(posRef.current) + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      animateTo(Math.round(posRef.current) - 1);
+    }
+  }
+
+  if (!section || total === 0) return null;
+
+  const activeStep = steps[activeIdx] || steps[0];
+
+  return (
+    <section id="how" className={styles.section} aria-labelledby="how-it-works-heading">
+      <div className={styles.headWrap}>
+        <div className={styles.eyebrow}>{section.eyebrow}</div>
+        <h2 id="how-it-works-heading" className={styles.heading}>
+          {section.heading}
+        </h2>
+      </div>
+
+      <p className={styles.srOnly} aria-live="polite">
+        {activeStep ? `${activeStep.number} ${activeStep.title}: ${activeStep.description}` : ''}
+      </p>
+
+      <div
+        ref={stageRef}
+        className={`${styles.stage} ${isDragging ? styles.stageDragging : ''}`}
+        tabIndex={0}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={section.carouselLabel}
+        onKeyDown={handleKeyDown}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+      >
+        <div className={styles.perspective}>
+          {visibleSlots.map(({ virtualIdx, stepIdx, step }) => {
+            const themeClass = ART_THEMES[stepIdx % ART_THEMES.length];
+            const isCenter = virtualIdx === Math.round(posRef.current);
+
+            return (
+              <button
+                key={virtualIdx}
+                type="button"
+                ref={(node) => {
+                  if (node) cardRefs.current.set(String(virtualIdx), node);
+                  else cardRefs.current.delete(String(virtualIdx));
+                }}
+                className={`${styles.card} ${themeClass}`}
+                tabIndex={isCenter ? 0 : -1}
+                aria-label={`${step.number} ${step.title}. ${step.description}`}
+                onClick={(e) => {
+                  if (draggedRef.current) {
+                    e.preventDefault();
+                    return;
+                  }
+                  e.currentTarget.blur();
+                  if (Math.round(posRef.current) !== virtualIdx) {
+                    animateTo(virtualIdx);
+                  }
+                }}
+              >
+                <span className={styles.artOrb} aria-hidden="true" />
+                <span className={styles.artIcon} aria-hidden="true">
+                  <StepArtwork iconKey={step.iconKey} />
+                </span>
+                <span className={styles.scrim} aria-hidden="true" />
+
+                <span className={styles.caption}>
+                  <span className={styles.metaLine}>{step.number}</span>
+                  <span className={styles.titleLine}>{step.title}</span>
+                  <span className={styles.descLine}>{step.description}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
