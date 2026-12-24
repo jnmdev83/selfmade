@@ -5,7 +5,6 @@ import Link from 'next/link';
 import '@livekit/components-styles';
 import {
   LiveKitRoom,
-  RoomAudioRenderer,
   VideoTrack,
   isTrackReference,
   useAudioPlayback,
@@ -17,7 +16,7 @@ import {
   useRoomContext,
   useTracks,
 } from '@livekit/components-react';
-import { ConnectionState, Track } from 'livekit-client';
+import { ConnectionState, RoomEvent, Track } from 'livekit-client';
 import {
   ArrowLeft,
   Broadcast,
@@ -100,6 +99,195 @@ function loadRazorpayScript() {
 }
 
 /**
+ * Direct LiveKit audio renderer replacing `<RoomAudioRenderer />`.
+ * Avoids `display: none` throttling, enforces `setSubscribed(true)` on every remote
+ * audio publication, retries `el.play()` on user gesture / unmute, and reports live
+ * audio status (subscribed count, unmuted speakers, autoplay block) back to the UI.
+ */
+function LiveAudioEngine({ speakerMuted, unlockSignal, onStatus }) {
+  const room = useRoomContext();
+  const containerRef = useRef(null);
+  const attachedRef = useRef(new Map());
+
+  const retryPlayback = useCallback(() => {
+    if (!room) return;
+    room.startAudio().catch(() => {});
+    for (const { el, track } of attachedRef.current.values()) {
+      el.muted = speakerMuted;
+      el.volume = speakerMuted ? 0 : 1;
+      track.setVolume(speakerMuted ? 0 : 1);
+      if (!speakerMuted) {
+        const p = el.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {});
+        }
+      }
+    }
+  }, [room, speakerMuted]);
+
+  useEffect(() => {
+    if (unlockSignal > 0) {
+      retryPlayback();
+    }
+  }, [unlockSignal, retryPlayback]);
+
+  useEffect(() => {
+    if (!room || !containerRef.current) return undefined;
+    const container = containerRef.current;
+    let disposed = false;
+
+    const syncTracks = () => {
+      if (disposed) return;
+      const activeSids = new Set();
+      let remoteAudioCount = 0;
+      let unmutedRemoteCount = 0;
+      let blocked = !room.canPlaybackAudio;
+
+      for (const participant of room.remoteParticipants.values()) {
+        for (const pub of participant.audioTrackPublications.values()) {
+          if (pub.kind !== Track.Kind.Audio) continue;
+          if (!pub.isSubscribed && typeof pub.setSubscribed === 'function') {
+            try {
+              pub.setSubscribed(true);
+            } catch {
+              // Ignore subscription permission errors cleanly.
+            }
+          }
+          const track = pub.track;
+          if (!track || !pub.isSubscribed) continue;
+
+          remoteAudioCount += 1;
+          if (!pub.isMuted) unmutedRemoteCount += 1;
+          const sid = pub.trackSid || track.sid || `${participant.identity}-${pub.source}`;
+          activeSids.add(sid);
+
+          let entry = attachedRef.current.get(sid);
+          if (!entry || entry.track !== track) {
+            if (entry) {
+              try {
+                entry.track.detach(entry.el);
+              } catch {
+                // Ignore detach cleanup errors cleanly.
+              }
+              entry.el.remove();
+            }
+            const el = document.createElement('audio');
+            el.autoplay = true;
+            el.playsInline = true;
+            el.setAttribute('playsinline', '');
+            el.setAttribute('data-participant', participant.identity);
+            el.muted = speakerMuted;
+            el.volume = speakerMuted ? 0 : 1;
+            container.appendChild(el);
+            track.attach(el);
+            track.setVolume(speakerMuted ? 0 : 1);
+            entry = { el, track };
+            attachedRef.current.set(sid, entry);
+          } else {
+            entry.el.muted = speakerMuted;
+            entry.el.volume = speakerMuted ? 0 : 1;
+            entry.track.setVolume(speakerMuted ? 0 : 1);
+          }
+
+          if (!speakerMuted && entry.el.paused) {
+            const playPromise = entry.el.play();
+            if (playPromise && typeof playPromise.then === 'function') {
+              playPromise
+                .then(() => {
+                  if (!disposed) {
+                    onStatus?.({
+                      remoteAudioCount,
+                      unmutedRemoteCount,
+                      autoplayBlocked: !room.canPlaybackAudio,
+                    });
+                  }
+                })
+                .catch(() => {
+                  blocked = true;
+                  if (!disposed) {
+                    onStatus?.({
+                      remoteAudioCount,
+                      unmutedRemoteCount,
+                      autoplayBlocked: true,
+                    });
+                  }
+                });
+            }
+          }
+        }
+      }
+
+      for (const [sid, entry] of attachedRef.current.entries()) {
+        if (!activeSids.has(sid)) {
+          try {
+            entry.track.detach(entry.el);
+          } catch {
+            // Ignore detach cleanup errors cleanly.
+          }
+          entry.el.remove();
+          attachedRef.current.delete(sid);
+        }
+      }
+
+      onStatus?.({
+        remoteAudioCount,
+        unmutedRemoteCount,
+        autoplayBlocked: blocked,
+      });
+    };
+
+    const events = [
+      RoomEvent.Connected,
+      RoomEvent.Reconnected,
+      RoomEvent.ConnectionStateChanged,
+      RoomEvent.ParticipantConnected,
+      RoomEvent.ParticipantDisconnected,
+      RoomEvent.TrackPublished,
+      RoomEvent.TrackUnpublished,
+      RoomEvent.TrackSubscribed,
+      RoomEvent.TrackUnsubscribed,
+      RoomEvent.TrackSubscriptionStatusChanged,
+      RoomEvent.TrackMuted,
+      RoomEvent.TrackUnmuted,
+      RoomEvent.AudioPlaybackStatusChanged,
+    ];
+    events.forEach((ev) => room.on(ev, syncTracks));
+    syncTracks();
+
+    return () => {
+      disposed = true;
+      events.forEach((ev) => room.off(ev, syncTracks));
+      for (const entry of attachedRef.current.values()) {
+        try {
+          entry.track.detach(entry.el);
+        } catch {
+          // Ignore detach cleanup errors cleanly.
+        }
+        entry.el.remove();
+      }
+      attachedRef.current.clear();
+    };
+  }, [room, speakerMuted, onStatus]);
+
+  return (
+    <div
+      ref={containerRef}
+      aria-hidden="true"
+      style={{
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        width: 0,
+        height: 0,
+        opacity: 0,
+        overflow: 'hidden',
+        pointerEvents: 'none',
+      }}
+    />
+  );
+}
+
+/**
  * Full-screen Zoom-style interior rendered inside `<LiveKitRoom>`.
  */
 function ZoomWebinarInterior({
@@ -132,6 +320,12 @@ function ZoomWebinarInterior({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [mediaError, setMediaError] = useState(initialDeviceError);
+  const [audioStatus, setAudioStatus] = useState({
+    remoteAudioCount: 0,
+    unmutedRemoteCount: 0,
+    autoplayBlocked: false,
+  });
+  const [audioUnlockTick, setAudioUnlockTick] = useState(0);
 
   const rootRef = useRef(null);
   const chatEndRef = useRef(null);
@@ -179,12 +373,19 @@ function ZoomWebinarInterior({
     })();
   }, [connectionState, localParticipant, initialMicOn, initialVideoOn]);
 
-  // Also attempt to unlock audio playback whenever a connected user interacts anywhere in the room.
+  // Attempt to unlock audio playback whenever a connected user interacts anywhere in the room.
   const ensureAudioPlayback = useCallback(() => {
-    if (!canPlayAudio) {
+    if (!canPlayAudio || audioStatus.autoplayBlocked) {
       startAudio().catch(() => {});
+      setAudioUnlockTick((n) => n + 1);
     }
-  }, [canPlayAudio, startAudio]);
+  }, [canPlayAudio, audioStatus.autoplayBlocked, startAudio]);
+
+  const handleManualUnlockAudio = useCallback(() => {
+    setSpeakerMuted(false);
+    startAudio().catch(() => {});
+    setAudioUnlockTick((n) => n + 1);
+  }, [startAudio]);
 
   // Track elapsed time since entering the live room
   useEffect(() => {
@@ -291,7 +492,24 @@ function ZoomWebinarInterior({
   const toggleMic = async () => {
     setMediaError('');
     try {
-      await localParticipant?.setMicrophoneEnabled(!isMicrophoneEnabled);
+      const nextEnabled = !isMicrophoneEnabled;
+      const pub = await localParticipant?.setMicrophoneEnabled(
+        nextEnabled,
+        nextEnabled
+          ? {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true,
+            }
+          : undefined
+      );
+      if (nextEnabled) {
+        const trackState = pub?.track?.mediaStreamTrack?.readyState;
+        if (trackState === 'ended') {
+          setMediaError('Microphone stream ended. Check your headset or OS microphone settings.');
+        }
+      }
+      setAudioUnlockTick((n) => n + 1);
     } catch (err) {
       setMediaError(err?.message || 'Could not access microphone.');
     }
@@ -400,7 +618,11 @@ function ZoomWebinarInterior({
 
   return (
     <div ref={rootRef} className={styles.lkRoot} onClickCapture={ensureAudioPlayback}>
-      <RoomAudioRenderer volume={speakerMuted ? 0 : 1} muted={speakerMuted} />
+      <LiveAudioEngine
+        speakerMuted={speakerMuted}
+        unlockSignal={audioUnlockTick}
+        onStatus={setAudioStatus}
+      />
 
       {/* Top Zoom Header */}
       <header className={styles.zoomHeader}>
@@ -424,6 +646,12 @@ function ZoomWebinarInterior({
             <span className={styles.connDot} aria-hidden="true" />
             {isConnected ? 'Connected' : String(connectionState)}
           </span>
+          {isConnected && audioStatus.unmutedRemoteCount > 0 && !speakerMuted && (
+            <span className={styles.connChip} title="Receiving live remote audio stream(s)">
+              <SpeakerHigh size={13} aria-hidden="true" />
+              <span>{audioStatus.unmutedRemoteCount} live</span>
+            </span>
+          )}
           <span className={styles.zoomNotice}>30d+ historical charts · Education only</span>
           <button
             type="button"
@@ -440,10 +668,10 @@ function ZoomWebinarInterior({
       {/* Main Stage + Right Panel */}
       <div className={styles.zoomWorkspace}>
         <section className={styles.stageColumn} aria-label="Live webinar stage">
-          {!canPlayAudio && (
+          {(!canPlayAudio || audioStatus.autoplayBlocked) && (
             <button
               type="button"
-              onClick={() => startAudio().catch(() => {})}
+              onClick={handleManualUnlockAudio}
               className={styles.enableAudioBanner}
             >
               <SpeakerHigh size={16} weight="fill" aria-hidden="true" />
@@ -738,6 +966,8 @@ function ZoomWebinarInterior({
 
                 <form className={styles.chatComposer} onSubmit={handleSendChat}>
                   <input
+                    id="webinar-chat-input"
+                    name="message"
                     type="text"
                     className={styles.chatInput}
                     value={draft}
@@ -847,7 +1077,14 @@ function ZoomWebinarInterior({
           <button
             type="button"
             className={`${styles.dockBtn} ${speakerMuted ? styles.dockBtnMuted : ''}`}
-            onClick={() => setSpeakerMuted((v) => !v)}
+            onClick={() => {
+              const next = !speakerMuted;
+              setSpeakerMuted(next);
+              if (!next) {
+                startAudio().catch(() => {});
+                setAudioUnlockTick((n) => n + 1);
+              }
+            }}
             title={speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
           >
             {speakerMuted ? <SpeakerSlash size={19} /> : <SpeakerHigh size={19} />}
@@ -1245,6 +1482,19 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
     roomSession?.configured && roomSession?.token && roomSession?.serverUrl
   );
 
+  const livekitOptions = useMemo(
+    () => ({
+      adaptiveStream: true,
+      dynacast: true,
+      audioCaptureDefaults: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      },
+    }),
+    []
+  );
+
   // Full-screen Zoom live room
   if (isInLiveRoom) {
     return (
@@ -1255,15 +1505,7 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
           connect={true}
           video={false}
           audio={false}
-          options={{
-            adaptiveStream: true,
-            dynacast: true,
-            audioCaptureDefaults: {
-              echoCancellation: true,
-              noiseSuppression: true,
-              autoGainControl: true,
-            },
-          }}
+          options={livekitOptions}
           onMediaDeviceFailure={(failure, kind) => {
             setDeviceError(
               `Could not start ${kind || 'media device'} (${failure}). Check browser mic/camera permissions.`
@@ -1384,12 +1626,13 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
               <p className={styles.desc}>{webinar.description}</p>
 
               <div className={styles.metaList}>
-                <span className={styles.metaChip}>
+                <span className={styles.metaChip} suppressHydrationWarning>
                   <CalendarBlank size={16} color="var(--color-primary)" aria-hidden="true" />
                   {new Date(webinar.startsAt).toLocaleString('en-IN', {
+                    timeZone: 'Asia/Kolkata',
                     dateStyle: 'medium',
                     timeStyle: 'short',
-                  })}
+                  })} IST
                 </span>
                 <span className={styles.metaChip}>
                   <Clock size={16} color="var(--color-primary)" aria-hidden="true" />
@@ -1529,7 +1772,7 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
                       ) : (
                         <VideoCameraSlash size={16} aria-hidden="true" />
                       )}
-                      <span>{effectiveJoinVideoOn ? 'Video On' : 'Hide Video'}</span>
+                      <span>{effectiveJoinVideoOn ? 'Video On' : 'Video Off'}</span>
                     </button>
                   </div>
                   <button type="submit" disabled={joining} className={styles.primaryBtn}>
