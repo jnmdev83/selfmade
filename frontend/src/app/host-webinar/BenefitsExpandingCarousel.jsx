@@ -90,7 +90,7 @@ export default function BenefitsExpandingCarousel({ studioHref }) {
   const posRef = useRef(total);
   const animRafRef = useRef(null);
   const dragRef = useRef(null);
-  const draggedRef = useRef(false);
+  const draggedUntilRef = useRef(0);
 
   const slots = useMemo(() => {
     const list = [];
@@ -184,32 +184,42 @@ export default function BenefitsExpandingCarousel({ studioHref }) {
 
   function handlePointerDown(e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (dragRef.current) return;
     stopAnimation();
+    const now = performance.now();
     dragRef.current = {
       startX: e.clientX,
       startY: e.clientY,
+      lastX: e.clientX,
+      prevX: e.clientX,
+      lastTime: now,
+      prevTime: now,
       startPos: posRef.current,
       stride: getSlotStridePx(),
       lockedHorizontal: false,
       pointerId: e.pointerId,
+      pointerType: e.pointerType,
     };
-    draggedRef.current = false;
   }
 
   function handlePointerMove(e) {
     const drag = dragRef.current;
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.pointerId) return;
     const dx = e.clientX - drag.startX;
     const dy = e.clientY - drag.startY;
+    const now = performance.now();
 
     if (!drag.lockedHorizontal) {
-      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+      const lockPx = drag.pointerType === 'touch' ? 12 : 8;
+      if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) {
         dragRef.current = null;
+        if (Math.abs(posRef.current - Math.round(posRef.current)) > 0.01) {
+          animateToSlot(Math.round(posRef.current));
+        }
         return;
       }
-      if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+      if (Math.abs(dx) > lockPx && Math.abs(dx) > Math.abs(dy)) {
         drag.lockedHorizontal = true;
-        draggedRef.current = true;
         setIsDragging(true);
         try {
           viewportRef.current?.setPointerCapture(drag.pointerId);
@@ -221,6 +231,11 @@ export default function BenefitsExpandingCarousel({ studioHref }) {
       }
     }
 
+    drag.prevX = drag.lastX;
+    drag.prevTime = drag.lastTime;
+    drag.lastX = e.clientX;
+    drag.lastTime = now;
+
     let nextPos = drag.startPos + -dx / Math.max(180, drag.stride);
     if (nextPos < 0.5) nextPos += total;
     if (nextPos > total * 2.5) nextPos -= total;
@@ -229,24 +244,32 @@ export default function BenefitsExpandingCarousel({ studioHref }) {
 
   function handlePointerEnd(e) {
     const drag = dragRef.current;
-    if (!drag) return;
+    if (!drag || (e?.pointerId !== undefined && e.pointerId !== drag.pointerId)) return;
     dragRef.current = null;
     setIsDragging(false);
 
-    if (!drag.lockedHorizontal) return;
+    if (!drag.lockedHorizontal) {
+      if (Math.abs(posRef.current - Math.round(posRef.current)) > 0.01) {
+        animateToSlot(Math.round(posRef.current));
+      }
+      return;
+    }
 
-    const dx = e.clientX - drag.startX;
+    const finalX = e?.type === 'pointercancel' ? drag.lastX : (e?.clientX ?? drag.lastX);
+    const dx = finalX - drag.startX;
+    const dt = Math.max(16, drag.lastTime - drag.prevTime);
+    const vx = (drag.lastX - drag.prevX) / dt;
     const deltaSlots = posRef.current - drag.startPos;
-    let targetSlot = Math.round(posRef.current);
 
-    if (Math.abs(dx) > 42 && Math.abs(deltaSlots) < 0.5) {
+    let targetSlot = Math.round(posRef.current);
+    const isFlick = Math.abs(vx) > 0.35 && Math.abs(dx) > 18;
+    const isShortSwipe = Math.abs(dx) > 28 && Math.abs(deltaSlots) < 0.5;
+    if (isFlick || isShortSwipe) {
       targetSlot = Math.round(drag.startPos) + (dx < 0 ? 1 : -1);
     }
 
+    draggedUntilRef.current = Date.now() + 260;
     animateToSlot(targetSlot);
-    setTimeout(() => {
-      draggedRef.current = false;
-    }, 60);
   }
 
   function handleKeyDown(e) {
@@ -318,6 +341,7 @@ export default function BenefitsExpandingCarousel({ studioHref }) {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
+        onLostPointerCapture={handlePointerEnd}
       >
         <div
           ref={trackRef}
@@ -356,7 +380,7 @@ export default function BenefitsExpandingCarousel({ studioHref }) {
                     aria-hidden={isActive && !isClone}
                     aria-label={`Explore ${item.title}`}
                     onClick={(e) => {
-                      if (draggedRef.current) {
+                      if (Date.now() < draggedUntilRef.current) {
                         e.preventDefault();
                         return;
                       }
@@ -383,7 +407,7 @@ export default function BenefitsExpandingCarousel({ studioHref }) {
                           className={styles.glassCta}
                           tabIndex={!isClone && isActive ? 0 : -1}
                           onClick={(e) => {
-                            if (draggedRef.current) {
+                            if (Date.now() < draggedUntilRef.current) {
                               e.preventDefault();
                             }
                           }}

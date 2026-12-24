@@ -197,6 +197,7 @@ const SITE_CONFIG_SEED = {
       { label: 'Programmes', href: '/programmes', matchPrefix: '/programmes' },
       { label: 'How it works', href: '/#how', sectionId: 'how' },
       { label: 'Mentors', href: '/educators', matchPrefix: '/educators' },
+      { label: 'About us', href: '/about', matchPrefix: '/about' },
       {
         label: 'My Learning',
         href: '/my-learning',
@@ -221,6 +222,7 @@ const SITE_CONFIG_SEED = {
           { label: 'How it works', href: '/#how', authVisibility: 'all' },
           { label: "Who it's for", href: '/#who', authVisibility: 'all' },
           { label: 'FAQ', href: '/#faq', authVisibility: 'all' },
+          { label: 'About us', href: '/about', authVisibility: 'all' },
         ],
       },
       {
