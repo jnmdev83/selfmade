@@ -1,11 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
+  ArrowDown,
   ArrowSquareOut,
+  ArrowUp,
   Broadcast,
   Copy,
   Plus,
@@ -53,6 +55,7 @@ export default function StudioWebinarsPage() {
   const [launchingId, setLaunchingId] = useState('');
   const [notice, setNotice] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [scheduleSort, setScheduleSort] = useState('desc');
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -88,7 +91,20 @@ export default function StudioWebinarsPage() {
 
   const isAdmin = roles.includes('ADMIN');
 
-  const webinarsPg = usePagination(webinars, { initialPageSize: 10 });
+  const sortedWebinars = useMemo(() => {
+    const list = [...webinars];
+    list.sort((a, b) => {
+      const aTime = new Date(a.startsAt).getTime() || 0;
+      const bTime = new Date(b.startsAt).getTime() || 0;
+      return scheduleSort === 'asc' ? aTime - bTime : bTime - aTime;
+    });
+    return list;
+  }, [webinars, scheduleSort]);
+
+  const webinarsPg = usePagination(sortedWebinars, {
+    initialPageSize: 10,
+    resetKey: scheduleSort,
+  });
 
   const loadWebinars = useCallback(async () => {
     setFetching(true);
@@ -378,8 +394,33 @@ export default function StudioWebinarsPage() {
         </div>
       )}
       {notice && (
-        <div className={cms.successBox} role="status">
-          {notice}
+        <div
+          className={cms.noticeBox}
+          role="status"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+          }}
+        >
+          <span>{notice}</span>
+          <button
+            type="button"
+            onClick={() => setNotice('')}
+            aria-label="Dismiss notice"
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: 'inherit',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              padding: '2px',
+              flexShrink: 0,
+            }}
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
         </div>
       )}
 
@@ -398,7 +439,42 @@ export default function StudioWebinarsPage() {
               <thead>
                 <tr>
                   <th>Webinar</th>
-                  <th>Schedule</th>
+                  <th
+                    aria-sort={scheduleSort === 'asc' ? 'ascending' : 'descending'}
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setScheduleSort((prev) => (prev === 'asc' ? 'desc' : 'asc'))
+                      }
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                        background: 'transparent',
+                        border: 'none',
+                        padding: 0,
+                        font: 'inherit',
+                        fontWeight: 'inherit',
+                        textTransform: 'inherit',
+                        letterSpacing: 'inherit',
+                        color: 'var(--color-primary)',
+                        cursor: 'pointer',
+                      }}
+                      title={
+                        scheduleSort === 'asc'
+                          ? 'Sorted oldest to newest — click for newest first'
+                          : 'Sorted newest to oldest — click for oldest first'
+                      }
+                    >
+                      <span>Schedule</span>
+                      {scheduleSort === 'asc' ? (
+                        <ArrowUp size={13} weight="bold" aria-hidden="true" />
+                      ) : (
+                        <ArrowDown size={13} weight="bold" aria-hidden="true" />
+                      )}
+                    </button>
+                  </th>
                   <th>Access</th>
                   <th>Status</th>
                   <th>Registered</th>
