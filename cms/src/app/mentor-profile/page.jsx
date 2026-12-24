@@ -223,10 +223,10 @@ export default function MentorProfilePage() {
               Create a new mentor account or sign in to submit and edit your verified mentor profile.
             </p>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              <Link href="/?tab=signup&next=%2Fmentor-profile" className={`${cms.btn} ${cms.btnPrimary}`}>
+              <Link href="/?tab=signup" className={`${cms.btn} ${cms.btnPrimary}`}>
                 New Mentor Sign up
               </Link>
-              <Link href="/?next=%2Fmentor-profile" className={`${cms.btn} ${cms.btnSecondary}`}>
+              <Link href="/" className={`${cms.btn} ${cms.btnSecondary}`}>
                 Sign in to Studio
               </Link>
             </div>

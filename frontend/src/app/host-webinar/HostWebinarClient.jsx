@@ -105,7 +105,7 @@ export default function HostWebinarClient() {
                   <ArrowRight size={15} weight="bold" aria-hidden="true" />
                 </a>
                 <a
-                  href={`${CMS_WEB_URL}/?tab=signup&next=%2Fmentor-profile`}
+                  href={`${CMS_WEB_URL}/?tab=signup`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.secondaryCta}

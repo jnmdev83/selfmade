@@ -172,9 +172,8 @@ export default function UpcomingWebinarsStrip({ initialWebinars = [] }) {
                       <span className={styles.topicBadge}>{w.topicTag || 'LIVE'}</span>
                     )}
                     <span
-                      className={`${styles.priceBadge} ${
-                        w.isFree ? styles.priceFree : styles.pricePaid
-                      }`}
+                      className={`${styles.priceBadge} ${w.isFree ? styles.priceFree : styles.pricePaid
+                        }`}
                     >
                       {w.isFree ? 'FREE' : `₹${Number(w.priceInr).toLocaleString('en-IN')}`}
                     </span>

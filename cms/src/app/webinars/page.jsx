@@ -109,7 +109,7 @@ export default function StudioWebinarsPage() {
     } else if (!loading) {
       setFetching(false);
       if (!user) {
-        router.replace('/?next=%2Fwebinars');
+        router.replace('/');
       }
     }
   }, [user, isAuthor, loading, loadWebinars, router]);

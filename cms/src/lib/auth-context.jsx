@@ -23,6 +23,24 @@ const AuthContext = createContext({
  * Studio authentication provider using Supabase Auth (when configured) bridged
  * to PostgreSQL Prisma RBAC, or legacy rotating HttpOnly refresh cookies.
  */
+// Lightweight non-sensitive UI hint cookie (never stores tokens or secrets) so CMS
+// middleware can redirect signed-out visitors to `/` before rendering the sidebar skeleton.
+function clearNextCookie() {
+  if (typeof document === 'undefined') return;
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `pd_cms_next=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+}
+
+function setSessionHintCookie(active) {
+  if (typeof document === 'undefined') return;
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  if (active) {
+    document.cookie = `pd_cms_has_session=1; Path=/; Max-Age=2592000; SameSite=Lax${secure}`;
+  } else {
+    document.cookie = `pd_cms_has_session=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+  }
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -31,15 +49,18 @@ export function AuthProvider({ children }) {
   const refreshMe = useCallback(async ({ throwOnError = false } = {}) => {
     try {
       const data = await apiRequest('/users/me', { fresh: true });
+      setSessionHintCookie(true);
       setUser(data.user);
       setNeedsProfileCompletion(false);
       return data.user;
     } catch (err) {
       if (isSupabaseConfigured() && err?.code === 'PROFILE_NOT_SYNCED') {
+        setSessionHintCookie(false);
         setUser(null);
         setNeedsProfileCompletion(true);
         return null;
       }
+      setSessionHintCookie(false);
       setUser(null);
       setNeedsProfileCompletion(false);
       if (throwOnError) throw err;
@@ -54,10 +75,13 @@ export function AuthProvider({ children }) {
       const refreshed = await refreshAccessToken();
       if (active && refreshed?.accessToken) {
         if (refreshed.user) {
+          setSessionHintCookie(true);
           setUser(refreshed.user);
         } else {
           await refreshMe();
         }
+      } else if (active) {
+        setSessionHintCookie(false);
       }
       if (active) {
         setLoading(false);
@@ -73,6 +97,8 @@ export function AuthProvider({ children }) {
         const { data } = supabase.auth.onAuthStateChange((event, session) => {
           if (!active) return;
           if (event === 'SIGNED_OUT') {
+            setSessionHintCookie(false);
+            clearNextCookie();
             setAccessToken(null);
             clearUserApiCache();
             setUser(null);
@@ -121,6 +147,7 @@ export function AuthProvider({ children }) {
       });
       setAccessToken(data.accessToken);
       if (data.user) {
+        setSessionHintCookie(true);
         setUser(data.user);
         return data.user;
       }
@@ -142,6 +169,8 @@ export function AuthProvider({ children }) {
         });
       }
     } finally {
+      setSessionHintCookie(false);
+      clearNextCookie();
       setAccessToken(null);
       clearUserApiCache();
       setUser(null);

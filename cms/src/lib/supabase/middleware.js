@@ -21,13 +21,40 @@ function isProtectedPath(pathname) {
   );
 }
 
+function redirectToCleanLogin(request, pathname, search, existingResponse = null) {
+  const loginUrl = request.nextUrl.clone();
+  loginUrl.pathname = '/';
+  loginUrl.search = '';
+
+  const redirectResponse = NextResponse.redirect(loginUrl);
+  if (existingResponse) {
+    existingResponse.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie);
+    });
+  }
+  redirectResponse.cookies.set('pd_cms_next', `${pathname}${search}`, {
+    path: '/',
+    maxAge: 600,
+    sameSite: 'lax',
+    secure: request.nextUrl.protocol === 'https:',
+  });
+  return redirectResponse;
+}
+
 /**
  * Refreshes Supabase Auth session cookies for Studio CMS and protects staff routes.
- * `/` remains public so unauthenticated users see the Studio sign-in screen.
+ * `/` remains public so unauthenticated users see the Studio sign-in screen without
+ * ugly URL-encoded `?next=%2F...` parameters in the address bar.
  * @param {import('next/server').NextRequest} request
  */
 export async function updateSession(request) {
+  const { pathname, search } = request.nextUrl;
+
   if (!isSupabaseConfigured()) {
+    const hasSessionHint = request.cookies.get('pd_cms_has_session')?.value === '1';
+    if (isProtectedPath(pathname) && !hasSessionHint) {
+      return redirectToCleanLogin(request, pathname, search);
+    }
     return NextResponse.next({ request });
   }
 
@@ -54,19 +81,8 @@ export async function updateSession(request) {
   const claims = claimsData?.claims || null;
   const isAuthenticated = Boolean(!error && claims?.sub && claims.is_anonymous !== true);
 
-  const { pathname, search } = request.nextUrl;
-
   if (isProtectedPath(pathname) && !isAuthenticated) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = '/';
-    loginUrl.search = '';
-    loginUrl.searchParams.set('next', `${pathname}${search}`);
-
-    const redirectResponse = NextResponse.redirect(loginUrl);
-    supabaseResponse.cookies.getAll().forEach((cookie) => {
-      redirectResponse.cookies.set(cookie);
-    });
-    return redirectResponse;
+    return redirectToCleanLogin(request, pathname, search, supabaseResponse);
   }
 
   return supabaseResponse;

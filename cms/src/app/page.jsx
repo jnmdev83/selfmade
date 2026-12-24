@@ -45,17 +45,44 @@ function formatInr(amount) {
 /**
  * Practice Desk Studio CMS Entry Auth & Role-Tailored Analytics Overview (/).
  */
+function readNextCookie() {
+  if (typeof document === 'undefined') return '/';
+  const pair = document.cookie
+    .split('; ')
+    .find((row) => row.startsWith('pd_cms_next='));
+  if (!pair) return '/';
+  try {
+    return sanitizeNextPath(decodeURIComponent(pair.slice('pd_cms_next='.length)), '/');
+  } catch {
+    return '/';
+  }
+}
+
+function writeNextCookie(value) {
+  if (typeof document === 'undefined') return;
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  if (!value || value === '/') {
+    document.cookie = `pd_cms_next=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+  } else {
+    document.cookie = `pd_cms_next=${encodeURIComponent(value)}; Path=/; Max-Age=600; SameSite=Lax${secure}`;
+  }
+}
+
 function StudioHomePageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, loading, login, refreshMe } = useAuth();
 
   const tabParam = (searchParams.get('tab') || searchParams.get('mode') || '').toLowerCase();
-  const urlAuthTab = tabParam === 'signup' || tabParam === 'register' ? 'signup' : 'signin';
-  const nextTarget = sanitizeNextPath(searchParams.get('next'), '/');
+  const isSignupLink = tabParam === 'signup' || tabParam === 'register';
+  const urlAuthTab = isSignupLink ? 'signup' : 'signin';
+  const queryNext = searchParams.get('next');
 
-  // Auth tab initialized synchronously from URL query (?tab=signup&next=/mentor-profile)
+  // Auth tab & clean redirect target (stored in short-lived cookie to keep URLs free of %2F)
   const [authTab, setAuthTab] = useState(urlAuthTab);
+  const [nextTarget, setNextTarget] = useState(() =>
+    queryNext ? sanitizeNextPath(queryNext, '/') : isSignupLink ? '/mentor-profile' : '/'
+  );
 
   // Login form state
   const [loginEmail, setLoginEmail] = useState('');
@@ -95,7 +122,28 @@ function StudioHomePageInner() {
   }, [urlAuthTab]);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (queryNext) {
+      const safe = sanitizeNextPath(queryNext, '/');
+      setNextTarget(safe);
+      writeNextCookie(safe);
+      // Strip ugly ?next=%2F... from the address bar while preserving ?tab=signup if present.
+      const cleanUrl = isSignupLink ? '/?tab=signup' : '/';
+      window.history.replaceState(null, '', cleanUrl);
+      return;
+    }
+    const fromCookie = readNextCookie();
+    if (fromCookie !== '/') {
+      setNextTarget(fromCookie);
+    } else if (isSignupLink) {
+      setNextTarget('/mentor-profile');
+      writeNextCookie('/mentor-profile');
+    }
+  }, [queryNext, isSignupLink]);
+
+  useEffect(() => {
     if (!user || nextTarget === '/') return;
+    writeNextCookie('');
     router.replace(nextTarget);
   }, [user, nextTarget, router]);
 
@@ -151,13 +199,9 @@ function StudioHomePageInner() {
         );
         return;
       }
-      if (typeof window !== 'undefined') {
-        const params = new URLSearchParams(window.location.search);
-        const rawNext = params.get('next');
-        if (rawNext) {
-          const safeNext = sanitizeNextPath(rawNext, '/');
-          if (safeNext !== '/') router.push(safeNext);
-        }
+      if (nextTarget && nextTarget !== '/') {
+        writeNextCookie('');
+        router.push(nextTarget);
       }
     } catch (err) {
       setAuthError(err.message || 'Sign in failed.');
@@ -177,10 +221,7 @@ function StudioHomePageInner() {
           return;
         }
         const supabase = createSupabaseBrowserClient();
-        const nextParam =
-          typeof window !== 'undefined'
-            ? sanitizeNextPath(new URLSearchParams(window.location.search).get('next'), '/')
-            : '/';
+        const nextParam = nextTarget || '/';
         const { data, error } = await supabase.auth.signUp({
           email: regEmail.trim(),
           password: regPassword,
@@ -213,6 +254,7 @@ function StudioHomePageInner() {
           });
           await refreshMe();
           if (nextParam !== '/') {
+            writeNextCookie('');
             router.push(nextParam);
           }
           return;
