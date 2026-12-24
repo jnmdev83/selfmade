@@ -10,7 +10,12 @@ import Footer from '../../components/Footer';
 import BenefitsExpandingCarousel from './BenefitsExpandingCarousel';
 import styles from './page.module.css';
 
-const CMS_WEB_URL = process.env.NEXT_PUBLIC_CMS_URL || 'http://localhost:3001';
+const CMS_WEB_URL = (
+  process.env.NEXT_PUBLIC_CMS_URL ||
+  (process.env.NODE_ENV === 'production'
+    ? 'https://selfmade-cms.vercel.app'
+    : 'http://localhost:3001')
+).replace(/\/+$/, '');
 
 const STEPS = [
   {

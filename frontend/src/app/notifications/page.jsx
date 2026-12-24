@@ -12,7 +12,12 @@ import { useAuth } from '../../lib/auth-context';
 import { apiRequest, peekApiCache } from '../../lib/api-client';
 import ui from '../../styles/ui.module.css';
 
-const CMS_WEB_URL = process.env.NEXT_PUBLIC_CMS_URL || 'http://localhost:3001';
+const CMS_WEB_URL = (
+  process.env.NEXT_PUBLIC_CMS_URL ||
+  (process.env.NODE_ENV === 'production'
+    ? 'https://selfmade-cms.vercel.app'
+    : 'http://localhost:3001')
+).replace(/\/+$/, '');
 
 function resolveNotificationLink(rawPath) {
   if (!rawPath) return null;
