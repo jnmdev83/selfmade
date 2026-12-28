@@ -194,7 +194,13 @@ export async function refreshAccessToken({ force = false } = {}) {
 }
 
 async function performFetch(path, options) {
-  const { method = 'GET', body, headers = {}, skipAuthRefresh = false } = options;
+  const {
+    method = 'GET',
+    body,
+    headers = {},
+    skipAuthRefresh = false,
+    keepalive = false,
+  } = options;
 
   const makeHeaders = () => {
     const h = {
@@ -212,6 +218,7 @@ async function performFetch(path, options) {
       method,
       credentials: 'include',
       headers: makeHeaders(),
+      ...(keepalive ? { keepalive: true } : {}),
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     });
 

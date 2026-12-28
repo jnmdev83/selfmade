@@ -337,7 +337,13 @@ function LessonPlayerInner() {
     };
   }, [activeLesson?.id]);
 
-  async function saveProgress({ nextPos, completed, silent = false, targetLessonId = '' }) {
+  async function saveProgress({
+    nextPos,
+    completed,
+    silent = false,
+    targetLessonId = '',
+    keepalive = false,
+  }) {
     const lessonId = targetLessonId || activeLesson?.id;
     if (!lessonId) return;
     if (!silent) {
@@ -352,6 +358,7 @@ function LessonPlayerInner() {
       const res = await apiRequest(`/lessons/${lessonId}/progress`, {
         method: 'PUT',
         body: payload,
+        keepalive,
       });
       setProgressMap((prev) => ({
         ...prev,
@@ -404,7 +411,7 @@ function LessonPlayerInner() {
       const elapsedMs = now - prev.at;
 
       if (floored <= 0 && !forceSave) return;
-      if (!forceSave && sameLesson && (deltaSec < 5 || elapsedMs < 4000)) {
+      if (!forceSave && sameLesson && (deltaSec < 3 || elapsedMs < 2500)) {
         return;
       }
       if (sameLesson && prev.sec === floored) return;
@@ -417,13 +424,19 @@ function LessonPlayerInner() {
   );
 
   useEffect(() => {
-    const flushPositionOnHide = () => {
-      if (document.visibilityState && document.visibilityState !== 'hidden') return;
+    const flushPositionOnHide = (event) => {
+      if (
+        event?.type !== 'pagehide' &&
+        document.visibilityState &&
+        document.visibilityState !== 'hidden'
+      ) {
+        return;
+      }
       const lessonId = latestLessonIdRef.current;
       const sec = latestPosRef.current;
       if (lessonId && sec > 0 && lastAutoSavedPosRef.current.sec !== sec) {
         lastAutoSavedPosRef.current = { lessonId, sec, at: Date.now() };
-        saveProgress({ nextPos: sec, silent: true, targetLessonId: lessonId });
+        saveProgress({ nextPos: sec, silent: true, targetLessonId: lessonId, keepalive: true });
       }
     };
     window.addEventListener('pagehide', flushPositionOnHide);

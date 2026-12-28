@@ -159,10 +159,14 @@ export default function CourseBuilderDetailPage() {
   const [refundPolicyText, setRefundPolicyText] = useState('');
   const [savingMeta, setSavingMeta] = useState(false);
 
-  // Module add state
+  // Module add & edit state
   const [newModTitle, setNewModTitle] = useState('');
   const [newModSummary, setNewModSummary] = useState('');
   const [addingMod, setAddingMod] = useState(false);
+  const [editingModuleId, setEditingModuleId] = useState('');
+  const [editModTitle, setEditModTitle] = useState('');
+  const [editModSummary, setEditModSummary] = useState('');
+  const [savingMod, setSavingMod] = useState(false);
 
   // Lesson modal state (for add or edit)
   const [lessonModalOpen, setLessonModalOpen] = useState(false);
@@ -547,6 +551,41 @@ export default function CourseBuilderDetailPage() {
       await loadBuilder();
     } catch (err) {
       setErrorMsg(err.message || 'Could not reorder modules.');
+    }
+  }
+
+  function openEditModule(mod) {
+    setEditingModuleId(mod.id);
+    setEditModTitle(mod.title || '');
+    setEditModSummary(mod.summary || '');
+  }
+
+  function cancelEditModule() {
+    setEditingModuleId('');
+    setEditModTitle('');
+    setEditModSummary('');
+  }
+
+  async function handleSaveModuleEdit(e) {
+    e.preventDefault();
+    if (!editingModuleId || !editModTitle.trim()) return;
+    setSavingMod(true);
+    setErrorMsg('');
+    try {
+      await apiRequest(`/courses/modules/${editingModuleId}`, {
+        method: 'PATCH',
+        body: {
+          title: editModTitle.trim(),
+          summary: editModSummary.trim() || null,
+        },
+      });
+      cancelEditModule();
+      setNotice('Module updated.');
+      await loadBuilder();
+    } catch (err) {
+      setErrorMsg(err.message || 'Could not update module.');
+    } finally {
+      setSavingMod(false);
     }
   }
 
@@ -1445,56 +1484,118 @@ export default function CourseBuilderDetailPage() {
                       backgroundColor: 'var(--color-surface-low)',
                     }}
                   >
-                    <div className={cms.rowBetween} style={{ marginBottom: '10px' }}>
-                      <div>
-                        <span className={cms.mono} style={{ color: 'var(--color-primary)' }}>
-                          MODULE {mIdx + 1}
-                        </span>
-                        <h3 style={{ fontSize: '1.08rem' }}>{mod.title}</h3>
-                        {mod.summary && (
-                          <p className={cms.muted} style={{ marginBottom: 0, fontSize: '0.84rem' }}>
-                            {mod.summary}
-                          </p>
-                        )}
-                      </div>
+                    <div className={cms.rowBetween} style={{ marginBottom: '10px', alignItems: 'flex-start', gap: '12px' }}>
+                      {editingModuleId === mod.id ? (
+                        <form
+                          onSubmit={handleSaveModuleEdit}
+                          style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '10px' }}
+                        >
+                          <span className={cms.mono} style={{ color: 'var(--color-primary)' }}>
+                            EDITING MODULE {mIdx + 1}
+                          </span>
+                          <div className={cms.gridTwo}>
+                            <div className={cms.field} style={{ marginBottom: 0 }}>
+                              <label htmlFor={`mod-edit-title-${mod.id}`}>Module title</label>
+                              <input
+                                id={`mod-edit-title-${mod.id}`}
+                                type="text"
+                                value={editModTitle}
+                                onChange={(e) => setEditModTitle(e.target.value)}
+                                required
+                                maxLength={160}
+                              />
+                            </div>
+                            <div className={cms.field} style={{ marginBottom: 0 }}>
+                              <label htmlFor={`mod-edit-summary-${mod.id}`}>
+                                Module summary (optional)
+                              </label>
+                              <input
+                                id={`mod-edit-summary-${mod.id}`}
+                                type="text"
+                                value={editModSummary}
+                                onChange={(e) => setEditModSummary(e.target.value)}
+                                maxLength={400}
+                              />
+                            </div>
+                          </div>
+                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                            <button
+                              type="submit"
+                              disabled={savingMod}
+                              className={`${cms.btn} ${cms.btnPrimary} ${cms.btnSm}`}
+                            >
+                              {savingMod ? 'Saving…' : 'Save Module'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={cancelEditModule}
+                              disabled={savingMod}
+                              className={`${cms.btn} ${cms.btnSecondary} ${cms.btnSm}`}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </form>
+                      ) : (
+                        <>
+                          <div>
+                            <span className={cms.mono} style={{ color: 'var(--color-primary)' }}>
+                              MODULE {mIdx + 1}
+                            </span>
+                            <h3 style={{ fontSize: '1.08rem' }}>{mod.title}</h3>
+                            {mod.summary && (
+                              <p className={cms.muted} style={{ marginBottom: 0, fontSize: '0.84rem' }}>
+                                {mod.summary}
+                              </p>
+                            )}
+                          </div>
 
-                      {canEdit && (
-                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                          <button
-                            type="button"
-                            onClick={() => handleMoveModule(mIdx, -1)}
-                            disabled={mIdx === 0}
-                            className={`${cms.btn} ${cms.btnSecondary} ${cms.btnSm}`}
-                            aria-label="Move module up"
-                          >
-                            <ArrowUp size={14} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleMoveModule(mIdx, 1)}
-                            disabled={mIdx === course.modules.length - 1}
-                            className={`${cms.btn} ${cms.btnSecondary} ${cms.btnSm}`}
-                            aria-label="Move module down"
-                          >
-                            <ArrowDown size={14} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openAddLesson(mod.id)}
-                            className={`${cms.btn} ${cms.btnPrimary} ${cms.btnSm}`}
-                          >
-                            <Plus size={14} weight="bold" />
-                            <span>Add Lesson</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteModule(mod.id)}
-                            className={`${cms.btn} ${cms.btnDanger} ${cms.btnSm}`}
-                            aria-label="Delete module"
-                          >
-                            <Trash size={14} />
-                          </button>
-                        </div>
+                          {canEdit && (
+                            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                              <button
+                                type="button"
+                                onClick={() => handleMoveModule(mIdx, -1)}
+                                disabled={mIdx === 0}
+                                className={`${cms.btn} ${cms.btnSecondary} ${cms.btnSm}`}
+                                aria-label="Move module up"
+                              >
+                                <ArrowUp size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleMoveModule(mIdx, 1)}
+                                disabled={mIdx === course.modules.length - 1}
+                                className={`${cms.btn} ${cms.btnSecondary} ${cms.btnSm}`}
+                                aria-label="Move module down"
+                              >
+                                <ArrowDown size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openEditModule(mod)}
+                                className={`${cms.btn} ${cms.btnSecondary} ${cms.btnSm}`}
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openAddLesson(mod.id)}
+                                className={`${cms.btn} ${cms.btnPrimary} ${cms.btnSm}`}
+                              >
+                                <Plus size={14} weight="bold" />
+                                <span>Add Lesson</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteModule(mod.id)}
+                                className={`${cms.btn} ${cms.btnDanger} ${cms.btnSm}`}
+                                aria-label="Delete module"
+                              >
+                                <Trash size={14} />
+                              </button>
+                            </div>
+                          )}
+                        </>
                       )}
                     </div>
 
@@ -1591,8 +1692,7 @@ export default function CourseBuilderDetailPage() {
                                 </span>
                               ))}
 
-                              {canEdit &&
-                                (!lesson.video || lesson.video?.provider === 'BACKBLAZE') && (() => {
+                              {canEdit && (() => {
                                   const isWorking = b2WorkingLessonId === lesson.id;
                                   const isProcessingDb =
                                     lesson.video?.provider === 'BACKBLAZE' &&
@@ -1615,6 +1715,8 @@ export default function CourseBuilderDetailPage() {
                                         title={
                                           isCompressing && b2Meta.encoder
                                             ? `Encoder: ${b2Meta.encoder}${b2Meta.speedX ? ` (${b2Meta.speedX}×)` : ''}`
+                                            : lesson.video?.provider === 'YOUTUBE'
+                                            ? 'Upload a video file (replaces the current YouTube embed)'
                                             : undefined
                                         }
                                       >
