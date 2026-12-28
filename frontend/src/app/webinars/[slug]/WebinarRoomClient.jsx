@@ -1144,11 +1144,11 @@ function ZoomWebinarInterior({
                   : `${webinar.host?.name || 'The host'} will start shortly`}
               </h2>
 
-              <p className={styles.waitingSub}>
-                {isHost
-                  ? 'Use the controls below to start your microphone, show/hide video, or share NSE/BSE 30d+ historical charts.'
-                  : 'Two-way audio & video are ready — unmute to speak or show/hide your video anytime from the controls below.'}
-              </p>
+              {isHost && (
+                <p className={styles.waitingSub}>
+                  Use the controls below to start your microphone, show/hide video, or share NSE/BSE 30d+ historical charts.
+                </p>
+              )}
 
               {isHost && (
                 <div className={styles.hostQuickActions}>
