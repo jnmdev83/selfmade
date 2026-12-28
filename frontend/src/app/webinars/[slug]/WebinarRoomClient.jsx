@@ -19,24 +19,32 @@ import {
 import { ConnectionState, RoomEvent, Track } from 'livekit-client';
 import {
   ArrowLeft,
+  ArrowRight,
   Broadcast,
   CalendarBlank,
+  CaretRight,
   ChatCircleDots,
+  CheckCircle,
   Clock,
   CornersOut,
   CornersIn,
   DotsThree,
+  Globe,
   Hand,
+  MapPin,
   Microphone,
   MicrophoneSlash,
   MonitorPlay,
   PaperPlaneTilt,
   PhoneDisconnect,
+  SealCheck,
   ShieldCheck,
   SlidersHorizontal,
   Smiley,
   SpeakerHigh,
   SpeakerSlash,
+  Star,
+  Translate,
   Users,
   VideoCamera,
   VideoCameraSlash,
@@ -44,8 +52,10 @@ import {
 } from '@phosphor-icons/react';
 import { useAuth } from '../../../lib/auth-context';
 import { apiRequest } from '../../../lib/api-client';
-import HostProfileCard from '../../../components/HostProfileCard';
+import TopBar from '../../../components/TopBar';
+import Footer from '../../../components/Footer';
 import styles from './page.module.css';
+import lobby from './WebinarLobby.module.css';
 
 const REACTION_EMOJIS = ['👍', '👏', '❤️', '🔥', '🎯'];
 
@@ -93,6 +103,39 @@ function formatTime(ts) {
     hour: '2-digit',
     minute: '2-digit',
   });
+}
+
+function formatEventDateShort(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function formatEventDateFull(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+function formatEventTimeRange(startIso, endIso) {
+  if (!startIso) return '';
+  const fmt = (iso) =>
+    new Date(iso).toLocaleTimeString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+  return endIso ? `${fmt(startIso)} – ${fmt(endIso)} IST` : `${fmt(startIso)} IST`;
 }
 
 function formatElapsed(sec) {
@@ -1724,7 +1767,12 @@ function ZoomWebinarInterior({
  * - Paid webinars (Razorpay checkout + server-verified LiveKit JWT token)
  * - Host controls (cam, mic, screen share, chat, reactions, Raise Hand, End Webinar)
  */
-export default function WebinarRoomClient({ slug, initialWebinar = null, initialError = '' }) {
+export default function WebinarRoomClient({
+  slug,
+  initialWebinar = null,
+  initialUpcoming = [],
+  initialError = '',
+}) {
   const { user, loading: authLoading } = useAuth();
   const [webinar, setWebinar] = useState(initialWebinar);
   const [loadError, setLoadError] = useState(initialError);
@@ -1972,20 +2020,18 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
 
   if (!webinar) {
     return (
-      <div className={styles.page}>
-        <header className={styles.topBar}>
-          <Link href="/" className={styles.backLink}>
-            <ArrowLeft size={16} aria-hidden="true" />
-            <span>Back to Home</span>
-          </Link>
-        </header>
-        <div className={styles.setupStage}>
-          <h1 className={styles.h1}>Webinar unavailable</h1>
-          <p className={styles.desc}>{loadError || 'This webinar could not be found.'}</p>
-          <Link href="/" className={styles.primaryBtn} style={{ maxWidth: '220px' }}>
-            Explore Home
-          </Link>
-        </div>
+      <div className={lobby.lobbyPage}>
+        <TopBar />
+        <main id="main-content" className={styles.setupStage}>
+          <div className={styles.setupCard}>
+            <h1 className={styles.h1}>Webinar unavailable</h1>
+            <p className={styles.desc}>{loadError || 'This webinar could not be found.'}</p>
+            <Link href="/events" className={styles.primaryBtn} style={{ maxWidth: '240px' }}>
+              Browse Live Events
+            </Link>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }
@@ -2040,35 +2086,52 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
     );
   }
 
-  return (
-    <div className={styles.page}>
-      <header className={styles.topBar}>
-        <div className={styles.roomMeta}>
-          <Link href="/" className={styles.backLink}>
-            <ArrowLeft size={16} aria-hidden="true" />
-            <span>Home</span>
-          </Link>
-          <h1 className={styles.roomTitle}>{webinar.title}</h1>
-          {isLiveNow && !isEnded && (
-            <span className={styles.livePill}>
-              <span className={styles.liveDot} aria-hidden="true" />
-              LIVE
-            </span>
-          )}
-          <span className={styles.noticePill}>30d+ historical charts · Education only</span>
-        </div>
+  const host = webinar.host || {};
+  const hostName = host.name || 'LearnNEarn Mentor';
+  const hostInitials = getInitials(hostName);
+  const hostExp = Number(host.tradingExperienceYears || 0);
+  const hostRatingAvg = Number(host.ratingAvg || 0);
+  const hostRatingCount = Number(host.ratingCount || 0);
+  const hostSpecs = Array.isArray(host.specialisations) ? host.specialisations.slice(0, 5) : [];
+  const hostLangs = Array.isArray(host.languages) ? host.languages.filter(Boolean) : [];
+  const mentorProfileHref = host.educatorProfileId
+    ? `/educators/${encodeURIComponent(host.educatorProfileId)}`
+    : null;
+  const moreSessions = (Array.isArray(initialUpcoming) ? initialUpcoming : [])
+    .filter((item) => item?.slug && item.slug !== slug && item.id !== webinar.id)
+    .slice(0, 2);
 
-        <div className={styles.roomMeta}>
-          {webinar.isHost && !isEnded && (
-            <button type="button" onClick={handleEndWebinar} className={styles.endBtn}>
-              End Webinar for All
-            </button>
-          )}
-        </div>
-      </header>
+  const heroCtaLabel = isEnded
+    ? 'Browse live events'
+    : webinar.isHost
+    ? 'Enter as Host'
+    : needsPayment
+    ? `Reserve seat · ₹${Number(webinar.priceInr).toLocaleString('en-IN')}`
+    : isLiveNow
+    ? 'Join live now'
+    : 'Reserve free seat';
+
+  function scrollToRegisterCard() {
+    const el = document.getElementById('register-card');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (!needsPayment && !isEnded) {
+      setTimeout(() => {
+        const input = document.getElementById('webinar-display-name');
+        if (input && typeof input.focus === 'function') {
+          input.focus({ preventScroll: true });
+        }
+      }, 420);
+    }
+  }
+
+  return (
+    <div className={`${lobby.lobbyPage} ${!isEnded && !roomSession ? lobby.lobbyPageWithBar : ''}`}>
+      <TopBar />
 
       {roomSession ? (
-        <div className={styles.setupStage}>
+        <main id="main-content" className={styles.setupStage}>
           <div className={styles.setupCard}>
             <div className={styles.warnBox}>
               <strong>LiveKit Cloud credentials are not configured yet.</strong>
@@ -2086,228 +2149,590 @@ export default function WebinarRoomClient({ slug, initialWebinar = null, initial
               className={styles.secondaryBtn}
               style={{ maxWidth: '220px' }}
             >
-              Back to Lobby
+              Back to Event Page
             </button>
           </div>
-        </div>
+        </main>
       ) : (
-        <main id="main-content" className={styles.lobbyWrap}>
-          <section className={styles.previewCard}>
-            <div className={styles.previewMedia}>
-              {webinar.coverImageUrl ? (
-                <img
-                  src={webinar.coverImageUrl}
-                  alt={webinar.title}
-                  className={styles.previewImg}
-                />
-              ) : null}
-              <div className={styles.mediaOverlayBadges}>
-                <span className={`${styles.tag} ${styles.tagTopicGlass}`}>
-                  {webinar.topicTag}
-                </span>
-                {isLiveNow && !isEnded && (
-                  <span className={styles.livePill}>
-                    <span className={styles.liveDot} aria-hidden="true" />
-                    LIVE NOW
-                  </span>
-                )}
-              </div>
-            </div>
+        <>
+          {/* Band 1: Full-Bleed Deep Plum Hero */}
+          <section className={lobby.hero}>
+            <div className={lobby.heroGridOverlay} aria-hidden="true" />
+            <div className={`${lobby.wrap} ${lobby.heroInner}`}>
+              <nav aria-label="Breadcrumb" className={lobby.breadcrumb}>
+                <Link href="/events" className={lobby.crumbLink}>
+                  <ArrowLeft size={14} weight="bold" aria-hidden="true" />
+                  <span>Events</span>
+                </Link>
+                <CaretRight size={12} className={lobby.crumbSep} aria-hidden="true" />
+                <span className={lobby.crumbCurrent}>{webinar.title}</span>
+              </nav>
 
-            <div className={styles.previewBody}>
-              <div className={styles.tagRow}>
-                <span className={`${styles.tag} ${webinar.isFree ? styles.tagFree : styles.tagPaid}`}>
-                  {webinar.isFree
-                    ? 'FREE OPEN WEBINAR'
-                    : `₹${Number(webinar.priceInr).toLocaleString('en-IN')}`}
-                </span>
-                {isEnded && <span className={styles.tag}>ENDED</span>}
-              </div>
+              <div className={lobby.heroGrid}>
+                <div className={lobby.heroContent}>
+                  <div className={lobby.badgeRow}>
+                    <span className={lobby.badgeMode}>
+                      <Broadcast size={12} weight="fill" aria-hidden="true" />
+                      ONLINE
+                    </span>
+                    <span className={lobby.badgeTopic}>{webinar.topicTag}</span>
+                    {isLiveNow && !isEnded ? (
+                      <span className={lobby.badgeLive}>
+                        <span className={lobby.liveDot} aria-hidden="true" />
+                        LIVE NOW
+                      </span>
+                    ) : isEnded ? (
+                      <span className={lobby.badgeEnded}>ENDED</span>
+                    ) : (
+                      <span className={webinar.isFree ? lobby.badgeFree : lobby.badgePaid}>
+                        {webinar.isFree
+                          ? 'FREE EVENT'
+                          : `₹${Number(webinar.priceInr).toLocaleString('en-IN')}`}
+                      </span>
+                    )}
+                  </div>
 
-              <h2 className={styles.h1}>{webinar.title}</h2>
-              <p className={styles.desc}>{webinar.description}</p>
+                  <h1 className={lobby.heroTitle}>{webinar.title}</h1>
 
-              <div className={styles.metaList}>
-                <span className={styles.metaChip} suppressHydrationWarning>
-                  <CalendarBlank size={16} color="var(--color-primary)" aria-hidden="true" />
-                  {new Date(webinar.startsAt).toLocaleString('en-IN', {
-                    timeZone: 'Asia/Kolkata',
-                    dateStyle: 'medium',
-                    timeStyle: 'short',
-                  })} IST
-                </span>
-                <span className={styles.metaChip}>
-                  <Clock size={16} color="var(--color-primary)" aria-hidden="true" />
-                  {webinar.durationMin} minutes
-                </span>
-                <HostProfileCard host={webinar.host} />
+                  <div className={lobby.heroPills}>
+                    <span className={lobby.heroPill} suppressHydrationWarning>
+                      <CalendarBlank size={16} className={lobby.heroPillIcon} aria-hidden="true" />
+                      {formatEventDateShort(webinar.startsAt)}
+                    </span>
+                    <span className={lobby.heroPill} suppressHydrationWarning>
+                      <Clock size={16} className={lobby.heroPillIcon} aria-hidden="true" />
+                      {formatEventTimeRange(webinar.startsAt, webinar.endsAt)}
+                    </span>
+                    <span className={lobby.heroPill}>
+                      <Globe size={16} className={lobby.heroPillIcon} aria-hidden="true" />
+                      {webinar.durationMin} mins · Browser Room
+                    </span>
+                  </div>
+
+                  <div className={lobby.heroActions}>
+                    {isEnded ? (
+                      <Link href="/events" className={lobby.heroPrimaryBtn}>
+                        <span>{heroCtaLabel}</span>
+                        <ArrowRight size={16} weight="bold" aria-hidden="true" />
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={scrollToRegisterCard}
+                        className={lobby.heroPrimaryBtn}
+                      >
+                        <span>{heroCtaLabel}</span>
+                        <ArrowRight size={16} weight="bold" aria-hidden="true" />
+                      </button>
+                    )}
+
+                    {webinar.isHost && !isEnded && (
+                      <button
+                        type="button"
+                        onClick={handleEndWebinar}
+                        disabled={endingWebinar}
+                        className={lobby.heroEndBtn}
+                      >
+                        {endingWebinar ? 'Ending…' : 'End Webinar for All'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className={lobby.heroMediaFrame}>
+                  {webinar.coverImageUrl ? (
+                    <img
+                      src={webinar.coverImageUrl}
+                      alt={webinar.title}
+                      className={lobby.heroMediaImg}
+                    />
+                  ) : (
+                    <div className={lobby.heroMediaFallback} aria-hidden="true">
+                      <Broadcast size={48} weight="duotone" />
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </section>
 
-          <aside className={styles.joinCard}>
-            <div className={styles.joinAccent} aria-hidden="true" />
-            <div className={styles.joinInner}>
-              <span className={styles.joinEyebrow}>
-                {isEnded ? 'Session Closed' : isLiveNow ? 'Happening Now' : 'Upcoming Session'}
-              </span>
-              <h3 className={styles.joinHeading}>
-                {isEnded
-                  ? 'This webinar has ended'
-                  : webinar.isHost
-                  ? 'Start hosting live'
-                  : needsPayment
-                  ? `Register for ₹${Number(webinar.priceInr).toLocaleString('en-IN')}`
-                  : 'Join live room'}
-              </h3>
-              <p className={styles.joinSub}>
-                {isEnded
-                  ? 'This session is finished and no longer appears in the upcoming strip.'
-                  : webinar.isHost
-                  ? 'You have Host permissions: camera, mic, screen share, and End Webinar.'
-                  : needsPayment
-                  ? 'Paid seats receive a private, non-shareable LiveKit room token once verified.'
-                  : 'Open to anyone — enter your display name to join with live video & chat.'}
-              </p>
+          {/* Band 2: Asymmetric Editorial Body + Sticky Sidebar */}
+          <main id="main-content" className={lobby.bodyMain}>
+            <div className={`${lobby.wrap} ${lobby.contentGrid}`}>
+              <div className={lobby.leftCol}>
+                {/* About */}
+                <section className={lobby.sectionBlock} aria-labelledby="about-event-heading">
+                  <h2 id="about-event-heading" className={lobby.sectionTitle}>
+                    About this session
+                  </h2>
+                  <div className={lobby.proseCard}>
+                    <p className={lobby.aboutText}>{webinar.description}</p>
 
-              {actionError && (
-                <div role="alert" className={styles.errBox}>
-                  {actionError}
-                </div>
-              )}
-              {notice && (
-                <div role="status" className={styles.okBox}>
-                  {notice}
-                </div>
-              )}
-
-              {isEnded ? (
-                <Link href="/" className={styles.primaryBtn}>
-                  Browse Upcoming Webinars
-                </Link>
-              ) : needsPayment ? (
-                authLoading ? (
-                  <p className={styles.joinSub}>Checking account…</p>
-                ) : !user ? (
-                  <Link
-                    href={`/login?next=${encodeURIComponent(`/webinars/${slug}`)}`}
-                    className={styles.primaryBtn}
-                  >
-                    Sign in to Register (₹{Number(webinar.priceInr).toLocaleString('en-IN')})
-                  </Link>
-                ) : sandboxOrder ? (
-                  <>
-                    <div className={styles.warnBox}>
-                      <strong>Sandbox Payment Mode</strong> (Razorpay live keys not set yet). Order{' '}
-                      <code>{sandboxOrder.razorpayOrderId}</code> created for ₹
-                      {(sandboxOrder.amountPaise / 100).toLocaleString('en-IN')}.
+                    <div className={lobby.includedGrid}>
+                      <div className={lobby.includedTile}>
+                        <span className={lobby.includedIcon} aria-hidden="true">
+                          <MonitorPlay size={18} weight="duotone" />
+                        </span>
+                        <h3 className={lobby.includedTitle}>Live in your browser</h3>
+                        <p className={lobby.includedDesc}>
+                          Join directly with audio, video, and mentor screen share — no installs needed.
+                        </p>
+                      </div>
+                      <div className={lobby.includedTile}>
+                        <span className={lobby.includedIcon} aria-hidden="true">
+                          <ChatCircleDots size={18} weight="duotone" />
+                        </span>
+                        <h3 className={lobby.includedTitle}>Two-way Q&amp;A</h3>
+                        <p className={lobby.includedDesc}>
+                          Ask questions in chat, raise your hand, and speak live with the host.
+                        </p>
+                      </div>
+                      <div className={lobby.includedTile}>
+                        <span className={lobby.includedIcon} aria-hidden="true">
+                          <ShieldCheck size={18} weight="duotone" />
+                        </span>
+                        <h3 className={lobby.includedTitle}>30d+ historical only</h3>
+                        <p className={lobby.includedDesc}>
+                          Chart drills and review strictly on past market data with zero live tips.
+                        </p>
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={handleSandboxConfirm}
-                      disabled={paying}
-                      className={styles.primaryBtn}
-                    >
-                      {paying ? 'Confirming…' : 'Confirm Test Payment'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSandboxOrder(null)}
-                      className={styles.secondaryBtn}
-                    >
-                      Cancel
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleStartCheckout}
-                    disabled={paying}
-                    className={styles.primaryBtn}
-                  >
-                    {paying
-                      ? 'Starting Checkout…'
-                      : `Pay ₹${Number(webinar.priceInr).toLocaleString('en-IN')} with Razorpay`}
-                  </button>
-                )
-              ) : (
-                <form onSubmit={handleJoin}>
-                  <label htmlFor="webinar-display-name" className={styles.fieldLabel}>
-                    Display name shown in chat &amp; room
-                  </label>
-                  <input
-                    id="webinar-display-name"
-                    type="text"
-                    className={styles.textInput}
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder="Enter your name"
-                    required
-                    maxLength={60}
-                  />
-                  <div className={styles.prejoinToggles} role="group" aria-label="Audio and video settings before joining">
-                    <button
-                      type="button"
-                      onClick={() => setJoinMicOn(!effectiveJoinMicOn)}
-                      aria-pressed={effectiveJoinMicOn}
-                      className={`${styles.prejoinToggleBtn} ${
-                        effectiveJoinMicOn ? styles.prejoinToggleOn : styles.prejoinToggleOff
-                      }`}
-                    >
-                      {effectiveJoinMicOn ? (
-                        <Microphone size={16} weight="fill" aria-hidden="true" />
-                      ) : (
-                        <MicrophoneSlash size={16} aria-hidden="true" />
-                      )}
-                      <span>{effectiveJoinMicOn ? 'Mic On' : 'Mic Off'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setJoinVideoOn(!effectiveJoinVideoOn)}
-                      aria-pressed={effectiveJoinVideoOn}
-                      className={`${styles.prejoinToggleBtn} ${
-                        effectiveJoinVideoOn ? styles.prejoinToggleOn : styles.prejoinToggleOff
-                      }`}
-                    >
-                      {effectiveJoinVideoOn ? (
-                        <VideoCamera size={16} weight="fill" aria-hidden="true" />
-                      ) : (
-                        <VideoCameraSlash size={16} aria-hidden="true" />
-                      )}
-                      <span>{effectiveJoinVideoOn ? 'Video On' : 'Video Off'}</span>
-                    </button>
                   </div>
-                  <button type="submit" disabled={joining} className={styles.primaryBtn}>
-                    <Broadcast size={18} weight="fill" aria-hidden="true" />
-                    <span>
-                      {joining
-                        ? 'Connecting…'
-                        : webinar.isHost
-                        ? 'Enter as Host'
-                        : 'Join Live Webinar'}
-                    </span>
-                  </button>
-                </form>
-              )}
+                </section>
 
-              <ul className={styles.perks}>
-                <li className={styles.perkItem}>
-                  <MonitorPlay size={16} color="var(--color-primary)" aria-hidden="true" />
-                  <span>Join straight in your browser — no download needed</span>
-                </li>
-                <li className={styles.perkItem}>
-                  <ChatCircleDots size={16} color="var(--color-primary)" aria-hidden="true" />
-                  <span>Interactive live Q&amp;A chat with mentor screen share</span>
-                </li>
-                <li className={styles.perkItem}>
-                  <ShieldCheck size={16} color="var(--color-primary)" aria-hidden="true" />
-                  <span>Historical 30d+ chart education only</span>
-                </li>
-              </ul>
+                {/* Mentor */}
+                <section className={lobby.sectionBlock} aria-labelledby="mentor-heading">
+                  <h2 id="mentor-heading" className={lobby.sectionTitle}>
+                    Meet your mentor
+                  </h2>
+                  <p className={lobby.sectionSub}>
+                    Learn directly from a verified practitioner hosting this session.
+                  </p>
+
+                  <div className={lobby.mentorCard}>
+                    <div className={lobby.mentorTop}>
+                      <div className={lobby.mentorIdentity}>
+                        <div className={lobby.mentorAvatar} aria-hidden="true">
+                          {host.photoUrl ? (
+                            <img src={host.photoUrl} alt={hostName} className={lobby.mentorAvatarImg} />
+                          ) : (
+                            hostInitials
+                          )}
+                        </div>
+                        <div>
+                          <div className={lobby.mentorNameRow}>
+                            <h3 className={lobby.mentorName}>{hostName}</h3>
+                            {host.verified && (
+                              <span className={lobby.mentorVerifiedPill}>
+                                <SealCheck size={12} weight="fill" aria-hidden="true" />
+                                Verified
+                              </span>
+                            )}
+                            {host.sebiRegistered && (
+                              <span className={lobby.mentorSebiPill}>SEBI Reg.</span>
+                            )}
+                          </div>
+                          {host.headline && <p className={lobby.mentorHeadline}>{host.headline}</p>}
+                          {host.city && (
+                            <span className={lobby.mentorCity}>
+                              <MapPin size={12} weight="fill" aria-hidden="true" />
+                              {host.city}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {mentorProfileHref && (
+                        <Link href={mentorProfileHref} className={lobby.mentorProfileBtn}>
+                          <span>View profile</span>
+                          <ArrowRight size={14} weight="bold" aria-hidden="true" />
+                        </Link>
+                      )}
+                    </div>
+
+                    <div className={lobby.mentorStats}>
+                      <div className={lobby.mentorStat}>
+                        <span className={lobby.mentorStatVal}>
+                          {hostExp > 0 ? `${hostExp}+ yrs` : 'Active'}
+                        </span>
+                        <span className={lobby.mentorStatLabel}>Experience</span>
+                      </div>
+                      <div className={lobby.mentorStat}>
+                        <span className={lobby.mentorStatVal}>
+                          {hostRatingCount > 0 ? (
+                            <>
+                              <Star size={14} weight="fill" color="#d97706" aria-hidden="true" />
+                              {hostRatingAvg.toFixed(1)}
+                            </>
+                          ) : (
+                            'Mentor'
+                          )}
+                        </span>
+                        <span className={lobby.mentorStatLabel}>
+                          {hostRatingCount > 0 ? `${hostRatingCount} reviews` : 'Verified host'}
+                        </span>
+                      </div>
+                      <div className={lobby.mentorStat}>
+                        <span className={lobby.mentorStatVal}>
+                          {host.coursesCount > 0 ? host.coursesCount : host.webinarsCount || 1}
+                        </span>
+                        <span className={lobby.mentorStatLabel}>
+                          {host.coursesCount > 0 ? 'Courses' : 'Webinars'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {host.biography && <p className={lobby.mentorBio}>{host.biography}</p>}
+
+                    {hostSpecs.length > 0 && (
+                      <div className={lobby.mentorTags}>
+                        {hostSpecs.map((spec) => (
+                          <span key={spec} className={lobby.mentorTag}>
+                            {spec}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </section>
+
+                {/* More Upcoming Sessions */}
+                {moreSessions.length > 0 && (
+                  <section className={lobby.sectionBlock} aria-labelledby="more-events-heading">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                      <h2 id="more-events-heading" className={lobby.sectionTitle}>
+                        More upcoming sessions
+                      </h2>
+                      <Link
+                        href="/events"
+                        style={{
+                          fontSize: '0.88rem',
+                          fontWeight: 700,
+                          color: 'var(--color-primary)',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '5px',
+                        }}
+                      >
+                        <span>View all events</span>
+                        <ArrowRight size={14} weight="bold" aria-hidden="true" />
+                      </Link>
+                    </div>
+
+                    <div className={lobby.moreGrid}>
+                      {moreSessions.map((item) => (
+                        <Link
+                          key={item.id}
+                          href={`/webinars/${encodeURIComponent(item.slug)}`}
+                          className={lobby.moreCard}
+                        >
+                          <div className={lobby.moreMedia}>
+                            {item.coverImageUrl ? (
+                              <img
+                                src={item.coverImageUrl}
+                                alt={item.title}
+                                className={lobby.moreImg}
+                                loading="lazy"
+                              />
+                            ) : null}
+                            <span className={lobby.morePrice}>
+                              {item.isFree ? 'FREE' : `₹${Number(item.priceInr).toLocaleString('en-IN')}`}
+                            </span>
+                          </div>
+                          <div className={lobby.moreBody}>
+                            <span className={lobby.moreDate} suppressHydrationWarning>
+                              {formatEventDateShort(item.startsAt)}
+                            </span>
+                            <h3 className={lobby.moreTitle}>{item.title}</h3>
+                            <span className={lobby.moreHost}>{item.host?.name || 'LearnNEarn Mentor'}</span>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* Educational Notice */}
+                <div className={lobby.noticeBox} role="note">
+                  <ShieldCheck size={18} weight="fill" className={lobby.noticeIcon} aria-hidden="true" />
+                  <span>
+                    <strong>Educational use only:</strong> LearnNEarn live sessions review historical
+                    market charts (30+ days delayed) for skill building. Nothing discussed is a buy/sell
+                    tip, signal, or personal investment advice.
+                  </span>
+                </div>
+              </div>
+
+              {/* Sticky Right Sidebar (2 stacked cards) */}
+              <aside className={lobby.sidebar}>
+                {/* Card 1: Session Details */}
+                <div className={lobby.sideCard}>
+                  <div className={lobby.sideCardPad}>
+                    <div className={lobby.sideLabel}>Session details</div>
+                    <div className={lobby.detailRows}>
+                      <div className={lobby.detailRow}>
+                        <span className={lobby.detailIconWell} aria-hidden="true">
+                          <CalendarBlank size={18} weight="duotone" />
+                        </span>
+                        <div className={lobby.detailMeta}>
+                          <span className={lobby.detailKey}>Date</span>
+                          <span className={lobby.detailVal} suppressHydrationWarning>
+                            {formatEventDateFull(webinar.startsAt)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className={lobby.detailRow}>
+                        <span className={lobby.detailIconWell} aria-hidden="true">
+                          <Clock size={18} weight="duotone" />
+                        </span>
+                        <div className={lobby.detailMeta}>
+                          <span className={lobby.detailKey}>Time &amp; duration</span>
+                          <span className={lobby.detailVal} suppressHydrationWarning>
+                            {formatEventTimeRange(webinar.startsAt, webinar.endsAt)} · {webinar.durationMin}m
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className={lobby.detailRow}>
+                        <span className={lobby.detailIconWell} aria-hidden="true">
+                          <Broadcast size={18} weight="duotone" />
+                        </span>
+                        <div className={lobby.detailMeta}>
+                          <span className={lobby.detailKey}>Mode</span>
+                          <span className={lobby.modeBadge}>ONLINE</span>
+                        </div>
+                      </div>
+
+                      {(webinar.capacity || webinar.attendeeCount > 0) && (
+                        <div className={lobby.detailRow}>
+                          <span className={lobby.detailIconWell} aria-hidden="true">
+                            <Users size={18} weight="duotone" />
+                          </span>
+                          <div className={lobby.detailMeta}>
+                            <span className={lobby.detailKey}>Registered</span>
+                            <span className={lobby.detailVal}>
+                              {webinar.capacity
+                                ? `${webinar.attendeeCount || 0} / ${webinar.capacity} seats`
+                                : `${webinar.attendeeCount} registered`}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
+                      {hostLangs.length > 0 && (
+                        <div className={lobby.detailRow}>
+                          <span className={lobby.detailIconWell} aria-hidden="true">
+                            <Translate size={18} weight="duotone" />
+                          </span>
+                          <div className={lobby.detailMeta}>
+                            <span className={lobby.detailKey}>Language</span>
+                            <span className={lobby.detailVal}>{hostLangs.join(', ')}</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card 2: Pricing & Registration / Join */}
+                <div id="register-card" className={`${lobby.sideCard} ${lobby.registerCardScroll}`}>
+                  <div className={lobby.registerAccent} aria-hidden="true" />
+                  <div className={lobby.sideCardPad}>
+                    <div className={lobby.priceHeader}>
+                      <span
+                        className={`${lobby.priceDisplay} ${
+                          webinar.isFree ? lobby.priceDisplayFree : ''
+                        }`}
+                      >
+                        {webinar.isFree
+                          ? 'Free'
+                          : `₹${Number(webinar.priceInr).toLocaleString('en-IN')}`}
+                      </span>
+                      <span className={lobby.statusEyebrow}>
+                        {isEnded ? 'Session Closed' : isLiveNow ? 'Happening Now' : 'Upcoming'}
+                      </span>
+                    </div>
+
+                    <p className={styles.joinSub}>
+                      {isEnded
+                        ? 'This session is finished and no longer appears in the upcoming feed.'
+                        : webinar.isHost
+                        ? 'You have Host permissions: camera, mic, screen share, and End Webinar.'
+                        : needsPayment
+                        ? 'Paid seats receive a private, non-shareable live room link once verified.'
+                        : 'Open to anyone — enter your display name to join with live video & chat.'}
+                    </p>
+
+                    {actionError && (
+                      <div role="alert" className={styles.errBox}>
+                        {actionError}
+                      </div>
+                    )}
+                    {notice && (
+                      <div role="status" className={styles.okBox}>
+                        {notice}
+                      </div>
+                    )}
+
+                    {isEnded ? (
+                      <Link href="/events" className={styles.primaryBtn}>
+                        Browse Upcoming Events
+                      </Link>
+                    ) : needsPayment ? (
+                      authLoading ? (
+                        <p className={styles.joinSub}>Checking account…</p>
+                      ) : !user ? (
+                        <Link
+                          href={`/login?next=${encodeURIComponent(`/webinars/${slug}`)}`}
+                          className={styles.primaryBtn}
+                        >
+                          Sign in to Register (₹{Number(webinar.priceInr).toLocaleString('en-IN')})
+                        </Link>
+                      ) : sandboxOrder ? (
+                        <>
+                          <div className={styles.warnBox}>
+                            <strong>Sandbox Payment Mode</strong> (Razorpay live keys not set yet). Order{' '}
+                            <code>{sandboxOrder.razorpayOrderId}</code> created for ₹
+                            {(sandboxOrder.amountPaise / 100).toLocaleString('en-IN')}.
+                          </div>
+                          <button
+                            type="button"
+                            onClick={handleSandboxConfirm}
+                            disabled={paying}
+                            className={styles.primaryBtn}
+                          >
+                            {paying ? 'Confirming…' : 'Confirm Test Payment'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSandboxOrder(null)}
+                            className={styles.secondaryBtn}
+                          >
+                            Cancel
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleStartCheckout}
+                          disabled={paying}
+                          className={styles.primaryBtn}
+                        >
+                          {paying
+                            ? 'Starting Checkout…'
+                            : `Pay ₹${Number(webinar.priceInr).toLocaleString('en-IN')} with Razorpay`}
+                        </button>
+                      )
+                    ) : (
+                      <form onSubmit={handleJoin}>
+                        <label htmlFor="webinar-display-name" className={styles.fieldLabel}>
+                          Display name shown in chat &amp; room
+                        </label>
+                        <input
+                          id="webinar-display-name"
+                          type="text"
+                          className={styles.textInput}
+                          value={displayName}
+                          onChange={(e) => setDisplayName(e.target.value)}
+                          placeholder="Enter your name"
+                          required
+                          maxLength={60}
+                        />
+                        <div
+                          className={styles.prejoinToggles}
+                          role="group"
+                          aria-label="Audio and video settings before joining"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setJoinMicOn(!effectiveJoinMicOn)}
+                            aria-pressed={effectiveJoinMicOn}
+                            className={`${styles.prejoinToggleBtn} ${
+                              effectiveJoinMicOn ? styles.prejoinToggleOn : styles.prejoinToggleOff
+                            }`}
+                          >
+                            {effectiveJoinMicOn ? (
+                              <Microphone size={16} weight="fill" aria-hidden="true" />
+                            ) : (
+                              <MicrophoneSlash size={16} aria-hidden="true" />
+                            )}
+                            <span>{effectiveJoinMicOn ? 'Mic On' : 'Mic Off'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setJoinVideoOn(!effectiveJoinVideoOn)}
+                            aria-pressed={effectiveJoinVideoOn}
+                            className={`${styles.prejoinToggleBtn} ${
+                              effectiveJoinVideoOn ? styles.prejoinToggleOn : styles.prejoinToggleOff
+                            }`}
+                          >
+                            {effectiveJoinVideoOn ? (
+                              <VideoCamera size={16} weight="fill" aria-hidden="true" />
+                            ) : (
+                              <VideoCameraSlash size={16} aria-hidden="true" />
+                            )}
+                            <span>{effectiveJoinVideoOn ? 'Video On' : 'Video Off'}</span>
+                          </button>
+                        </div>
+                        <button type="submit" disabled={joining} className={styles.primaryBtn}>
+                          <Broadcast size={18} weight="fill" aria-hidden="true" />
+                          <span>
+                            {joining
+                              ? 'Connecting…'
+                              : webinar.isHost
+                              ? 'Enter as Host'
+                              : 'Join Live Webinar'}
+                          </span>
+                        </button>
+                      </form>
+                    )}
+
+                    <ul className={styles.perks}>
+                      <li className={styles.perkItem}>
+                        <CheckCircle size={16} color="var(--color-primary)" aria-hidden="true" />
+                        <span>Join straight in your browser — no download needed</span>
+                      </li>
+                      <li className={styles.perkItem}>
+                        <ChatCircleDots size={16} color="var(--color-primary)" aria-hidden="true" />
+                        <span>Interactive live Q&amp;A chat with mentor screen share</span>
+                      </li>
+                      <li className={styles.perkItem}>
+                        <ShieldCheck size={16} color="var(--color-primary)" aria-hidden="true" />
+                        <span>Historical 30d+ chart education only</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </aside>
             </div>
-          </aside>
-        </main>
+          </main>
+
+          {/* Sleek single-row mobile sticky CTA bar */}
+          {!isEnded && (
+            <div className={lobby.mobileBar}>
+              <div className={lobby.mobileBarPrice}>
+                <span className={lobby.mobileBarLabel}>
+                  {isLiveNow ? 'Happening now' : 'Live event'}
+                </span>
+                <span className={lobby.mobileBarVal}>
+                  {webinar.isFree ? 'Free' : `₹${Number(webinar.priceInr).toLocaleString('en-IN')}`}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={scrollToRegisterCard}
+                className={lobby.mobileBarBtn}
+              >
+                <span>{webinar.isHost ? 'Enter as Host' : needsPayment ? 'Register' : 'Join live'}</span>
+                <ArrowRight size={15} weight="bold" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </>
       )}
+
+      <Footer />
     </div>
   );
 }

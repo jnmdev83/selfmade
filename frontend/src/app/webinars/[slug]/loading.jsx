@@ -1,82 +1,78 @@
+import TopBar from '../../../components/TopBar';
+import Footer from '../../../components/Footer';
 import { Skeleton } from '../../../components/Skeleton';
-import styles from './page.module.css';
+import lobby from './WebinarLobby.module.css';
 
-/**
- * Matches the `/webinars/[slug]` frosted top bar, soft-maroon-mesh lobby background,
- * and two-column preview + join card layout so navigation feels seamless.
- */
 export default function WebinarLoading() {
   return (
     <div
-      className={styles.page}
+      className={lobby.lobbyPage}
       role="status"
       aria-busy="true"
       aria-label="Loading live webinar"
       data-page-loading="true"
     >
-      <header className={styles.topBar}>
-        <div className={styles.roomMeta}>
-          <Skeleton width={88} height={34} radius={999} />
-          <Skeleton width={240} height={20} radius={6} />
-          <Skeleton width={60} height={24} radius={999} />
-          <Skeleton width={210} height={24} radius={999} />
+      <TopBar />
+
+      <section className={lobby.hero}>
+        <div className={lobby.wrap}>
+          <Skeleton width={220} height={16} radius={6} style={{ marginBottom: '24px', opacity: 0.2 }} />
+          <div className={lobby.heroGrid}>
+            <div className={lobby.heroContent}>
+              <div className={lobby.badgeRow}>
+                <Skeleton width={96} height={24} radius={999} style={{ opacity: 0.24 }} />
+                <Skeleton width={112} height={24} radius={999} style={{ opacity: 0.24 }} />
+              </div>
+              <Skeleton width="90%" height={40} radius={10} style={{ opacity: 0.26 }} />
+              <Skeleton width="66%" height={40} radius={10} style={{ opacity: 0.2 }} />
+              <div className={lobby.heroPills}>
+                <Skeleton width={160} height={36} radius={12} style={{ opacity: 0.18 }} />
+                <Skeleton width={130} height={36} radius={12} style={{ opacity: 0.18 }} />
+              </div>
+              <Skeleton width={190} height={48} radius={999} style={{ opacity: 0.28 }} />
+            </div>
+            <Skeleton width="100%" height="auto" radius={20} style={{ aspectRatio: '16 / 9', opacity: 0.2 }} />
+          </div>
         </div>
-      </header>
+      </section>
 
-      <main id="main-content" className={styles.lobbyWrap}>
-        <section className={styles.previewCard}>
-          <div style={{ aspectRatio: '16 / 9', overflow: 'hidden', borderRadius: '24px 24px 0 0', background: '#eaecf4' }}>
-            <Skeleton width="100%" height="100%" radius={0} />
-          </div>
-
-          <div className={styles.previewBody}>
-            <div className={styles.tagRow}>
-              <Skeleton width={144} height={26} radius={999} />
+      <main className={lobby.bodyMain}>
+        <div className={`${lobby.wrap} ${lobby.contentGrid}`}>
+          <div className={lobby.leftCol}>
+            <div className={lobby.proseCard}>
+              <Skeleton width={180} height={26} radius={8} style={{ marginBottom: '14px' }} />
+              <Skeleton width="100%" height={16} radius={6} style={{ marginBottom: '8px' }} />
+              <Skeleton width="86%" height={16} radius={6} />
             </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '16px' }}>
-              <Skeleton width="78%" height={30} radius={8} />
-              <Skeleton width="46%" height={30} radius={8} />
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '22px' }}>
-              <Skeleton width="100%" height={15} radius={6} />
-              <Skeleton width="84%" height={15} radius={6} />
-            </div>
-
-            <div className={styles.metaList}>
-              <Skeleton width={160} height={36} radius={12} />
-              <Skeleton width={116} height={36} radius={12} />
-              <Skeleton width={164} height={36} radius={12} />
-            </div>
-          </div>
-        </section>
-
-        <aside className={styles.joinCard}>
-          <div className={styles.joinAccent} aria-hidden="true" />
-          <div className={styles.joinInner}>
-            <Skeleton width={120} height={22} radius={999} style={{ marginBottom: '12px' }} />
-            <Skeleton width="60%" height={26} radius={8} style={{ marginBottom: '10px' }} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', marginBottom: '20px' }}>
-              <Skeleton width="100%" height={14} radius={6} />
-              <Skeleton width="76%" height={14} radius={6} />
-            </div>
-
-            <Skeleton width="62%" height={13} radius={5} style={{ marginBottom: '8px' }} />
-            <Skeleton width="100%" height={48} radius={12} style={{ marginBottom: '16px' }} />
-            <Skeleton width="100%" height={50} radius={12} />
-
-            <div className={styles.perks}>
-              {[86, 92, 74].map((pct) => (
-                <div key={pct} className={styles.perkItem}>
-                  <Skeleton width={16} height={16} radius={999} style={{ flexShrink: 0 }} />
-                  <Skeleton width={`${pct}%`} height={13} radius={5} />
+            <div className={lobby.mentorCard}>
+              <div className={lobby.mentorIdentity}>
+                <Skeleton width={68} height={68} radius={18} />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <Skeleton width={180} height={20} radius={6} />
+                  <Skeleton width={240} height={14} radius={6} />
                 </div>
-              ))}
+              </div>
             </div>
           </div>
-        </aside>
+          <aside className={lobby.sidebar}>
+            <div className={lobby.sideCard}>
+              <div className={lobby.sideCardPad}>
+                <Skeleton width={120} height={14} radius={5} style={{ marginBottom: '16px' }} />
+                <Skeleton width="100%" height={42} radius={10} style={{ marginBottom: '10px' }} />
+                <Skeleton width="100%" height={42} radius={10} />
+              </div>
+            </div>
+            <div className={lobby.sideCard}>
+              <div className={lobby.sideCardPad}>
+                <Skeleton width={100} height={34} radius={8} style={{ marginBottom: '14px' }} />
+                <Skeleton width="100%" height={50} radius={12} />
+              </div>
+            </div>
+          </aside>
+        </div>
       </main>
+
+      <Footer />
     </div>
   );
 }

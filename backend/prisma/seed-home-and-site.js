@@ -234,6 +234,22 @@ const HOME_PAGE_SEED = {
         q: 'Will it tell me what to buy or sell?',
         a: 'No. Lessons and replays are educational. Every decision is yours, and nothing here is personal investment advice.',
       },
+      {
+        q: 'Who creates the courses and hosts live sessions?',
+        a: 'Courses and live events are led by verified mentors whose lessons go through a Quality review process — focused on structured process, chart literacy, and risk discipline rather than stock tips or hype.',
+      },
+      {
+        q: 'Do I get a certificate after completing a course?',
+        a: 'Yes. Completing a course and its assessment unlocks a verifiable LearnNEarn certificate with a unique verification code you can share anytime.',
+      },
+      {
+        q: 'How do live events work? Do I need to download an app?',
+        a: 'Live sessions run directly in your browser with mentor screen share, Q&A chat, and optional two-way audio — no installs required. Open events are free without a broker account, and paid seats receive a private room link after checkout.',
+      },
+      {
+        q: 'Why do practice charts use 30d+ historical data?',
+        a: 'Practising on 30-day+ delayed NSE/BSE sessions removes live noise and FOMO so you can focus purely on reading structure, sizing risk, and journaling repeatable habits before risking real capital.',
+      },
     ],
   },
   riskSection: {
@@ -265,7 +281,7 @@ const SITE_CONFIG_SEED = {
     signOutLabel: 'Sign out',
     navLinks: [
       { label: 'Programmes', href: '/programmes', matchPrefix: '/programmes' },
-      { label: 'Events', href: '/#webinars', sectionId: 'webinars' },
+      { label: 'Events', href: '/events', matchPrefix: '/events' },
       { label: 'Mentors', href: '/educators', matchPrefix: '/educators' },
       { label: 'About us', href: '/about', matchPrefix: '/about' },
       {
@@ -288,7 +304,7 @@ const SITE_CONFIG_SEED = {
         heading: 'Platform',
         links: [
           { label: 'Programmes', href: '/#programmes', authVisibility: 'all' },
-          { label: 'Events', href: '/#webinars', authVisibility: 'all' },
+          { label: 'Events', href: '/events', authVisibility: 'all' },
           { label: 'FAQ', href: '/#faq', authVisibility: 'all' },
           { label: 'About us', href: '/about', authVisibility: 'all' },
         ],

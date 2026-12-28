@@ -27,6 +27,20 @@ const fetchWebinar = cache(async (slug) => {
   }
 });
 
+const fetchUpcomingWebinars = cache(async () => {
+  try {
+    const res = await fetch(`${SERVER_API_BASE}/webinars/upcoming?limit=6`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return [];
+    const body = await res.json().catch(() => null);
+    return Array.isArray(body?.webinars) ? body.webinars : [];
+  } catch {
+    return [];
+  }
+});
+
 export async function generateMetadata({ params }) {
   const resolved = await params;
   const slug = resolved?.slug || '';
@@ -43,8 +57,9 @@ export async function generateMetadata({ params }) {
 export default async function WebinarPage({ params }) {
   const resolved = await params;
   const slug = resolved?.slug || '';
-  const [{ webinar, error }, seoConfig] = await Promise.all([
+  const [{ webinar, error }, upcoming, seoConfig] = await Promise.all([
     fetchWebinar(slug),
+    fetchUpcomingWebinars(),
     fetchSeoConfigStrict(),
   ]);
 
@@ -81,7 +96,12 @@ export default async function WebinarPage({ params }) {
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(eventJsonLd) }}
         />
       )}
-      <WebinarRoomClient slug={slug} initialWebinar={webinar} initialError={error} />
+      <WebinarRoomClient
+        slug={slug}
+        initialWebinar={webinar}
+        initialUpcoming={upcoming}
+        initialError={error}
+      />
     </>
   );
 }

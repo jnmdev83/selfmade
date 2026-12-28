@@ -193,6 +193,7 @@ export default function TopBar({
             const active =
               lnk.matchPrefix &&
               (pathname?.startsWith(lnk.matchPrefix) ||
+                (lnk.matchPrefix === '/events' && pathname?.startsWith('/webinars/')) ||
                 (lnk.matchPrefix === '/my-learning' &&
                   (pathname?.startsWith('/learn/') ||
                     pathname?.startsWith('/journal') ||
