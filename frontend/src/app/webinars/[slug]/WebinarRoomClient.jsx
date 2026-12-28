@@ -991,7 +991,6 @@ function ZoomWebinarInterior({
               <span>{audioStatus.unmutedRemoteCount} live</span>
             </button>
           )}
-          <span className={styles.zoomNotice}>30d+ historical charts · Education only</span>
           <button
             type="button"
             className={styles.headerIconBtn}
