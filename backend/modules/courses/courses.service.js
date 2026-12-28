@@ -28,11 +28,11 @@ function assertCourseEditable(course, user) {
   if (!isAdmin && !isOwner) {
     throw new AppError(403, 'FORBIDDEN', 'You do not own this course.');
   }
-  if (!isAdmin && !['DRAFT', 'CHANGES_REQUESTED'].includes(course.status)) {
+  if (!isAdmin && !['DRAFT', 'CHANGES_REQUESTED', 'PUBLISHED'].includes(course.status)) {
     throw new AppError(
       400,
       'COURSE_LOCKED',
-      'Courses under review or published cannot be edited by the author until changes are requested.'
+      'Courses under review, approved, or suspended cannot be edited by the author until unlocked.'
     );
   }
 }
@@ -414,6 +414,13 @@ export async function submitCourseForReview(courseId, user) {
     throw new AppError(404, 'COURSE_NOT_FOUND', 'Course not found.');
   }
   assertCourseEditable(course, user);
+  if (!['DRAFT', 'CHANGES_REQUESTED'].includes(course.status)) {
+    throw new AppError(
+      400,
+      'COURSE_NOT_SUBMITTABLE',
+      'Only draft or changes-requested courses can be submitted for Quality review.'
+    );
+  }
 
   const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
   if (course.modules.length === 0 || totalLessons === 0) {

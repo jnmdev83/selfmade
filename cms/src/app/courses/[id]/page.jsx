@@ -415,9 +415,11 @@ export default function CourseBuilderDetailPage() {
     };
   }, []);
 
+  const isOwner = Boolean(course) && course.educatorId === user?.id;
   const canEdit =
     Boolean(course) &&
-    (isAdmin || ['DRAFT', 'CHANGES_REQUESTED'].includes(course.status));
+    (isAdmin ||
+      (isOwner && ['DRAFT', 'CHANGES_REQUESTED', 'PUBLISHED'].includes(course.status)));
 
   async function handleSaveMeta(e) {
     e.preventDefault();
@@ -1007,6 +1009,12 @@ export default function CourseBuilderDetailPage() {
             {course.qualityNotes && (
               <div className={cms.warnBox}>
                 <strong>Quality reviewer feedback:</strong> {course.qualityNotes}
+              </div>
+            )}
+
+            {!isAdmin && isOwner && course.status === 'PUBLISHED' && (
+              <div className={cms.noticeBox} role="status">
+                You can update modules, lessons, videos, and resources on your published course directly. Changes appear live to learners.
               </div>
             )}
 
