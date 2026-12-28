@@ -1051,12 +1051,6 @@ export default function CourseBuilderDetailPage() {
               </div>
             )}
 
-            {!isAdmin && isOwner && course.status === 'PUBLISHED' && (
-              <div className={cms.noticeBox} role="status">
-                You can update modules, lessons, videos, and resources on your published course directly. Changes appear live to learners.
-              </div>
-            )}
-
             {notice && (
               <div className={cms.noticeBox} role="status">
                 {notice}
