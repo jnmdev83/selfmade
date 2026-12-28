@@ -72,7 +72,7 @@ export default async function RootLayout({ children }) {
         <link rel="dns-prefetch" href="https://images.pexels.com" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Red+Hat+Mono:wght@500;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
         />
       </head>
       <body suppressHydrationWarning>

@@ -79,6 +79,12 @@ textarea {
   font-family: var(--font-body);
 }
 
+code,
+pre,
+kbd {
+  font-family: var(--font-code);
+}
+
 .skip-link {
   position: absolute;
   left: -9999px;

@@ -26,7 +26,7 @@ export default function CandleCanvas({ candles = [], priceLines = [], height = 3
         layout: {
           background: { color: '#ffffff' },
           textColor: '#171b2e',
-          fontFamily: 'Inter, system-ui, sans-serif',
+          fontFamily: 'Manrope, system-ui, -apple-system, sans-serif',
         },
         grid: {
           vertLines: { color: '#f1f2f7' },

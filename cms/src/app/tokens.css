@@ -1,5 +1,5 @@
 :root {
-  /* LearnNEarn uniform design system (Manrope + Inter, Deep Maroon & Light Maroon) */
+  /* LearnNEarn uniform design system (Manrope across all UI components, Deep Maroon & Light Maroon) */
   --color-primary: #a83b54;
   --color-on-primary: #ffffff;
   --color-primary-hover: #8c2d43;
@@ -40,10 +40,12 @@
 
   --gradient-brand-mark: linear-gradient(140deg, #c75b74, #a83b54);
 
-  /* Typography */
-  --font-headline: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Red Hat Mono', ui-monospace, monospace;
+  /* Typography — single uniform UI typeface across all components */
+  --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-headline: var(--font-sans);
+  --font-body: var(--font-sans);
+  --font-mono: var(--font-sans);
+  --font-code: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Radii */
   --radius-xs: 6px;

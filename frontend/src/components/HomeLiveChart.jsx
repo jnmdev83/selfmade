@@ -57,7 +57,7 @@ export default function HomeLiveChart({ chartConfig, className = '', onReplayDat
       layout: {
         background: { type: 'solid', color: '#180b12' },
         textColor: 'rgba(255,255,255,.58)',
-        fontFamily: 'Inter, system-ui, sans-serif',
+        fontFamily: 'Manrope, system-ui, -apple-system, sans-serif',
       },
       grid: {
         vertLines: { color: 'rgba(255,255,255,.04)' },

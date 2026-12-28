@@ -347,11 +347,11 @@ export default function PracticeDrillsManager({ courses = [], onNotice, onError 
             </div>
             <div className={`${cms.field} ${cms.fullSpan}`}>
               <label htmlFor="dr-candles">Candles JSON (array of time, open, high, low, close)</label>
-              <textarea id="dr-candles" rows={6} value={form.candlesJsonText} onChange={(e) => setForm((p) => ({ ...p, candlesJsonText: e.target.value }))} style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem' }} required />
+              <textarea id="dr-candles" rows={6} value={form.candlesJsonText} onChange={(e) => setForm((p) => ({ ...p, candlesJsonText: e.target.value }))} style={{ fontFamily: 'var(--font-code)', fontSize: '0.8rem' }} required />
             </div>
             <div className={`${cms.field} ${cms.fullSpan}`}>
               <label htmlFor="dr-solution">Solution JSON</label>
-              <textarea id="dr-solution" rows={5} value={form.solutionJsonText} onChange={(e) => setForm((p) => ({ ...p, solutionJsonText: e.target.value }))} style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem' }} required />
+              <textarea id="dr-solution" rows={5} value={form.solutionJsonText} onChange={(e) => setForm((p) => ({ ...p, solutionJsonText: e.target.value }))} style={{ fontFamily: 'var(--font-code)', fontSize: '0.8rem' }} required />
             </div>
           </div>
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginBottom: '14px', fontSize: '0.88rem' }}>
