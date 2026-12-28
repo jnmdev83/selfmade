@@ -106,8 +106,8 @@ export const homePageConfigSchema = z.object({
     headline: z.string().trim().min(2).max(160),
     primaryCtaLabel: z.string().trim().min(1).max(60),
     primaryCtaHref: safeUrlSchema,
-    secondaryCtaLabel: z.string().trim().min(1).max(60),
-    secondaryCtaHref: safeUrlSchema,
+    secondaryCtaLabel: z.union([z.string().trim().max(60), z.literal('')]).optional(),
+    secondaryCtaHref: z.union([safeUrlSchema, z.literal('')]).optional(),
   }),
   heroChart: z.object({
     ariaLabel: z.string().trim().min(2).max(160),
@@ -144,12 +144,14 @@ export const homePageConfigSchema = z.object({
     emptySearchCtaPrefix: z.string().trim().min(1).max(120),
     loadingAriaLabel: z.string().trim().min(1).max(80),
   }),
-  howSection: z.object({
-    eyebrow: z.string().trim().min(1).max(60),
-    heading: z.string().trim().min(2).max(140),
-    carouselLabel: z.string().trim().min(1).max(60),
-    steps: z.array(stepCardSchema).min(1).max(8),
-  }),
+  howSection: z
+    .object({
+      eyebrow: z.string().trim().min(1).max(60),
+      heading: z.string().trim().min(2).max(140),
+      carouselLabel: z.string().trim().min(1).max(60),
+      steps: z.array(stepCardSchema).min(1).max(8),
+    })
+    .optional(),
   journalSection: z.object({
     imageUrl: safeAssetUrlSchema,
     imageAlt: z.string().trim().min(2).max(240),
@@ -181,6 +183,23 @@ export const homePageConfigSchema = z.object({
       reviewed: tradeNoteSideSchema,
     })
     .optional(),
+  standardSection: z.object({
+    eyebrow: z.string().trim().min(1).max(60),
+    headingPrimary: z.string().trim().min(2).max(100),
+    headingMuted: z.string().trim().min(1).max(100),
+    leftTitle: z.string().trim().min(2).max(60),
+    rightTitle: z.string().trim().min(2).max(60),
+    footerNote: z.string().trim().min(4).max(320),
+    pairs: z
+      .array(
+        z.object({
+          before: z.string().trim().min(4).max(160),
+          after: z.string().trim().min(4).max(160),
+        })
+      )
+      .min(2)
+      .max(10),
+  }),
   faqSection: z.object({
     eyebrow: z.string().trim().min(1).max(60),
     heading: z.string().trim().min(2).max(140),

@@ -15,8 +15,6 @@ const HOME_PAGE_SEED = {
     headline: 'Learn. Practise. Repeat. Grow.',
     primaryCtaLabel: 'Explore learning tracks',
     primaryCtaHref: '#programmes',
-    secondaryCtaLabel: 'How it works',
-    secondaryCtaHref: '#how',
   },
   heroChart: {
     ariaLabel: 'Historical NIFTY 50 replay chart',
@@ -94,38 +92,6 @@ const HOME_PAGE_SEED = {
     emptySearchPrefix: 'No learning paths matched',
     emptySearchCtaPrefix: 'Search all courses for',
     loadingAriaLabel: 'Loading learning paths',
-  },
-  howSection: {
-    eyebrow: 'How it works',
-    heading: 'Learn it, try it, then review it honestly',
-    carouselLabel: 'How it works',
-    steps: [
-      {
-        number: '01',
-        iconKey: 'book',
-        title: 'Learn one idea',
-        description:
-          'Short lessons cover one concept at a time, with examples from Indian stocks and indices.',
-      },
-      {
-        number: '02',
-        iconKey: 'chart',
-        title: 'Place a paper trade',
-        description: 'Open a replay of a past session and act on the setup with virtual money.',
-      },
-      {
-        number: '03',
-        iconKey: 'journal',
-        title: 'Write down why',
-        description: 'Log the reason, entry and exit in your journal before checking the result.',
-      },
-      {
-        number: '04',
-        iconKey: 'repeat',
-        title: 'Repeat with discipline',
-        description: 'Move to the next track once your practice follows the rules you wrote down.',
-      },
-    ],
   },
   journalSection: {
     imageUrl:
@@ -208,6 +174,41 @@ const HOME_PAGE_SEED = {
       { label: 'Trading Psychology', href: '/programmes?q=psychology' },
       { label: 'Delivery Investing', href: '/programmes?q=delivery' },
       { label: 'Multi-Timeframe Trends', href: '/programmes?q=timeframe' },
+    ],
+  },
+  standardSection: {
+    eyebrow: 'WHY LEARNNEARN',
+    headingPrimary: 'Honest learning.',
+    headingMuted: 'Built to stick.',
+    leftTitle: 'WHAT WE LEAVE BEHIND',
+    rightTitle: 'WHAT YOU GET HERE',
+    footerNote:
+      'Real market skill does not come from louder advice or expensive shortcuts — it comes from affordable structure, safe practice, and honest review.',
+    pairs: [
+      {
+        before: 'Noise of unstructured YouTube videos & random playlists',
+        after: 'One clear, noise-free syllabus without clickbait clutter',
+      },
+      {
+        before: 'Lack of a step-by-step, structured learning path',
+        after: 'Guided Learn → Practise → Review → Improve tracks',
+      },
+      {
+        before: 'Overpriced courses or scattered low-quality resources',
+        after: 'Affordable, best-in-class resources built for serious study',
+      },
+      {
+        before: 'Hot stock tips, Telegram alerts & “sure-shot” claims',
+        after: 'Zero live tips — 30d+ historical NSE/BSE charts only',
+      },
+      {
+        before: 'Risking real savings before testing a single habit',
+        after: 'Unlimited virtual practice before putting real money at risk',
+      },
+      {
+        before: 'Unreviewed mistakes with no honest feedback loop',
+        after: 'Written 5×20 mentor rubric & private trade journal',
+      },
     ],
   },
   faqSection: {

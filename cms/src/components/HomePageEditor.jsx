@@ -242,23 +242,23 @@ export default function HomePageEditor({ onNotice, onError }) {
             />
           </div>
           <div className={cms.field}>
-            <label htmlFor="hm-hero-c2l">Secondary CTA label</label>
+            <label htmlFor="hm-hero-c2l">Secondary CTA label (optional)</label>
             <input
               id="hm-hero-c2l"
               type="text"
-              value={form.hero.secondaryCtaLabel}
+              value={form.hero.secondaryCtaLabel || ''}
               onChange={(e) => setSectionField('hero', 'secondaryCtaLabel', e.target.value)}
-              required
+              placeholder="Leave blank to hide"
             />
           </div>
           <div className={cms.field}>
-            <label htmlFor="hm-hero-c2h">Secondary CTA link</label>
+            <label htmlFor="hm-hero-c2h">Secondary CTA link (optional)</label>
             <input
               id="hm-hero-c2h"
               type="text"
-              value={form.hero.secondaryCtaHref}
+              value={form.hero.secondaryCtaHref || ''}
               onChange={(e) => setSectionField('hero', 'secondaryCtaHref', e.target.value)}
-              required
+              placeholder="Leave blank to hide"
             />
           </div>
         </div>
@@ -421,76 +421,6 @@ export default function HomePageEditor({ onNotice, onError }) {
             <label htmlFor="hm-tr-load">Loading ARIA label</label>
             <input id="hm-tr-load" type="text" value={form.tracksSection.loadingAriaLabel} onChange={(e) => setSectionField('tracksSection', 'loadingAriaLabel', e.target.value)} required />
           </div>
-        </div>
-
-        {/* 5. How It Works */}
-        <div className={cms.rowBetween} style={{ margin: '18px 0 10px', flexWrap: 'wrap', gap: '8px' }}>
-          <h3 style={{ fontSize: '0.98rem', margin: 0 }}>5. How It Works Steps</h3>
-          <button
-            type="button"
-            className={`${cms.btn} ${cms.btnSecondary} ${cms.btnSm}`}
-            onClick={() =>
-              addListItem('howSection', 'steps', {
-                number: String(form.howSection.steps.length + 1).padStart(2, '0'),
-                iconKey: 'book',
-                title: 'New step',
-                description: 'Explain this practice step.',
-              })
-            }
-          >
-            <Plus size={14} />
-            <span>Add Step</span>
-          </button>
-        </div>
-        <div className={cms.gridThree}>
-          <div className={cms.field}>
-            <label htmlFor="hm-hw-eye">Eyebrow</label>
-            <input id="hm-hw-eye" type="text" value={form.howSection.eyebrow} onChange={(e) => setSectionField('howSection', 'eyebrow', e.target.value)} required />
-          </div>
-          <div className={cms.field}>
-            <label htmlFor="hm-hw-h">Heading</label>
-            <input id="hm-hw-h" type="text" value={form.howSection.heading} onChange={(e) => setSectionField('howSection', 'heading', e.target.value)} required />
-          </div>
-          <div className={cms.field}>
-            <label htmlFor="hm-hw-car">Carousel label</label>
-            <input id="hm-hw-car" type="text" value={form.howSection.carouselLabel} onChange={(e) => setSectionField('howSection', 'carouselLabel', e.target.value)} required />
-          </div>
-        </div>
-        <div className={cms.stack} style={{ gap: '10px', marginTop: '8px' }}>
-          {form.howSection.steps.map((step, idx) => (
-            <div key={`step-${idx}`} className={cms.listEditorCard}>
-              <div className={cms.gridThree}>
-                <div className={cms.field} style={{ marginBottom: 0 }}>
-                  <label htmlFor={`hm-st-n-${idx}`}>Number</label>
-                  <input id={`hm-st-n-${idx}`} type="text" value={step.number} onChange={(e) => updateListItem('howSection', 'steps', idx, { number: e.target.value })} required />
-                </div>
-                <div className={cms.field} style={{ marginBottom: 0 }}>
-                  <label htmlFor={`hm-st-ic-${idx}`}>Icon</label>
-                  <select id={`hm-st-ic-${idx}`} value={step.iconKey} onChange={(e) => updateListItem('howSection', 'steps', idx, { iconKey: e.target.value })}>
-                    <option value="book">Book / Lesson</option>
-                    <option value="chart">Line chart / Trade</option>
-                    <option value="journal">Journal / Notes</option>
-                    <option value="repeat">Repeat / Discipline</option>
-                  </select>
-                </div>
-                <div className={cms.field} style={{ marginBottom: 0 }}>
-                  <label htmlFor={`hm-st-t-${idx}`}>Title</label>
-                  <div style={{ display: 'flex', gap: '8px' }}>
-                    <input id={`hm-st-t-${idx}`} type="text" value={step.title} onChange={(e) => updateListItem('howSection', 'steps', idx, { title: e.target.value })} required />
-                    {form.howSection.steps.length > 1 && (
-                      <button type="button" className={`${cms.btn} ${cms.btnDanger} ${cms.btnSm}`} onClick={() => removeListItem('howSection', 'steps', idx)} aria-label="Remove step">
-                        <Trash size={14} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-              <div className={cms.field} style={{ marginBottom: 0 }}>
-                <label htmlFor={`hm-st-d-${idx}`}>Description</label>
-                <input id={`hm-st-d-${idx}`} type="text" value={step.description} onChange={(e) => updateListItem('howSection', 'steps', idx, { description: e.target.value })} required />
-              </div>
-            </div>
-          ))}
         </div>
 
         {/* 6. Trade Journal Feature */}
@@ -981,6 +911,138 @@ export default function HomePageEditor({ onNotice, onError }) {
                       <Trash size={14} />
                     </button>
                   )}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+        {/* 12. Standard Comparison (Why LearnNEarn) */}
+        {form.standardSection && (
+          <>
+            <div className={cms.rowBetween} style={{ margin: '20px 0 10px', flexWrap: 'wrap', gap: '8px' }}>
+              <h3 style={{ fontSize: '0.98rem', margin: 0 }}>
+                12. Standard Comparison (Leave Behind vs. What You Get)
+              </h3>
+              <button
+                type="button"
+                className={`${cms.btn} ${cms.btnSecondary} ${cms.btnSm}`}
+                onClick={() =>
+                  addListItem('standardSection', 'pairs', {
+                    before: 'Describe the noisy or risky habit',
+                    after: 'Describe the structured LearnNEarn standard',
+                  })
+                }
+              >
+                <Plus size={14} />
+                <span>Add Row</span>
+              </button>
+            </div>
+            <div className={cms.gridTwo}>
+              <div className={cms.field}>
+                <label htmlFor="hm-std-eye">Eyebrow</label>
+                <input
+                  id="hm-std-eye"
+                  type="text"
+                  value={form.standardSection.eyebrow}
+                  onChange={(e) => setSectionField('standardSection', 'eyebrow', e.target.value)}
+                  required
+                />
+              </div>
+              <div className={cms.field}>
+                <label htmlFor="hm-std-hp">Heading (dark)</label>
+                <input
+                  id="hm-std-hp"
+                  type="text"
+                  value={form.standardSection.headingPrimary}
+                  onChange={(e) => setSectionField('standardSection', 'headingPrimary', e.target.value)}
+                  required
+                />
+              </div>
+              <div className={cms.field}>
+                <label htmlFor="hm-std-hm">Heading (muted accent)</label>
+                <input
+                  id="hm-std-hm"
+                  type="text"
+                  value={form.standardSection.headingMuted}
+                  onChange={(e) => setSectionField('standardSection', 'headingMuted', e.target.value)}
+                  required
+                />
+              </div>
+              <div className={cms.field}>
+                <label htmlFor="hm-std-lt">Left card label</label>
+                <input
+                  id="hm-std-lt"
+                  type="text"
+                  value={form.standardSection.leftTitle}
+                  onChange={(e) => setSectionField('standardSection', 'leftTitle', e.target.value)}
+                  required
+                />
+              </div>
+              <div className={cms.field}>
+                <label htmlFor="hm-std-rt">Right card label</label>
+                <input
+                  id="hm-std-rt"
+                  type="text"
+                  value={form.standardSection.rightTitle}
+                  onChange={(e) => setSectionField('standardSection', 'rightTitle', e.target.value)}
+                  required
+                />
+              </div>
+              <div className={`${cms.field} ${cms.fullSpan}`}>
+                <label htmlFor="hm-std-fn">Bottom tagline</label>
+                <input
+                  id="hm-std-fn"
+                  type="text"
+                  value={form.standardSection.footerNote}
+                  onChange={(e) => setSectionField('standardSection', 'footerNote', e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className={cms.stack} style={{ gap: '8px', marginTop: '8px' }}>
+              {form.standardSection.pairs.map((pair, idx) => (
+                <div key={`std-p-${idx}`} className={cms.listEditorCard}>
+                  <div className={cms.listEditorHead}>
+                    <span className={cms.listEditorTitle}>Row {idx + 1}</span>
+                    {form.standardSection.pairs.length > 2 && (
+                      <button
+                        type="button"
+                        className={`${cms.btn} ${cms.btnDanger} ${cms.btnSm}`}
+                        onClick={() => removeListItem('standardSection', 'pairs', idx)}
+                        aria-label={`Remove comparison row ${idx + 1}`}
+                      >
+                        <Trash size={14} />
+                      </button>
+                    )}
+                  </div>
+                  <div className={cms.gridTwo}>
+                    <div className={cms.field} style={{ marginBottom: 0 }}>
+                      <label htmlFor={`hm-std-b-${idx}`}>Leave behind (left)</label>
+                      <input
+                        id={`hm-std-b-${idx}`}
+                        type="text"
+                        value={pair.before}
+                        onChange={(e) =>
+                          updateListItem('standardSection', 'pairs', idx, { before: e.target.value })
+                        }
+                        required
+                      />
+                    </div>
+                    <div className={cms.field} style={{ marginBottom: 0 }}>
+                      <label htmlFor={`hm-std-a-${idx}`}>What you get (right)</label>
+                      <input
+                        id={`hm-std-a-${idx}`}
+                        type="text"
+                        value={pair.after}
+                        onChange={(e) =>
+                          updateListItem('standardSection', 'pairs', idx, { after: e.target.value })
+                        }
+                        required
+                      />
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>

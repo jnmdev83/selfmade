@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import HomeLiveChart from './HomeLiveChart';
 import UpcomingWebinarsStrip from './UpcomingWebinarsStrip';
-import HowItWorksCarousel from './HowItWorksCarousel';
+import StandardCompareSection from './StandardCompareSection';
 import TestimonialsCarousel from './TestimonialsCarousel';
 import SkillsMarqueeStrip from './SkillsMarqueeStrip';
 import TopBar from './TopBar';
@@ -207,7 +207,7 @@ export default function HomeClient({
     hero,
     heroChart,
     tracksSection,
-    howSection,
+    standardSection,
     journalSection,
     testimonialsSection,
     marqueeSection,
@@ -260,23 +260,25 @@ export default function HomeClient({
                     </svg>
                   </a>
                 )}
-                {hero.secondaryCtaHref?.startsWith('#') ? (
-                  <button
-                    type="button"
-                    onClick={(e) => handleCtaClick(e, hero.secondaryCtaHref)}
-                    className={`${s.btn} ${s.btnGhost}`}
-                  >
-                    {hero.secondaryCtaLabel}
-                  </button>
-                ) : (
-                  <a
-                    href={hero.secondaryCtaHref}
-                    onClick={(e) => handleCtaClick(e, hero.secondaryCtaHref)}
-                    className={`${s.btn} ${s.btnGhost}`}
-                  >
-                    {hero.secondaryCtaLabel}
-                  </a>
-                )}
+                {hero.secondaryCtaLabel?.trim() && hero.secondaryCtaHref?.trim() ? (
+                  hero.secondaryCtaHref.startsWith('#') ? (
+                    <button
+                      type="button"
+                      onClick={(e) => handleCtaClick(e, hero.secondaryCtaHref)}
+                      className={`${s.btn} ${s.btnGhost}`}
+                    >
+                      {hero.secondaryCtaLabel}
+                    </button>
+                  ) : (
+                    <a
+                      href={hero.secondaryCtaHref}
+                      onClick={(e) => handleCtaClick(e, hero.secondaryCtaHref)}
+                      className={`${s.btn} ${s.btnGhost}`}
+                    >
+                      {hero.secondaryCtaLabel}
+                    </a>
+                  )
+                ) : null}
               </div>
             </div>
 
@@ -434,8 +436,8 @@ export default function HomeClient({
           </div>
         </section>
 
-        {/* How it works — 3D curved Dark Card Carousel strictly hydrated from CMS */}
-        <HowItWorksCarousel section={howSection} />
+        {/* Honest Standard two-column paired comparison (CMS-managed) */}
+        <StandardCompareSection section={standardSection} />
 
         {/* Trade journal feature */}
         <section className={`${s.sectionCompactTop} ${s.deferSection}`}>
