@@ -1,0 +1,220 @@
+.band {
+  position: relative;
+  overflow: hidden;
+  padding: 34px 0 38px;
+  margin: 8px 0 0;
+  background:
+    radial-gradient(720px 260px at 18% 0%, rgba(199, 91, 116, 0.24), transparent 65%),
+    radial-gradient(640px 260px at 84% 100%, rgba(245, 158, 11, 0.14), transparent 68%),
+    linear-gradient(135deg, #270e18 0%, #3b1525 52%, #200c14 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px
+  );
+  background-size: 96px 100%;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.eyebrowWrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  margin-bottom: 4px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(243, 214, 222, 0.8);
+}
+
+.rowViewport {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.band:hover .track {
+  animation-play-state: paused;
+}
+
+.trackLeft {
+  animation: marqueeLeft 38s linear infinite;
+}
+
+.trackRight {
+  animation: marqueeRight 44s linear infinite;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 12px;
+  flex-shrink: 0;
+}
+
+@keyframes marqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marqueeRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Row 1: frosted glass highlight chips */
+.highlightChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px 9px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fdf6f8;
+  font-family: var(--font-headline);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+
+.chipIconWrap {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(227, 154, 171, 0.2);
+  color: #f3bcc9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.chipLabel {
+  line-height: 1;
+}
+
+/* Row 2: warm cream editorial topic chips (clickable) */
+.topicChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(252, 244, 246, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #2b101b;
+  font-family: var(--font-headline);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.45);
+  transition: transform 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+a.topicChip:hover {
+  background: #ffffff;
+  color: var(--color-primary);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.topicDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: #a83b54;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rowViewport {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .track {
+    animation: none;
+  }
+  .group[aria-hidden='true'] {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .band {
+    padding: 26px 0 30px;
+    gap: 11px;
+  }
+  .group {
+    gap: 9px;
+    padding-right: 9px;
+  }
+  .highlightChip {
+    padding: 8px 13px 8px 9px;
+    font-size: 0.8rem;
+  }
+  .topicChip {
+    padding: 8px 15px;
+    font-size: 0.8rem;
+  }
+  .trackLeft {
+    animation-duration: 30s;
+  }
+  .trackRight {
+    animation-duration: 34s;
+  }
+}

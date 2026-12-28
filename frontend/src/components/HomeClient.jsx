@@ -5,6 +5,9 @@ import Link from 'next/link';
 import HomeLiveChart from './HomeLiveChart';
 import UpcomingWebinarsStrip from './UpcomingWebinarsStrip';
 import HowItWorksCarousel from './HowItWorksCarousel';
+import TradeCompareToggle from './TradeCompareToggle';
+import TestimonialsCarousel from './TestimonialsCarousel';
+import SkillsMarqueeStrip from './SkillsMarqueeStrip';
 import TopBar from './TopBar';
 import Footer from './Footer';
 import MobileCarousel from './MobileCarousel';
@@ -14,45 +17,6 @@ import { useAuth } from '../lib/auth-context';
 import { useCart } from '../lib/cart-context';
 import { getTrackTheme } from '../lib/track-themes';
 import s from '../app/page.module.css';
-
-function WhoCardIcon({ iconKey }) {
-  if (iconKey === 'briefcase') {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="7" width="18" height="13" rx="2.2" />
-        <path d="M8 7V5.5A1.5 1.5 0 019.5 4h5A1.5 1.5 0 0116 5.5V7" />
-        <path d="M3 12.5h18" />
-      </svg>
-    );
-  }
-  if (iconKey === 'trending') {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 17l5-5 4 3 6-7" />
-        <path d="M14 8h4v4" />
-        <path d="M4 20h16" />
-        <path d="M6 20v-2M10 20v-4M14 20v-3M18 20v-6" />
-      </svg>
-    );
-  }
-  if (iconKey === 'users') {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="9" cy="8.5" r="3" />
-        <path d="M3.5 19c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2" />
-        <circle cx="16.5" cy="9.5" r="2.3" />
-        <path d="M16.2 14.3c2.4.2 4.3 2 4.3 4.7" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M22 10L12 5 2 10l10 5 10-5z" />
-      <path d="M6 12.5V17c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4.5" />
-      <path d="M22 10v5" />
-    </svg>
-  );
-}
 
 /**
  * LearnNEarn homepage hydrated strictly from PostgreSQL CMS (`page:home`), categories, and courses.
@@ -243,10 +207,12 @@ export default function HomeClient({
   const {
     hero,
     heroChart,
-    whoSection,
     tracksSection,
     howSection,
+    journalCompareSection,
     journalSection,
+    testimonialsSection,
+    marqueeSection,
     faqSection,
     riskSection,
     ctaSection,
@@ -339,43 +305,8 @@ export default function HomeClient({
         {/* Upcoming Live Webinars */}
         <UpcomingWebinarsStrip initialWebinars={initialWebinars} />
 
-        {/* Who it's for */}
-        <section id="who" className={`${s.section} ${s.deferSection}`}>
-          <div className={s.wrap}>
-            <div className={s.head}>
-              <div>
-                <div className={s.eyebrow}>{whoSection.eyebrow}</div>
-                <h2 className={s.sectionTitleGap}>{whoSection.heading}</h2>
-                <p className={s.lede}>{whoSection.subheading}</p>
-              </div>
-            </div>
-
-            <MobileCarousel gridClassName={s.who} label={whoSection.carouselLabel} slideWidth="78%">
-              {whoSection.cards.map((card) => (
-                <div key={card.id} className={s.whoCard}>
-                  <div className={s.whoCardMedia}>
-                    <img
-                      src={card.imageUrl}
-                      alt={card.imageAlt}
-                      width={329}
-                      height={504}
-                      loading="lazy"
-                      decoding="async"
-                      style={{ '--who-mobile-pos': card.objectPositionMobile }}
-                    />
-                  </div>
-                  <div className={s.whoCardBody}>
-                    <div className={s.whoIcon} style={{ color: card.iconColor }} aria-hidden="true">
-                      <WhoCardIcon iconKey={card.iconKey} />
-                    </div>
-                    <h3>{card.title}</h3>
-                    <p>{card.description}</p>
-                  </div>
-                </div>
-              ))}
-            </MobileCarousel>
-          </div>
-        </section>
+        {/* Flowing standards & clickable topics ribbon hydrated from CMS */}
+        <SkillsMarqueeStrip section={marqueeSection} />
 
         {/* Numbered Learning Tracks (CMS categories + courses) */}
         <section id="programmes" className={`${s.sectionNoTop} ${s.deferSection}`}>
@@ -508,6 +439,9 @@ export default function HomeClient({
         {/* How it works — 3D curved Dark Card Carousel strictly hydrated from CMS */}
         <HowItWorksCarousel section={howSection} />
 
+        {/* Signature interactive trade-journal comparison toggle (CMS-managed) */}
+        <TradeCompareToggle section={journalCompareSection} />
+
         {/* Trade journal feature */}
         <section className={`${s.sectionCompactTop} ${s.deferSection}`}>
           <div className={`${s.wrap} ${s.feature}`}>
@@ -539,6 +473,9 @@ export default function HomeClient({
             </div>
           </div>
         </section>
+
+        {/* Learner testimonials carousel strictly hydrated from CMS */}
+        <TestimonialsCarousel section={testimonialsSection} />
 
         {/* FAQ */}
         <section id="faq" className={`${s.sectionCompactTop} ${s.deferSection}`}>

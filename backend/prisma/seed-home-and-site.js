@@ -141,6 +141,135 @@ const HOME_PAGE_SEED = {
       'Review a whole week in a few minutes',
     ],
   },
+  testimonialsSection: {
+    eyebrow: 'THEY STARTED WHERE YOU ARE',
+    headingPrimary: 'Same fears. Same ambition.',
+    headingMuted: 'Different approach.',
+    carouselLabel: 'Learner stories carousel',
+    items: [
+      {
+        id: 'rev-pranav',
+        rating: 5,
+        quote:
+          'Walking through ATR stop placement and low-volume consolidations gave me a repeatable weekly checklist.',
+        authorName: 'Pranav Kulkarni',
+        authorMeta: 'Swing Learner, Pune',
+        tone: 'sand',
+      },
+      {
+        id: 'rev-siddharth',
+        rating: 5,
+        quote:
+          'Keeping a 30-day private journal alongside delayed NSE practice charts built consistency without chasing live noise.',
+        authorName: 'Siddharth Rao',
+        authorMeta: 'Equity Learner, Bengaluru',
+        tone: 'blush',
+      },
+      {
+        id: 'rev-ananya',
+        rating: 5,
+        quote:
+          'The 5×20 rubric notes forced me to define my invalidation level before entering any setup instead of guessing mid-session.',
+        authorName: 'Ananya Iyer',
+        authorMeta: 'Cohort Member, Chennai',
+        tone: 'ivory',
+      },
+      {
+        id: 'rev-kavya',
+        rating: 5,
+        quote:
+          'Clear position-sizing spreadsheets and 30-day+ chart drills helped me stop overtrading mid-cap pullbacks.',
+        authorName: 'Kavya Nair',
+        authorMeta: 'Risk Track Learner, Kochi',
+        tone: 'sage',
+      },
+    ],
+  },
+  marqueeSection: {
+    eyebrow: 'STANDARDS & TOPICS YOU PRACTICE',
+    highlights: [
+      { label: '30d+ Historical Charts', iconKey: 'clock' },
+      { label: 'Zero Live Tips', iconKey: 'shield' },
+      { label: '5×20 Rubric Reviews', iconKey: 'check' },
+      { label: 'Built-in Trade Journal', iconKey: 'journal' },
+      { label: 'Quality-Verified Mentors', iconKey: 'users' },
+      { label: 'Simulated Paper Capital', iconKey: 'target' },
+      { label: 'Self-Paced Tracks', iconKey: 'book' },
+      { label: 'Structured Frameworks', iconKey: 'layers' },
+    ],
+    topics: [
+      { label: 'Equity Foundations', href: '/programmes?q=equity' },
+      { label: 'Candlestick Structure', href: '/programmes?q=candlestick' },
+      { label: 'Support & Resistance', href: '/programmes?q=support' },
+      { label: 'Swing Trading', href: '/programmes?q=swing' },
+      { label: 'Position Sizing', href: '/programmes?q=position' },
+      { label: 'Risk Management', href: '/programmes?q=risk' },
+      { label: 'Volume Analysis', href: '/programmes?q=volume' },
+      { label: 'Trading Psychology', href: '/programmes?q=psychology' },
+      { label: 'Delivery Investing', href: '/programmes?q=delivery' },
+      { label: 'Multi-Timeframe Trends', href: '/programmes?q=timeframe' },
+    ],
+  },
+  journalCompareSection: {
+    eyebrow: 'INSIDE THE JOURNAL',
+    heading: 'Same chart. Two very different decisions.',
+    subheading:
+      'Flip the switch to see how writing down your reasoning transforms an impulsive click into a reviewable process.',
+    sampleTag: 'NSE: 30D+ HISTORICAL SAMPLE · SWING · ₹0 VIRTUAL',
+    footnote: 'Educational example using simulated funds on historical structure — not a live trade call.',
+    impulse: {
+      tabLabel: 'Impulse Entry',
+      badgeLabel: 'UNPLANNED',
+      score: 34,
+      verdict: 'Needs discipline',
+      rows: [
+        {
+          label: 'Reason for entry',
+          value: 'Big green candle looked unstoppable — jumped in after seeing chat hype.',
+        },
+        {
+          label: 'Invalidation / stop',
+          value: 'No stop written before entry. “Will watch it and exit if it feels weak.”',
+        },
+        {
+          label: 'Position sizing',
+          value: 'Oversized to recover last week’s loss quickly — no risk cap calculated.',
+        },
+        {
+          label: 'Emotional state',
+          value: 'Rushed · FOMO · Checking price every 2 minutes.',
+        },
+      ],
+      takeaway:
+        'Without a written stop or risk cap, even a winning outcome reinforces habits that eventually wipe out a month of progress.',
+    },
+    reviewed: {
+      tabLabel: 'Reviewed Entry',
+      badgeLabel: '5×20 RUBRIC',
+      score: 88,
+      verdict: 'Process-ready',
+      rows: [
+        {
+          label: 'Reason for entry',
+          value: 'Daily higher low held above prior resistance zone with shrinking pullback volume.',
+        },
+        {
+          label: 'Invalidation / stop',
+          value: 'Defined before clicking buy: hard exit below the pullback swing low (1R risk).',
+        },
+        {
+          label: 'Position sizing',
+          value: 'Sized strictly so a full stop-out equals exactly 1% of simulated capital.',
+        },
+        {
+          label: 'Emotional state',
+          value: 'Calm · Pre-planned · Outcome logged honestly in trade journal.',
+        },
+      ],
+      takeaway:
+        'You cannot control the next candle — you can control setup quality, invalidation, and how much you allow yourself to lose.',
+    },
+  },
   faqSection: {
     eyebrow: 'Questions',
     heading: 'Before you start',
@@ -207,7 +336,6 @@ const SITE_CONFIG_SEED = {
     ],
     drawerExtraLinks: [
       { label: 'Home', href: '/' },
-      { label: "Who it's for", href: '/#who', sectionId: 'who' },
       { label: 'FAQ', href: '/#faq', sectionId: 'faq' },
     ],
   },
@@ -220,7 +348,6 @@ const SITE_CONFIG_SEED = {
         links: [
           { label: 'Programmes', href: '/#programmes', authVisibility: 'all' },
           { label: 'How it works', href: '/#how', authVisibility: 'all' },
-          { label: "Who it's for", href: '/#who', authVisibility: 'all' },
           { label: 'FAQ', href: '/#faq', authVisibility: 'all' },
           { label: 'About us', href: '/about', authVisibility: 'all' },
         ],

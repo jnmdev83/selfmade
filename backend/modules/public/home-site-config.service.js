@@ -54,6 +54,51 @@ const faqItemSchema = z.object({
   a: z.string().trim().min(4).max(1000),
 });
 
+const testimonialItemSchema = z.object({
+  id: z.string().trim().min(1).max(60),
+  rating: z.coerce.number().int().min(1).max(5),
+  quote: z.string().trim().min(8).max(480),
+  authorName: z.string().trim().min(2).max(80),
+  authorMeta: z.string().trim().min(2).max(100),
+  tone: z.enum(['sand', 'blush', 'ivory', 'sage']).optional(),
+});
+
+const marqueePillSchema = z.object({
+  label: z.string().trim().min(2).max(48),
+  iconKey: z
+    .enum([
+      'shield',
+      'chart',
+      'journal',
+      'check',
+      'clock',
+      'users',
+      'target',
+      'book',
+      'sparkles',
+      'layers',
+    ])
+    .optional(),
+  href: safeUrlSchema.optional(),
+});
+
+const tradeNoteSideSchema = z.object({
+  tabLabel: z.string().trim().min(2).max(40),
+  badgeLabel: z.string().trim().min(2).max(40),
+  score: z.coerce.number().int().min(0).max(100),
+  verdict: z.string().trim().min(2).max(40),
+  rows: z
+    .array(
+      z.object({
+        label: z.string().trim().min(2).max(48),
+        value: z.string().trim().min(2).max(240),
+      })
+    )
+    .min(2)
+    .max(6),
+  takeaway: z.string().trim().min(4).max(280),
+});
+
 export const homePageConfigSchema = z.object({
   hero: z.object({
     backgroundImageUrl: safeAssetUrlSchema,
@@ -75,13 +120,15 @@ export const homePageConfigSchema = z.object({
     barStepSec: z.coerce.number().int().min(60).max(86400),
     sessionBars: z.coerce.number().int().min(10).max(240),
   }),
-  whoSection: z.object({
-    eyebrow: z.string().trim().min(1).max(60),
-    heading: z.string().trim().min(2).max(140),
-    subheading: z.string().trim().min(4).max(400),
-    carouselLabel: z.string().trim().min(1).max(60),
-    cards: z.array(whoCardSchema).min(1).max(8),
-  }),
+  whoSection: z
+    .object({
+      eyebrow: z.string().trim().min(1).max(60),
+      heading: z.string().trim().min(2).max(140),
+      subheading: z.string().trim().min(4).max(400),
+      carouselLabel: z.string().trim().min(1).max(60),
+      cards: z.array(whoCardSchema).min(1).max(8),
+    })
+    .optional(),
   tracksSection: z.object({
     eyebrow: z.string().trim().min(1).max(60),
     heading: z.string().trim().min(2).max(140),
@@ -110,6 +157,27 @@ export const homePageConfigSchema = z.object({
     heading: z.string().trim().min(2).max(180),
     subheading: z.string().trim().min(4).max(450),
     checklist: z.array(z.string().trim().min(2).max(200)).min(1).max(10),
+  }),
+  testimonialsSection: z.object({
+    eyebrow: z.string().trim().min(1).max(60),
+    headingPrimary: z.string().trim().min(2).max(120),
+    headingMuted: z.string().trim().min(1).max(120),
+    carouselLabel: z.string().trim().min(1).max(80),
+    items: z.array(testimonialItemSchema).min(1).max(12),
+  }),
+  marqueeSection: z.object({
+    eyebrow: z.string().trim().min(1).max(60),
+    highlights: z.array(marqueePillSchema).min(3).max(16),
+    topics: z.array(marqueePillSchema).min(3).max(18),
+  }),
+  journalCompareSection: z.object({
+    eyebrow: z.string().trim().min(1).max(60),
+    heading: z.string().trim().min(2).max(160),
+    subheading: z.string().trim().min(4).max(320),
+    sampleTag: z.string().trim().min(2).max(80),
+    footnote: z.string().trim().min(4).max(200),
+    impulse: tradeNoteSideSchema,
+    reviewed: tradeNoteSideSchema,
   }),
   faqSection: z.object({
     eyebrow: z.string().trim().min(1).max(60),
