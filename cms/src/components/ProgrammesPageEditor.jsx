@@ -203,67 +203,6 @@ export default function ProgrammesPageEditor({ courses = [], categories = [], on
           </div>
         </div>
 
-        {/* 3. Three-Stage Path */}
-        <div className={cms.rowBetween} style={{ margin: '18px 0 10px', flexWrap: 'wrap', gap: '8px' }}>
-          <h3 style={{ fontSize: '0.98rem', margin: 0 }}>3. Step Cards Section</h3>
-          <button
-            type="button"
-            className={`${cms.btn} ${cms.btnSecondary} ${cms.btnSm}`}
-            onClick={() =>
-              addArrayItem('steps', {
-                tag: `STEP 0${(form.steps?.length || 0) + 1}`,
-                title: 'New stage title',
-                description: 'Describe what learners build in this stage.',
-                ctaLabel: 'Explore courses',
-              })
-            }
-          >
-            <Plus size={14} />
-            <span>Add Step</span>
-          </button>
-        </div>
-        <div className={cms.field}>
-          <label htmlFor="pg-steps-heading">Section heading</label>
-          <input id="pg-steps-heading" type="text" value={form.stepsHeading} onChange={(e) => setField('stepsHeading', e.target.value)} required />
-        </div>
-        <div className={cms.stack} style={{ gap: '10px' }}>
-          {(form.steps || []).map((step, idx) => (
-            <div
-              key={`step-${idx}`}
-              style={{
-                border: '1px solid var(--color-outline-variant)',
-                borderRadius: 'var(--radius-sm)',
-                padding: '12px',
-                backgroundColor: 'var(--color-surface-low)',
-              }}
-            >
-              <div className={cms.gridTwo}>
-                <div className={cms.field}>
-                  <label htmlFor={`pg-step-tag-${idx}`}>Tag</label>
-                  <input id={`pg-step-tag-${idx}`} type="text" value={step.tag} onChange={(e) => updateArrayItem('steps', idx, { tag: e.target.value })} required />
-                </div>
-                <div className={cms.field}>
-                  <label htmlFor={`pg-step-title-${idx}`}>Title</label>
-                  <input id={`pg-step-title-${idx}`} type="text" value={step.title} onChange={(e) => updateArrayItem('steps', idx, { title: e.target.value })} required />
-                </div>
-                <div className={cms.field}>
-                  <label htmlFor={`pg-step-desc-${idx}`}>Description</label>
-                  <input id={`pg-step-desc-${idx}`} type="text" value={step.description} onChange={(e) => updateArrayItem('steps', idx, { description: e.target.value })} required />
-                </div>
-                <div className={cms.field}>
-                  <label htmlFor={`pg-step-cta-${idx}`}>Link text</label>
-                  <div style={{ display: 'flex', gap: '8px' }}>
-                    <input id={`pg-step-cta-${idx}`} type="text" value={step.ctaLabel} onChange={(e) => updateArrayItem('steps', idx, { ctaLabel: e.target.value })} required />
-                    <button type="button" className={`${cms.btn} ${cms.btnDanger} ${cms.btnSm}`} onClick={() => removeArrayItem('steps', idx)} aria-label="Remove step">
-                      <Trash size={14} />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
         {/* 4. Quick Focus Chips */}
         <div className={cms.rowBetween} style={{ margin: '18px 0 10px', flexWrap: 'wrap', gap: '8px' }}>
           <h3 style={{ fontSize: '0.98rem', margin: 0 }}>4. Quick Focus Chips</h3>

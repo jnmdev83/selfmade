@@ -243,7 +243,6 @@ export function ProgrammesListingSkeleton() {
   return (
     <>
       <ProgrammesHeroSkeleton />
-      <ProgrammesStepsSkeleton />
       <ProgrammesTopicsSkeleton />
       <section className={listing.bandWhite}>
         <div className={ui.container}>

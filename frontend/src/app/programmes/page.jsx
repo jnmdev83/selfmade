@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
-  ArrowDown,
   ArrowLeft,
   CaretDown,
   CaretUp,
@@ -25,7 +24,6 @@ import {
   ProgrammesFaqSkeleton,
   ProgrammesHeroSkeleton,
   ProgrammesListingSkeleton,
-  ProgrammesStepsSkeleton,
   ProgrammesTopicsSkeleton,
   ProgrammesTrackCardsSkeleton,
 } from '../../components/ProgrammesSkeleton';
@@ -557,45 +555,7 @@ function ListingInner() {
           </section>
         )}
 
-        {/* 2. Three-Stage Path (global catalog view only) */}
-        {!isPathView && !pageConfig && !pageConfigError && <ProgrammesStepsSkeleton />}
-        {!isPathView && pageConfig?.steps?.length > 0 && (
-          <section className={`${listing.bandWhite} ${listing.stepsBand}`} aria-labelledby="step-path-heading">
-            <div className={ui.container}>
-              <h2 id="step-path-heading" className={listing.headlineLg}>
-                {pageConfig.stepsHeading}
-              </h2>
-
-              <MobileCarousel gridClassName={listing.threeGrid} label="Learning stages" slideWidth="86%">
-                {pageConfig.steps.map((step, idx) => (
-                  <div key={`${step.tag}-${idx}`} className={listing.stepCard}>
-                    <div>
-                      <span className={listing.stepTag}>{step.tag}</span>
-                      <h3 style={{ fontSize: '1.18rem', marginBottom: '6px' }}>{step.title}</h3>
-                      <p className={ui.muted} style={{ marginBottom: 0 }}>
-                        {step.description}
-                      </p>
-                    </div>
-                    <a
-                      href="#included-courses"
-                      style={{
-                        fontWeight: 700,
-                        fontSize: '0.86rem',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                      }}
-                    >
-                      {step.ctaLabel} <ArrowDown size={15} aria-hidden="true" />
-                    </a>
-                  </div>
-                ))}
-              </MobileCarousel>
-            </div>
-          </section>
-        )}
-
-        {/* 3. Topic Quick Selector Strip (highlights active learning path) */}
+        {/* 2. Topic Quick Selector Strip (highlights active learning path) */}
         {!pageConfig && !pageConfigError && <ProgrammesTopicsSkeleton />}
         {pageConfig?.quickTopics?.length > 0 && (
           <section
