@@ -210,66 +210,6 @@ const HOME_PAGE_SEED = {
       { label: 'Multi-Timeframe Trends', href: '/programmes?q=timeframe' },
     ],
   },
-  journalCompareSection: {
-    eyebrow: 'INSIDE THE JOURNAL',
-    heading: 'Same chart. Two very different decisions.',
-    subheading:
-      'Flip the switch to see how writing down your reasoning transforms an impulsive click into a reviewable process.',
-    sampleTag: 'NSE: 30D+ HISTORICAL SAMPLE · SWING · ₹0 VIRTUAL',
-    footnote: 'Educational example using simulated funds on historical structure — not a live trade call.',
-    impulse: {
-      tabLabel: 'Impulse Entry',
-      badgeLabel: 'UNPLANNED',
-      score: 34,
-      verdict: 'Needs discipline',
-      rows: [
-        {
-          label: 'Reason for entry',
-          value: 'Big green candle looked unstoppable — jumped in after seeing chat hype.',
-        },
-        {
-          label: 'Invalidation / stop',
-          value: 'No stop written before entry. “Will watch it and exit if it feels weak.”',
-        },
-        {
-          label: 'Position sizing',
-          value: 'Oversized to recover last week’s loss quickly — no risk cap calculated.',
-        },
-        {
-          label: 'Emotional state',
-          value: 'Rushed · FOMO · Checking price every 2 minutes.',
-        },
-      ],
-      takeaway:
-        'Without a written stop or risk cap, even a winning outcome reinforces habits that eventually wipe out a month of progress.',
-    },
-    reviewed: {
-      tabLabel: 'Reviewed Entry',
-      badgeLabel: '5×20 RUBRIC',
-      score: 88,
-      verdict: 'Process-ready',
-      rows: [
-        {
-          label: 'Reason for entry',
-          value: 'Daily higher low held above prior resistance zone with shrinking pullback volume.',
-        },
-        {
-          label: 'Invalidation / stop',
-          value: 'Defined before clicking buy: hard exit below the pullback swing low (1R risk).',
-        },
-        {
-          label: 'Position sizing',
-          value: 'Sized strictly so a full stop-out equals exactly 1% of simulated capital.',
-        },
-        {
-          label: 'Emotional state',
-          value: 'Calm · Pre-planned · Outcome logged honestly in trade journal.',
-        },
-      ],
-      takeaway:
-        'You cannot control the next candle — you can control setup quality, invalidation, and how much you allow yourself to lose.',
-    },
-  },
   faqSection: {
     eyebrow: 'Questions',
     heading: 'Before you start',
@@ -324,7 +264,7 @@ const SITE_CONFIG_SEED = {
     signOutLabel: 'Sign out',
     navLinks: [
       { label: 'Programmes', href: '/programmes', matchPrefix: '/programmes' },
-      { label: 'How it works', href: '/#how', sectionId: 'how' },
+      { label: 'Events', href: '/#webinars', sectionId: 'webinars' },
       { label: 'Mentors', href: '/educators', matchPrefix: '/educators' },
       { label: 'About us', href: '/about', matchPrefix: '/about' },
       {
@@ -347,7 +287,7 @@ const SITE_CONFIG_SEED = {
         heading: 'Platform',
         links: [
           { label: 'Programmes', href: '/#programmes', authVisibility: 'all' },
-          { label: 'How it works', href: '/#how', authVisibility: 'all' },
+          { label: 'Events', href: '/#webinars', authVisibility: 'all' },
           { label: 'FAQ', href: '/#faq', authVisibility: 'all' },
           { label: 'About us', href: '/about', authVisibility: 'all' },
         ],

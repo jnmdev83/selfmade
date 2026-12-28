@@ -5,7 +5,6 @@ import Link from 'next/link';
 import HomeLiveChart from './HomeLiveChart';
 import UpcomingWebinarsStrip from './UpcomingWebinarsStrip';
 import HowItWorksCarousel from './HowItWorksCarousel';
-import TradeCompareToggle from './TradeCompareToggle';
 import TestimonialsCarousel from './TestimonialsCarousel';
 import SkillsMarqueeStrip from './SkillsMarqueeStrip';
 import TopBar from './TopBar';
@@ -209,7 +208,6 @@ export default function HomeClient({
     heroChart,
     tracksSection,
     howSection,
-    journalCompareSection,
     journalSection,
     testimonialsSection,
     marqueeSection,
@@ -438,9 +436,6 @@ export default function HomeClient({
 
         {/* How it works — 3D curved Dark Card Carousel strictly hydrated from CMS */}
         <HowItWorksCarousel section={howSection} />
-
-        {/* Signature interactive trade-journal comparison toggle (CMS-managed) */}
-        <TradeCompareToggle section={journalCompareSection} />
 
         {/* Trade journal feature */}
         <section className={`${s.sectionCompactTop} ${s.deferSection}`}>

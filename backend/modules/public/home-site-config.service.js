@@ -170,15 +170,17 @@ export const homePageConfigSchema = z.object({
     highlights: z.array(marqueePillSchema).min(3).max(16),
     topics: z.array(marqueePillSchema).min(3).max(18),
   }),
-  journalCompareSection: z.object({
-    eyebrow: z.string().trim().min(1).max(60),
-    heading: z.string().trim().min(2).max(160),
-    subheading: z.string().trim().min(4).max(320),
-    sampleTag: z.string().trim().min(2).max(80),
-    footnote: z.string().trim().min(4).max(200),
-    impulse: tradeNoteSideSchema,
-    reviewed: tradeNoteSideSchema,
-  }),
+  journalCompareSection: z
+    .object({
+      eyebrow: z.string().trim().min(1).max(60),
+      heading: z.string().trim().min(2).max(160),
+      subheading: z.string().trim().min(4).max(320),
+      sampleTag: z.string().trim().min(2).max(80),
+      footnote: z.string().trim().min(4).max(200),
+      impulse: tradeNoteSideSchema,
+      reviewed: tradeNoteSideSchema,
+    })
+    .optional(),
   faqSection: z.object({
     eyebrow: z.string().trim().min(1).max(60),
     heading: z.string().trim().min(2).max(140),
