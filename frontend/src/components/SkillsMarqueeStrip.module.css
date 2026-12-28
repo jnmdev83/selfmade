@@ -2,7 +2,7 @@
   position: relative;
   overflow: hidden;
   padding: 34px 0 38px;
-  margin: 8px 0 0;
+  margin: 0;
   background:
     radial-gradient(720px 260px at 18% 0%, rgba(199, 91, 116, 0.24), transparent 65%),
     radial-gradient(640px 260px at 84% 100%, rgba(245, 158, 11, 0.14), transparent 68%),

@@ -309,7 +309,7 @@ export default function HomeClient({
         <SkillsMarqueeStrip section={marqueeSection} />
 
         {/* Numbered Learning Tracks (CMS categories + courses) */}
-        <section id="programmes" className={`${s.sectionNoTop} ${s.deferSection}`}>
+        <section id="programmes" className={`${s.section} ${s.deferSection}`}>
           <div className={s.wrap}>
             <div className={s.tracksHead}>
               <div>
