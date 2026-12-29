@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Plus, Trash, PencilSimple, ArrowSquareOut } from '@phosphor-icons/react';
 import { apiRequest, clearApiCache } from '../lib/api-client';
 import Pagination, { usePagination } from './Pagination';
+import DatePicker from './DatePicker';
 import cms from '../styles/cms.module.css';
 
 const PUBLIC_WEB_URL = process.env.NEXT_PUBLIC_WEB_URL || 'http://localhost:3000';
@@ -330,7 +331,14 @@ export default function PracticeDrillsManager({ courses = [], onNotice, onError 
             </div>
             <div className={cms.field}>
               <label htmlFor="dr-date">Candle end date (must be ≥30d ago)</label>
-              <input id="dr-date" type="date" value={form.candleEndDate} onChange={(e) => setForm((p) => ({ ...p, candleEndDate: e.target.value }))} required />
+              <DatePicker
+                id="dr-date"
+                mode="historical"
+                value={form.candleEndDate}
+                onChange={(val) => setForm((p) => ({ ...p, candleEndDate: val }))}
+                placeholder="Select end date (≥30d ago)"
+                required
+              />
             </div>
             <div className={cms.field}>
               <label htmlFor="dr-course">Linked course (optional)</label>

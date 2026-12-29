@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { PencilSimple, Plus, Trash, ChartLineUp } from '@phosphor-icons/react';
 import { apiRequest } from '../../lib/api-client';
 import Pagination, { usePagination } from '../Pagination';
+import DatePicker from '../DatePicker';
 import cms from '../../styles/cms.module.css';
 
 const SAMPLE_30D_CANDLES = [
@@ -369,12 +370,13 @@ export default function ChartDrillsTab({
           </div>
           <div className={cms.field}>
             <label htmlFor="cd-end">Historical end date (&ge; 30d old)</label>
-            <input
+            <DatePicker
               id="cd-end"
-              type="date"
+              mode="historical"
               value={candleEndDate}
-              onChange={(e) => setCandleEndDate(e.target.value)}
+              onChange={setCandleEndDate}
               disabled={!canEdit}
+              placeholder="Select end date (≥30d ago)"
               required
             />
           </div>

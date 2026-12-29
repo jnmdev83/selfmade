@@ -8,6 +8,7 @@ import { Check } from '@phosphor-icons/react';
 import TopBar from '../../components/TopBar';
 import Footer from '../../components/Footer';
 import PasswordInput from '../../components/PasswordInput';
+import DatePicker from '../../components/DatePicker';
 import { FormSkeleton } from '../../components/Skeleton';
 import { apiRequest, setAccessToken } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth-context';
@@ -224,11 +225,12 @@ function RegisterFormInner() {
             <div className={ui.twoCol}>
               <div className={ui.field}>
                 <label htmlFor="dob">Date of birth (18+ required)</label>
-                <input
+                <DatePicker
                   id="dob"
-                  type="date"
+                  mode="dob"
                   value={dateOfBirth}
-                  onChange={(e) => setDateOfBirth(e.target.value)}
+                  onChange={setDateOfBirth}
+                  placeholder="Select your birth date"
                   required
                 />
                 {fieldErrors.dateOfBirth && (

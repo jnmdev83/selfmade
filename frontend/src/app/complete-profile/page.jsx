@@ -6,6 +6,7 @@ import * as Checkbox from '@radix-ui/react-checkbox';
 import { Check } from '@phosphor-icons/react';
 import TopBar from '../../components/TopBar';
 import Footer from '../../components/Footer';
+import DatePicker from '../../components/DatePicker';
 import { FormSkeleton } from '../../components/Skeleton';
 import { useAuth } from '../../lib/auth-context';
 import { sanitizeNextPath } from '../../lib/supabase/config';
@@ -75,11 +76,12 @@ function CompleteProfileInner() {
         <div className={ui.twoCol}>
           <div className={ui.field}>
             <label htmlFor="cp-dob">Date of birth (18+ required)</label>
-            <input
+            <DatePicker
               id="cp-dob"
-              type="date"
+              mode="dob"
               value={dateOfBirth}
-              onChange={(e) => setDateOfBirth(e.target.value)}
+              onChange={setDateOfBirth}
+              placeholder="Select your birth date"
               required
             />
           </div>

@@ -185,7 +185,7 @@ export default function UpcomingWebinarsStrip({ initialWebinars = [] }) {
                     ) : (
                       <Clock size={14} aria-hidden="true" />
                     )}
-                    <span>{formatCountdown(w.startsAt, w.endsAt, nowMs)}</span>
+                    <span suppressHydrationWarning>{formatCountdown(w.startsAt, w.endsAt, nowMs)}</span>
                   </div>
                 </div>
 

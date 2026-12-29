@@ -6,6 +6,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { CalendarCheck, Plus, VideoCamera, X } from '@phosphor-icons/react';
 import { TableSkeleton } from '../../components/Skeleton';
 import Pagination, { usePagination } from '../../components/Pagination';
+import DatePicker from '../../components/DatePicker';
 import { useAuth } from '../../lib/auth-context';
 import { apiRequest, peekApiCache, peekMemoryCache } from '../../lib/api-client';
 import cms from '../../styles/cms.module.css';
@@ -474,21 +475,23 @@ export default function BatchesPage() {
                       </div>
                       <div className={cms.field}>
                         <label htmlFor="nb-start">Start date &amp; time</label>
-                        <input
+                        <DatePicker
                           id="nb-start"
-                          type="datetime-local"
+                          withTime
                           value={startDate}
-                          onChange={(e) => setStartDate(e.target.value)}
+                          onChange={setStartDate}
+                          placeholder="Select start date & time"
                           required
                         />
                       </div>
                       <div className={cms.field}>
                         <label htmlFor="nb-end">End date (optional)</label>
-                        <input
+                        <DatePicker
                           id="nb-end"
-                          type="datetime-local"
+                          withTime
                           value={endDate}
-                          onChange={(e) => setEndDate(e.target.value)}
+                          onChange={setEndDate}
+                          placeholder="Select end date & time"
                         />
                       </div>
                       <div className={cms.field}>
@@ -606,11 +609,12 @@ export default function BatchesPage() {
                     </div>
                     <div className={cms.field}>
                       <label htmlFor="bl-starts">Starts at</label>
-                      <input
+                      <DatePicker
                         id="bl-starts"
-                        type="datetime-local"
+                        withTime
                         value={liveStartsAt}
-                        onChange={(e) => setLiveStartsAt(e.target.value)}
+                        onChange={setLiveStartsAt}
+                        placeholder="Select class date & time"
                         required
                       />
                     </div>

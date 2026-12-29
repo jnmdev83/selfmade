@@ -17,6 +17,7 @@ import {
 import TopBar from '../../components/TopBar';
 import LoopBar from '../../components/LoopBar';
 import Footer from '../../components/Footer';
+import DatePicker from '../../components/DatePicker';
 import { DashboardSkeleton, ListRowsSkeleton } from '../../components/Skeleton';
 import Pagination, { usePagination } from '../../components/Pagination';
 import { useAuth } from '../../lib/auth-context';
@@ -785,11 +786,12 @@ export default function TradingJournalPage() {
                       </div>
                       <div className={ui.field}>
                         <label htmlFor="j-date">Trade date</label>
-                        <input
+                        <DatePicker
                           id="j-date"
-                          type="date"
                           value={tradeDate}
-                          onChange={(e) => setTradeDate(e.target.value)}
+                          onChange={setTradeDate}
+                          maxDate={new Date().toISOString().slice(0, 10)}
+                          placeholder="Select trade date"
                           required
                         />
                       </div>

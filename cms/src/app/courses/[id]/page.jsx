@@ -23,6 +23,7 @@ import { CourseBuilderSkeleton } from '../../../components/Skeleton';
 import RubricEditor, { DEFAULT_CMS_RUBRIC } from '../../../components/course-builder/RubricEditor';
 import ChartDrillsTab from '../../../components/course-builder/ChartDrillsTab';
 import CourseReviewsTab from '../../../components/course-builder/CourseReviewsTab';
+import DatePicker from '../../../components/DatePicker';
 import { useAuth } from '../../../lib/auth-context';
 import {
   apiRequest,
@@ -2002,11 +2003,12 @@ export default function CourseBuilderDetailPage() {
                     </div>
                     <div className={cms.field}>
                       <label htmlFor="ls-sess-start">Start date &amp; time</label>
-                      <input
+                      <DatePicker
                         id="ls-sess-start"
-                        type="datetime-local"
+                        withTime
                         value={sessStartsAt}
-                        onChange={(e) => setSessStartsAt(e.target.value)}
+                        onChange={setSessStartsAt}
+                        placeholder="Select session date & time"
                         required
                       />
                     </div>
@@ -2079,11 +2081,12 @@ export default function CourseBuilderDetailPage() {
                       </div>
                       <div className={cms.field}>
                         <label htmlFor="asg-due">Due date (optional)</label>
-                        <input
+                        <DatePicker
                           id="asg-due"
-                          type="datetime-local"
+                          withTime
                           value={asgDueAt}
-                          onChange={(e) => setAsgDueAt(e.target.value)}
+                          onChange={setAsgDueAt}
+                          placeholder="Select due date & time"
                         />
                       </div>
                     </div>

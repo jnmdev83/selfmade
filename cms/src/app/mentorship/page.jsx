@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Calendar, Plus } from '@phosphor-icons/react';
 import { CardsSkeleton, FormSkeleton } from '../../components/Skeleton';
 import Pagination, { usePagination } from '../../components/Pagination';
+import DatePicker from '../../components/DatePicker';
 import { useAuth } from '../../lib/auth-context';
 import { apiRequest, peekApiCache, peekMemoryCache } from '../../lib/api-client';
 import cms from '../../styles/cms.module.css';
@@ -182,11 +183,12 @@ export default function StudioMentorshipPage() {
                 </div>
                 <div className={cms.field}>
                   <label htmlFor="ms-starts">Date &amp; time</label>
-                  <input
+                  <DatePicker
                     id="ms-starts"
-                    type="datetime-local"
+                    withTime
                     value={startsAt}
-                    onChange={(e) => setStartsAt(e.target.value)}
+                    onChange={setStartsAt}
+                    placeholder="Select slot date & time"
                     required
                   />
                 </div>

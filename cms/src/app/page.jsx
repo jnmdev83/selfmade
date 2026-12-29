@@ -18,6 +18,7 @@ import {
 import { DashboardSkeleton } from '../components/Skeleton';
 import MobileCarousel from '../components/MobileCarousel';
 import PasswordInput from '../components/PasswordInput';
+import DatePicker from '../components/DatePicker';
 import Pagination, { usePagination } from '../components/Pagination';
 import { useAuth } from '../lib/auth-context';
 import { apiRequest, peekApiCache, peekMemoryCache, setAccessToken } from '../lib/api-client';
@@ -1074,11 +1075,12 @@ function StudioHomePageInner() {
                         </div>
                         <div className={cms.field}>
                           <label htmlFor="cms-reg-dob">Date of birth (18+ required)</label>
-                          <input
+                          <DatePicker
                             id="cms-reg-dob"
-                            type="date"
+                            mode="dob"
                             value={regDob}
-                            onChange={(e) => setRegDob(e.target.value)}
+                            onChange={setRegDob}
+                            placeholder="Select your birth date"
                             required
                           />
                         </div>

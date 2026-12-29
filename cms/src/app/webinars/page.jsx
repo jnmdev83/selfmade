@@ -19,6 +19,7 @@ import {
 } from '@phosphor-icons/react';
 import { TableSkeleton } from '../../components/Skeleton';
 import Pagination, { usePagination } from '../../components/Pagination';
+import DatePicker from '../../components/DatePicker';
 import { useAuth } from '../../lib/auth-context';
 import { apiRequest, uploadFileWithPresign } from '../../lib/api-client';
 import cms from '../../styles/cms.module.css';
@@ -661,11 +662,12 @@ export default function StudioWebinarsPage() {
                 </div>
                 <div className={cms.field}>
                   <label htmlFor="wb-start">Start date &amp; time</label>
-                  <input
+                  <DatePicker
                     id="wb-start"
-                    type="datetime-local"
+                    withTime
                     value={startsAtLocal}
-                    onChange={(e) => setStartsAtLocal(e.target.value)}
+                    onChange={setStartsAtLocal}
+                    placeholder="Select webinar date & time"
                     required
                   />
                 </div>
