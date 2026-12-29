@@ -81,84 +81,34 @@ export default function ShoppingCartPage() {
 
     setProcessing(true);
     try {
-      // Enrol any zero-cost items first
-      const freeItems = items.filter((i) => (i.priceInr || 0) === 0);
-      for (const freeItem of freeItems) {
+      const enrolledItems = [...items];
+      for (const item of enrolledItems) {
         await apiRequest('/enrolments/free', {
           method: 'POST',
-          body: { courseId: freeItem.id },
+          body: { courseId: item.id },
         });
-        removeItem(freeItem.slug);
-        setEnrolledCourseSlug(freeItem.slug);
+        removeItem(item.slug);
+        setEnrolledCourseSlug(item.slug);
       }
 
-      const paidItems = items.filter((i) => (i.priceInr || 0) > 0);
-      if (paidItems.length === 0) {
-        await refreshEnrolments({ fresh: true });
-        setCheckoutNotice('Free enrolment confirmed! Opening your study desk…');
-        if (freeItems[0]) {
-          router.push(`/learn/${freeItems[0].slug}`);
-        }
-        return;
-      }
-
-      // Create Razorpay order for first paid course in bag
-      const target = paidItems[0];
-      const res = await apiRequest('/payments/orders', {
-        method: 'POST',
-        body: { courseId: target.id },
-      });
-
-      if (res.checkout?.mode === 'live' && res.checkout?.keyId && typeof window !== 'undefined') {
-        if (!window.Razorpay) {
-          await new Promise((resolve, reject) => {
-            const s = document.createElement('script');
-            s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-            s.onload = resolve;
-            s.onerror = () => reject(new Error('Could not load Razorpay Checkout SDK.'));
-            document.body.appendChild(s);
-          });
-        }
-        const rzp = new window.Razorpay({
-          key: res.checkout.keyId,
-          amount: res.order.amountPaise,
-          currency: res.order.currency,
-          name: 'LearnNEarn Education',
-          description: res.order.courseTitle,
-          order_id: res.order.razorpayOrderId,
-          prefill: { email: user.email, name: user.profile?.fullName || '' },
-          handler: async (paymentResp) => {
-            await apiRequest('/payments/verify', {
-              method: 'POST',
-              body: {
-                razorpayOrderId: paymentResp.razorpay_order_id,
-                razorpayPaymentId: paymentResp.razorpay_payment_id,
-                razorpaySignature: paymentResp.razorpay_signature,
-              },
-            });
-            setCheckoutNotice(
-              'Payment signature verified. Waiting for Razorpay webhook confirmation — check My Study Desk shortly.'
-            );
-            removeItem(target.slug);
-          },
-        });
-        rzp.open();
-      } else {
-        setCheckoutError('Online payments are not configured yet. Please check back shortly.');
+      await refreshEnrolments({ fresh: true });
+      setCheckoutNotice('Enrolment confirmed! Opening your study desk…');
+      if (enrolledItems[0]) {
+        router.push(`/learn/${enrolledItems[0].slug}`);
       }
     } catch (err) {
       if (
         err?.code === 'ALREADY_ENROLLED' ||
         String(err?.message || '').toLowerCase().includes('already enrolled')
       ) {
-        const targetSlug = items.find((i) => (i.priceInr || 0) > 0)?.slug;
+        const targetSlug = items[0]?.slug;
         if (targetSlug) {
           removeItem(targetSlug);
           setEnrolledCourseSlug(targetSlug);
         }
         refreshEnrolments({ fresh: true });
       }
-      setCheckoutError(err.message || 'Checkout could not be started.');
+      setCheckoutError(err.message || 'Could not complete enrolment. Please try again.');
     } finally {
       setProcessing(false);
     }
@@ -337,12 +287,12 @@ export default function ShoppingCartPage() {
                 onClick={handleCheckoutClick}
                 className={`${ui.btn} ${ui.btnPrimary}`}
               >
-                <span>{processing ? 'Preparing order…' : 'Proceed to Enrol'}</span>
+                <span>{processing ? 'Enrolling…' : 'Proceed to Enrol'}</span>
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
 
               <p className={ui.muted} style={{ textAlign: 'center', fontSize: '0.8rem', marginBottom: 0 }}>
-                Server-created Razorpay orders &amp; verified webhooks confirm enrolment
+                Instant enrolment — no payment required right now
               </p>
 
               {checkoutError && (

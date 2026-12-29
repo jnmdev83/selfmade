@@ -1,3 +1,4 @@
+import { env } from '../../config/env.js';
 import { prisma } from '../../config/db.js';
 import { AppError } from '../../utils/errors.js';
 import { recordAuditLog } from '../../services/audit.service.js';
@@ -15,7 +16,8 @@ export async function enrolFreeCourse(userId, courseId) {
   if (!course) {
     throw new AppError(404, 'COURSE_NOT_FOUND', 'Published programme not found.');
   }
-  if (course.priceInr > 0) {
+  const razorpayEnabled = Boolean(env.razorpayKeyId && env.razorpayKeySecret);
+  if (course.priceInr > 0 && razorpayEnabled) {
     throw new AppError(
       400,
       'PAYMENT_REQUIRED',
@@ -40,7 +42,7 @@ export async function enrolFreeCourse(userId, courseId) {
 
   await recordAuditLog({
     actorId: userId,
-    action: 'FREE_ENROLMENT_CREATED',
+    action: course.priceInr > 0 ? 'DIRECT_ENROLMENT_CREATED' : 'FREE_ENROLMENT_CREATED',
     entityType: 'ENROLMENT',
     entityId: enrolment.id,
     metaJson: { courseId, slug: course.slug },

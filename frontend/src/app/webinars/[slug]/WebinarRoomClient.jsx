@@ -2012,7 +2012,11 @@ export default function WebinarRoomClient({
     );
   }
 
-  const needsPayment = !webinar.isFree && !webinar.isRegistered && !webinar.isHost;
+  const needsPayment =
+    !webinar.isFree &&
+    webinar.paymentsEnabled !== false &&
+    !webinar.isRegistered &&
+    !webinar.isHost;
   const effectiveJoinMicOn = joinMicOn !== null ? joinMicOn : Boolean(webinar.isHost);
   const effectiveJoinVideoOn = joinVideoOn !== null ? joinVideoOn : Boolean(webinar.isHost);
   const isInLiveRoom = Boolean(

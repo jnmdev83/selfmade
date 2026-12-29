@@ -203,6 +203,7 @@ function formatWebinarDto(
     endsAt: row.endsAt,
     priceInr: row.priceInr,
     isFree: !isPaid,
+    paymentsEnabled: isRazorpayConfigured(),
     capacity: row.capacity,
     status: row.status,
     liveState,
@@ -595,7 +596,7 @@ export async function issueJoinToken(idOrSlug, user = null, input = {}) {
     hostLaunch ||
       (user && (user.id === webinar.hostId || user.roles?.includes('ADMIN')))
   );
-  const isPaidWebinar = Number(webinar.priceInr || 0) > 0;
+  const isPaidWebinar = Number(webinar.priceInr || 0) > 0 && isRazorpayConfigured();
 
   let participantName = String(input.displayName || '').trim().slice(0, 60);
   if (hostLaunch && !participantName) {
