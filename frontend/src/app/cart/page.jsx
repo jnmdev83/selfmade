@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   Bag,
@@ -12,6 +11,7 @@ import {
 } from '@phosphor-icons/react';
 import TopBar from '../../components/TopBar';
 import Footer from '../../components/Footer';
+import EnrolmentSuccessDialog from '../../components/EnrolmentSuccessDialog';
 import { apiRequest } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth-context';
 import { useCart } from '../../lib/cart-context';
@@ -28,7 +28,6 @@ function formatPriceInr(amount) {
  * LearnNEarn Study Enrolment Bag (/cart) synced with CartProvider and live API recommendations.
  */
 export default function ShoppingCartPage() {
-  const router = useRouter();
   const { user } = useAuth();
   const {
     items,
@@ -47,6 +46,7 @@ export default function ShoppingCartPage() {
   const [checkoutError, setCheckoutError] = useState('');
   const [processing, setProcessing] = useState(false);
   const [enrolledCourseSlug, setEnrolledCourseSlug] = useState('');
+  const [enrolledModalItems, setEnrolledModalItems] = useState([]);
 
   useEffect(() => {
     let active = true;
@@ -80,6 +80,7 @@ export default function ShoppingCartPage() {
     if (items.length === 0) return;
 
     setProcessing(true);
+    const succeeded = [];
     try {
       const enrolledItems = [...items];
       for (const item of enrolledItems) {
@@ -87,16 +88,28 @@ export default function ShoppingCartPage() {
           method: 'POST',
           body: { courseId: item.id },
         });
+        succeeded.push({
+          id: item.id,
+          slug: item.slug,
+          title: item.title,
+          educatorName: item.educatorName,
+        });
         removeItem(item.slug);
         setEnrolledCourseSlug(item.slug);
       }
 
       await refreshEnrolments({ fresh: true });
-      setCheckoutNotice('Enrolment confirmed! Opening your study desk…');
-      if (enrolledItems[0]) {
-        router.push(`/learn/${enrolledItems[0].slug}`);
-      }
+      setEnrolledModalItems(succeeded);
+      setCheckoutNotice(
+        succeeded.length === 1
+          ? `Successfully enrolled in ${succeeded[0].title}!`
+          : `Successfully enrolled in ${succeeded.length} programmes!`
+      );
     } catch (err) {
+      if (succeeded.length > 0) {
+        refreshEnrolments({ fresh: true });
+        setEnrolledModalItems(succeeded);
+      }
       if (
         err?.code === 'ALREADY_ENROLLED' ||
         String(err?.message || '').toLowerCase().includes('already enrolled')
@@ -397,6 +410,13 @@ export default function ShoppingCartPage() {
           </section>
         )}
       </main>
+      <EnrolmentSuccessDialog
+        open={enrolledModalItems.length > 0}
+        onOpenChange={(open) => {
+          if (!open) setEnrolledModalItems([]);
+        }}
+        courses={enrolledModalItems}
+      />
       <Footer />
     </>
   );

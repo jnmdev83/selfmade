@@ -25,6 +25,7 @@ import {
 } from '@phosphor-icons/react';
 import TopBar from '../../../components/TopBar';
 import Footer from '../../../components/Footer';
+import EnrolmentSuccessDialog from '../../../components/EnrolmentSuccessDialog';
 import { DetailPageSkeleton, Skeleton } from '../../../components/Skeleton';
 import { apiRequest, peekApiCache } from '../../../lib/api-client';
 import { useAuth } from '../../../lib/auth-context';
@@ -97,6 +98,7 @@ export default function ProgrammeDetailClient({
   const [lockedLessonModal, setLockedLessonModal] = useState(null);
   const [enrollingFree, setEnrollingFree] = useState(false);
   const [enrolNotice, setEnrolNotice] = useState('');
+  const [enrolSuccessState, setEnrolSuccessState] = useState(null);
   const [reviewsList, setReviewsList] = useState(initialCourse?.reviews || []);
   const [reviewRating, setReviewRating] = useState('5');
   const [reviewComment, setReviewComment] = useState('');
@@ -241,11 +243,15 @@ export default function ProgrammeDetailClient({
       setEnrolmentOverride(true);
       refreshEnrolments({ fresh: true });
       setLockedLessonModal(null);
-      router.push(
-        targetLessonId
-          ? `/learn/${course.slug}?lesson=${encodeURIComponent(targetLessonId)}`
-          : `/learn/${course.slug}`
-      );
+      setEnrolSuccessState({
+        course: {
+          id: course.id,
+          slug: course.slug,
+          title: course.title,
+          educatorName: course.educator?.fullName || '',
+        },
+        targetLessonId,
+      });
     } catch (err) {
       setEnrolNotice(err.message || 'Could not enrol in free programme.');
     } finally {
@@ -1350,6 +1356,15 @@ export default function ProgrammeDetailClient({
           )}
         </div>
       </div>
+
+      <EnrolmentSuccessDialog
+        open={Boolean(enrolSuccessState)}
+        onOpenChange={(open) => {
+          if (!open) setEnrolSuccessState(null);
+        }}
+        courses={enrolSuccessState ? [enrolSuccessState.course] : []}
+        targetLessonId={enrolSuccessState?.targetLessonId || ''}
+      />
 
       <Footer />
     </>
