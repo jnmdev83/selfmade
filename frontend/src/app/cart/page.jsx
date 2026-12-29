@@ -3,14 +3,12 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import * as Dialog from '@radix-ui/react-dialog';
 import {
   ArrowRight,
   Bag,
   ShieldCheck,
   Star,
   Tag,
-  X,
 } from '@phosphor-icons/react';
 import TopBar from '../../components/TopBar';
 import Footer from '../../components/Footer';
@@ -24,11 +22,6 @@ function formatPriceInr(amount) {
   const numeric = Number(amount || 0);
   if (numeric <= 0) return 'Free';
   return `₹${numeric.toLocaleString('en-IN')}`;
-}
-
-function formatPaiseInr(paise) {
-  const numeric = Number(paise || 0) / 100;
-  return `₹${numeric.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 /**
@@ -53,7 +46,6 @@ export default function ShoppingCartPage() {
   const [checkoutNotice, setCheckoutNotice] = useState('');
   const [checkoutError, setCheckoutError] = useState('');
   const [processing, setProcessing] = useState(false);
-  const [sandboxOrder, setSandboxOrder] = useState(null);
   const [enrolledCourseSlug, setEnrolledCourseSlug] = useState('');
 
   useEffect(() => {
@@ -152,10 +144,7 @@ export default function ShoppingCartPage() {
         });
         rzp.open();
       } else {
-        setSandboxOrder({
-          ...res.order,
-          courseSlug: target.slug,
-        });
+        setCheckoutError('Online payments are not configured yet. Please check back shortly.');
       }
     } catch (err) {
       if (
@@ -170,29 +159,6 @@ export default function ShoppingCartPage() {
         refreshEnrolments({ fresh: true });
       }
       setCheckoutError(err.message || 'Checkout could not be started.');
-    } finally {
-      setProcessing(false);
-    }
-  }
-
-  async function handleConfirmSandboxPayment() {
-    if (!sandboxOrder) return;
-    setProcessing(true);
-    setCheckoutError('');
-    try {
-      await apiRequest('/payments/dev-simulate-webhook', {
-        method: 'POST',
-        body: { orderId: sandboxOrder.id },
-      });
-      removeItem(sandboxOrder.courseSlug);
-      await refreshEnrolments({ fresh: true });
-      setEnrolledCourseSlug(sandboxOrder.courseSlug);
-      setCheckoutNotice(
-        `Payment & webhook verified (${sandboxOrder.receiptNumber}). You are now enrolled!`
-      );
-      setSandboxOrder(null);
-    } catch (err) {
-      setCheckoutError(err.message || 'Could not verify sandbox payment.');
     } finally {
       setProcessing(false);
     }
@@ -408,82 +374,6 @@ export default function ShoppingCartPage() {
                   ) : null}
                 </div>
               )}
-
-              <Dialog.Root
-                open={Boolean(sandboxOrder)}
-                onOpenChange={(open) => {
-                  if (!open) setSandboxOrder(null);
-                }}
-              >
-                <Dialog.Portal>
-                  <Dialog.Overlay className={ui.dialogOverlay} />
-                  <Dialog.Content className={ui.dialogContent}>
-                    {sandboxOrder && (
-                      <>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                          <Dialog.Title asChild>
-                            <h2 style={{ fontSize: '1.25rem' }}>Razorpay Sandbox Checkout</h2>
-                          </Dialog.Title>
-                          <Dialog.Close asChild>
-                            <button
-                              type="button"
-                              aria-label="Close"
-                              style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
-                            >
-                              <X size={18} />
-                            </button>
-                          </Dialog.Close>
-                        </div>
-
-                        <p className={ui.muted} style={{ marginBottom: '12px' }}>
-                          Order created on server. Live Razorpay keys are not set in{' '}
-                          <code>backend/.env</code>, so you can run the full HMAC signature +
-                          idempotent webhook confirmation pipeline in sandbox mode below.
-                        </p>
-
-                        <div
-                          style={{
-                            border: '1px solid var(--color-outline-variant)',
-                            borderRadius: 'var(--radius-sm)',
-                            padding: '12px 14px',
-                            backgroundColor: 'var(--color-surface-low)',
-                            marginBottom: '16px',
-                            fontSize: '0.9rem',
-                          }}
-                        >
-                          <div><strong>Programme:</strong> {sandboxOrder.courseTitle}</div>
-                          <div><strong>Order ID:</strong> <code>{sandboxOrder.razorpayOrderId}</code></div>
-                          <div><strong>Receipt:</strong> <code>{sandboxOrder.receiptNumber}</code></div>
-                          <div className="tabular">
-                            <strong>Total payable:</strong> {formatPaiseInr(sandboxOrder.amountPaise)}{' '}
-                            <span className={ui.muted}>
-                              (incl. {formatPaiseInr(sandboxOrder.gstAmountPaise)} GST)
-                            </span>
-                          </div>
-                        </div>
-
-                        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                          <button
-                            type="button"
-                            disabled={processing}
-                            onClick={handleConfirmSandboxPayment}
-                            className={`${ui.btn} ${ui.btnPrimary}`}
-                          >
-                            {processing
-                              ? 'Confirming webhook…'
-                              : 'Complete Verified Sandbox Payment'}
-                          </button>
-                          <Dialog.Close asChild>
-                            <button type="button" className={`${ui.btn} ${ui.btnSecondary}`}>
-                              Cancel
-                            </button>
-                          </Dialog.Close>
-                        </div>
-                      </>
-                    )}
-                  </Dialog.Content>
-                </Dialog.Portal>
-              </Dialog.Root>
 
               <div style={{ paddingTop: '12px', borderTop: '1px solid var(--color-outline-variant)', display: 'flex', flexDirection: 'column', gap: '8px', color: 'var(--color-on-surface-variant)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

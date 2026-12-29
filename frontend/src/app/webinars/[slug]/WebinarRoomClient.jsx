@@ -1779,7 +1779,6 @@ export default function WebinarRoomClient({
   const [joining, setJoining] = useState(false);
   const [paying, setPaying] = useState(false);
   const [endingWebinar, setEndingWebinar] = useState(false);
-  const [sandboxOrder, setSandboxOrder] = useState(null);
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
   const [roomSession, setRoomSession] = useState(null);
@@ -1958,32 +1957,10 @@ export default function WebinarRoomClient({
         });
         rzp.open();
       } else {
-        setSandboxOrder(res.order);
+        setActionError('Online payments are not configured yet. Please check back shortly.');
       }
     } catch (err) {
       setActionError(err.message || 'Could not initialize payment.');
-    } finally {
-      setPaying(false);
-    }
-  }
-
-  async function handleSandboxConfirm() {
-    if (!sandboxOrder) return;
-    setPaying(true);
-    setActionError('');
-    try {
-      await apiRequest(`/webinars/${encodeURIComponent(slug)}/dev-confirm-payment`, {
-        method: 'POST',
-        body: { razorpayOrderId: sandboxOrder.razorpayOrderId },
-      });
-      setSandboxOrder(null);
-      const updated = await apiRequest(`/webinars/${encodeURIComponent(slug)}`, {
-        fresh: true,
-      });
-      setWebinar(updated.webinar);
-      setNotice('Test payment confirmed! Click Join Live Room below.');
-    } catch (err) {
-      setActionError(err.message || 'Could not confirm test payment.');
     } finally {
       setPaying(false);
     }
@@ -2588,29 +2565,6 @@ export default function WebinarRoomClient({
                         >
                           Sign in to Register (₹{Number(webinar.priceInr).toLocaleString('en-IN')})
                         </Link>
-                      ) : sandboxOrder ? (
-                        <>
-                          <div className={styles.warnBox}>
-                            <strong>Sandbox Payment Mode</strong> (Razorpay live keys not set yet). Order{' '}
-                            <code>{sandboxOrder.razorpayOrderId}</code> created for ₹
-                            {(sandboxOrder.amountPaise / 100).toLocaleString('en-IN')}.
-                          </div>
-                          <button
-                            type="button"
-                            onClick={handleSandboxConfirm}
-                            disabled={paying}
-                            className={styles.primaryBtn}
-                          >
-                            {paying ? 'Confirming…' : 'Confirm Test Payment'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setSandboxOrder(null)}
-                            className={styles.secondaryBtn}
-                          >
-                            Cancel
-                          </button>
-                        </>
                       ) : (
                         <button
                           type="button"

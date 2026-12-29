@@ -17,10 +17,6 @@ const verifySchema = z.object({
   razorpaySignature: z.string().trim().min(10),
 });
 
-const sandboxSchema = z.object({
-  orderId: z.string().uuid('Valid order ID is required.'),
-});
-
 const adminOrdersQuerySchema = z.object({
   status: z.enum(['CREATED', 'PAID', 'FAILED', 'REFUNDED', 'PARTIALLY_REFUNDED']).optional(),
   page: z.coerce.number().int().min(1).default(1),
@@ -41,12 +37,6 @@ router.post(
 
 router.post('/orders', requireAuth, validate({ body: createOrderSchema }), asyncHandler(controller.postOrder));
 router.post('/verify', requireAuth, validate({ body: verifySchema }), asyncHandler(controller.postVerify));
-router.post(
-  '/dev-simulate-webhook',
-  requireAuth,
-  validate({ body: sandboxSchema }),
-  asyncHandler(controller.postSandboxSimulate)
-);
 router.get('/my-orders', requireAuth, asyncHandler(controller.getMyOrders));
 
 router.get(

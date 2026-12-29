@@ -76,10 +76,6 @@ const endWebinarBodySchema = z
   })
   .optional();
 
-const sandboxOrderSchema = z.object({
-  razorpayOrderId: z.string().trim().min(4).max(120),
-});
-
 const verifyPaymentSchema = z.object({
   razorpayOrderId: z.string().trim().min(4).max(120),
   razorpayPaymentId: z.string().trim().min(4).max(120),
@@ -164,12 +160,6 @@ router.post(
   requireAuth,
   validate({ params: idOrSlugParam, body: verifyPaymentSchema }),
   asyncHandler(controller.postVerifyPayment)
-);
-router.post(
-  '/:idOrSlug/dev-confirm-payment',
-  requireAuth,
-  validate({ params: idOrSlugParam, body: sandboxOrderSchema }),
-  asyncHandler(controller.postDevConfirmPayment)
 );
 
 export default router;

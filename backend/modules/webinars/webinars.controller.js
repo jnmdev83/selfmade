@@ -44,15 +44,6 @@ export async function postVerifyPayment(req, res) {
   res.status(200).json(result);
 }
 
-export async function postDevConfirmPayment(req, res) {
-  const result = await webinarsService.confirmSandboxWebinarPayment(
-    req.user,
-    req.params.idOrSlug,
-    req.body.razorpayOrderId
-  );
-  res.status(200).json(result);
-}
-
 export async function getManaged(req, res) {
   const result = await webinarsService.listManagedWebinars(req.user);
   res.status(200).json(result);

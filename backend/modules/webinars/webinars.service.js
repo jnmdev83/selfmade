@@ -478,33 +478,34 @@ export async function createWebinarCheckout(user, idOrSlug) {
     .toString('hex')
     .toUpperCase()}`;
 
-  let razorpayOrderId;
-  let mode = 'sandbox';
-
-  if (isRazorpayConfigured()) {
-    const auth = Buffer.from(`${env.razorpayKeyId}:${env.razorpayKeySecret}`).toString('base64');
-    const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
-      method: 'POST',
-      headers: {
-        Authorization: `Basic ${auth}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        amount: amountPaise,
-        currency: 'INR',
-        receipt,
-        notes: { webinarId: webinar.id, userId: user.id, type: 'webinar' },
-      }),
-    });
-    const rzpJson = await rzpRes.json().catch(() => null);
-    if (!rzpRes.ok || !rzpJson?.id) {
-      throw new AppError(502, 'RAZORPAY_ORDER_FAILED', 'Could not initialize Razorpay checkout.');
-    }
-    razorpayOrderId = rzpJson.id;
-    mode = 'live';
-  } else {
-    razorpayOrderId = `order_wdev_${crypto.randomBytes(7).toString('hex')}`;
+  if (!isRazorpayConfigured()) {
+    throw new AppError(
+      503,
+      'PAYMENTS_NOT_CONFIGURED',
+      'Online payments are not configured yet. Please check back shortly.'
+    );
   }
+
+  const auth = Buffer.from(`${env.razorpayKeyId}:${env.razorpayKeySecret}`).toString('base64');
+  const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
+    method: 'POST',
+    headers: {
+      Authorization: `Basic ${auth}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      amount: amountPaise,
+      currency: 'INR',
+      receipt,
+      notes: { webinarId: webinar.id, userId: user.id, type: 'webinar' },
+    }),
+  });
+  const rzpJson = await rzpRes.json().catch(() => null);
+  if (!rzpRes.ok || !rzpJson?.id) {
+    throw new AppError(502, 'RAZORPAY_ORDER_FAILED', 'Could not initialize Razorpay checkout.');
+  }
+  const razorpayOrderId = rzpJson.id;
+  const mode = 'live';
 
   const displayName = user.email.split('@')[0];
   const reg = await webinarsRepo.upsertUserRegistration({
@@ -536,7 +537,7 @@ export async function createWebinarCheckout(user, idOrSlug) {
 }
 
 /**
- * Verifies Razorpay HMAC signature (live or sandbox) and unlocks paid webinar access.
+ * Verifies Razorpay HMAC signature and unlocks paid webinar access.
  */
 export async function verifyWebinarPayment(user, idOrSlug, input) {
   const webinar = await webinarsRepo.findWebinarByIdOrSlug(idOrSlug);
@@ -569,32 +570,6 @@ export async function verifyWebinarPayment(user, idOrSlug, input) {
   });
 
   return { verified: true, status: 'PAID' };
-}
-
-/**
- * Completes a sandbox webinar order strictly when live Razorpay keys are NOT configured
- * (and never allowed in production with live keys enabled).
- */
-export async function confirmSandboxWebinarPayment(user, idOrSlug, razorpayOrderId) {
-  if (env.isProduction && isRazorpayConfigured()) {
-    throw new AppError(403, 'SANDBOX_DISABLED', 'Sandbox confirmation is disabled in live mode.');
-  }
-  const webinar = await webinarsRepo.findWebinarByIdOrSlug(idOrSlug);
-  if (!webinar) {
-    throw new AppError(404, 'WEBINAR_NOT_FOUND', 'Webinar not found.');
-  }
-  const reg = await webinarsRepo.findRegistrationByOrderId(razorpayOrderId);
-  if (!reg || reg.webinarId !== webinar.id || reg.userId !== user.id) {
-    throw new AppError(404, 'ORDER_NOT_FOUND', 'Matching webinar order not found.');
-  }
-  if (!String(reg.razorpayOrderId || '').startsWith('order_wdev_')) {
-    throw new AppError(400, 'NOT_SANDBOX_ORDER', 'Only sandbox orders can use test confirmation.');
-  }
-  await webinarsRepo.updateRegistrationById(reg.id, {
-    razorpayPaymentId: `pay_wdev_${crypto.randomBytes(6).toString('hex')}`,
-    status: 'PAID',
-  });
-  return { verified: true, status: 'PAID', mode: 'sandbox' };
 }
 
 /**

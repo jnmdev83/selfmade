@@ -20,14 +20,6 @@ export async function postWebhook(req, res) {
   res.status(200).json(result);
 }
 
-export async function postSandboxSimulate(req, res) {
-  const result = await paymentsService.simulateSandboxPaymentAndWebhook(
-    req.user.id,
-    req.body.orderId
-  );
-  res.status(200).json(result);
-}
-
 export async function getMyOrders(req, res) {
   const orders = await paymentsService.getMyOrders(req.user.id);
   res.status(200).json({ orders });

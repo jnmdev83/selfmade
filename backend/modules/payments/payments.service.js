@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { prisma } from '../../config/db.js';
 import { env } from '../../config/env.js';
 import { AppError } from '../../utils/errors.js';
-import { signHmac, verifyHmac } from '../../utils/crypto.js';
+import { verifyHmac } from '../../utils/crypto.js';
 import { recordAuditLog } from '../../services/audit.service.js';
 import * as paymentsRepo from './payments.repository.js';
 
@@ -47,33 +47,34 @@ export async function createCheckoutOrder(userId, courseId) {
     .toString('hex')
     .toUpperCase()}`;
 
-  let razorpayOrderId;
-  let mode = 'sandbox';
-
-  if (isRazorpayConfigured()) {
-    const auth = Buffer.from(`${env.razorpayKeyId}:${env.razorpayKeySecret}`).toString('base64');
-    const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
-      method: 'POST',
-      headers: {
-        Authorization: `Basic ${auth}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        amount: amountPaise,
-        currency: 'INR',
-        receipt: receiptNumber,
-        notes: { courseId, userId, slug: course.slug },
-      }),
-    });
-    const rzpJson = await rzpRes.json().catch(() => null);
-    if (!rzpRes.ok || !rzpJson?.id) {
-      throw new AppError(502, 'RAZORPAY_ORDER_FAILED', 'Could not initialize Razorpay order.');
-    }
-    razorpayOrderId = rzpJson.id;
-    mode = 'live';
-  } else {
-    razorpayOrderId = `order_dev_${crypto.randomBytes(7).toString('hex')}`;
+  if (!isRazorpayConfigured()) {
+    throw new AppError(
+      503,
+      'PAYMENTS_NOT_CONFIGURED',
+      'Online payments are not configured yet. Please check back shortly.'
+    );
   }
+
+  const auth = Buffer.from(`${env.razorpayKeyId}:${env.razorpayKeySecret}`).toString('base64');
+  const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
+    method: 'POST',
+    headers: {
+      Authorization: `Basic ${auth}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      amount: amountPaise,
+      currency: 'INR',
+      receipt: receiptNumber,
+      notes: { courseId, userId, slug: course.slug },
+    }),
+  });
+  const rzpJson = await rzpRes.json().catch(() => null);
+  if (!rzpRes.ok || !rzpJson?.id) {
+    throw new AppError(502, 'RAZORPAY_ORDER_FAILED', 'Could not initialize Razorpay order.');
+  }
+  const razorpayOrderId = rzpJson.id;
+  const mode = 'live';
 
   const order = await paymentsRepo.createOrderRecord({
     userId,
@@ -336,61 +337,6 @@ export async function handleRazorpayWebhook({ rawBody, signatureHeader, eventIdH
   });
 
   return result;
-}
-
-/**
- * Local dev/sandbox convenience endpoint that executes signature verification AND dispatches
- * a signed payment.captured webhook payload cleanly when Razorpay live keys are unconfigured.
- * @param {string} userId
- * @param {string} orderId
- */
-export async function simulateSandboxPaymentAndWebhook(userId, orderId) {
-  if (isRazorpayConfigured() || env.isProduction) {
-    throw new AppError(
-      403,
-      'SANDBOX_DISABLED',
-      'Sandbox payment simulation is disabled when live Razorpay keys or production mode are active.'
-    );
-  }
-
-  const order = await paymentsRepo.findOrderById(orderId);
-  if (!order || order.userId !== userId) {
-    throw new AppError(404, 'ORDER_NOT_FOUND', 'Order not found.');
-  }
-
-  const razorpayPaymentId = `pay_dev_${crypto.randomBytes(7).toString('hex')}`;
-  const razorpaySignature = signHmac(
-    `${order.razorpayOrderId}|${razorpayPaymentId}`,
-    getSignatureSecret()
-  );
-
-  await verifyClientPaymentSignature(userId, {
-    razorpayOrderId: order.razorpayOrderId,
-    razorpayPaymentId,
-    razorpaySignature,
-  });
-
-  const webhookBody = JSON.stringify({
-    event: 'payment.captured',
-    payload: {
-      payment: {
-        entity: {
-          id: razorpayPaymentId,
-          order_id: order.razorpayOrderId,
-          amount: order.amountPaise,
-          currency: 'INR',
-          method: 'upi_sandbox',
-        },
-      },
-    },
-  });
-
-  const webhookSig = signHmac(webhookBody, getWebhookSecret());
-  return handleRazorpayWebhook({
-    rawBody: webhookBody,
-    signatureHeader: webhookSig,
-    eventIdHeader: `evt_dev_${razorpayPaymentId}`,
-  });
 }
 
 /**
