@@ -20,7 +20,7 @@ function LoginFormInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawNext = searchParams.get('next') || '';
-  const safeNext = sanitizeNextPath(rawNext, '/account');
+  const safeNext = sanitizeNextPath(rawNext, '/');
   const callbackErr = CALLBACK_ERRORS[searchParams.get('error') || ''] || '';
 
   const [email, setEmail] = useState('');

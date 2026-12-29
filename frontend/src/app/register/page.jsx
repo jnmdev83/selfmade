@@ -98,7 +98,7 @@ function RegisterFormInner() {
         }
 
         const supabase = createSupabaseBrowserClient();
-        const redirectTarget = safeNext || '/account';
+        const redirectTarget = safeNext || '/';
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
@@ -153,7 +153,7 @@ function RegisterFormInner() {
       if (result.accessToken) {
         setAccessToken(result.accessToken);
         await refreshMe();
-        router.push(safeNext || '/account');
+        router.push(safeNext || '/');
         return;
       }
       setRegisteredEmail(result.user.email);

@@ -18,10 +18,10 @@ export function isSupabaseConfigured() {
  * Sanitizes post-auth redirect paths to prevent open-redirect vulnerabilities.
  * Allows only relative single-slash paths on this origin.
  * @param {string|null|undefined} raw
- * @param {string} [fallback='/account']
+ * @param {string} [fallback='/']
  * @returns {string}
  */
-export function sanitizeNextPath(raw, fallback = '/account') {
+export function sanitizeNextPath(raw, fallback = '/') {
   if (typeof raw !== 'string') return fallback;
   const trimmed = raw.trim();
   if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\')) {

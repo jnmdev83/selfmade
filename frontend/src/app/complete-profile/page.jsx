@@ -16,7 +16,7 @@ function CompleteProfileInner() {
   const { completeSupabaseProfile, logout } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const safeNext = sanitizeNextPath(searchParams.get('next'), '/account');
+  const safeNext = sanitizeNextPath(searchParams.get('next'), '/');
 
   const [fullName, setFullName] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
