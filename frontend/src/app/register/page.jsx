@@ -4,7 +4,7 @@ import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import * as Checkbox from '@radix-ui/react-checkbox';
-import { Check } from '@phosphor-icons/react';
+import { Check, CheckCircle, XCircle } from '@phosphor-icons/react';
 import TopBar from '../../components/TopBar';
 import Footer from '../../components/Footer';
 import PasswordInput from '../../components/PasswordInput';
@@ -15,6 +15,24 @@ import { useAuth } from '../../lib/auth-context';
 import { createClient as createSupabaseBrowserClient } from '../../lib/supabase/client';
 import { isSupabaseConfigured, sanitizeNextPath } from '../../lib/supabase/config';
 import ui from '../../styles/ui.module.css';
+import reg from './page.module.css';
+
+function getPasswordRules(pw) {
+  const val = String(pw || '');
+  return [
+    { key: 'len', label: '10+ characters', met: val.length >= 10, short: 'at least 10 characters' },
+    { key: 'upper', label: 'Uppercase (A–Z)', met: /[A-Z]/.test(val), short: 'an uppercase letter' },
+    { key: 'lower', label: 'Lowercase (a–z)', met: /[a-z]/.test(val), short: 'a lowercase letter' },
+    { key: 'num', label: 'Number (0–9)', met: /[0-9]/.test(val), short: 'a number' },
+  ];
+}
+
+function formatMissingPasswordMsg(missing) {
+  const parts = missing.map((r) => r.short);
+  if (parts.length === 1) return `Password must include ${parts[0]}.`;
+  if (parts.length === 2) return `Password must include ${parts[0]} and ${parts[1]}.`;
+  return `Password must include ${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}.`;
+}
 
 function isAdultDate(isoDate) {
   const dob = new Date(`${isoDate}T00:00:00.000Z`);
@@ -62,15 +80,9 @@ function RegisterFormInner() {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || !isAdultDate(dateOfBirth)) {
           localErrors.dateOfBirth = ['You must be 18 years or older to create an account.'];
         }
-        if (
-          password.length < 10 ||
-          !/[A-Z]/.test(password) ||
-          !/[a-z]/.test(password) ||
-          !/[0-9]/.test(password)
-        ) {
-          localErrors.password = [
-            'Minimum 10 characters with uppercase, lowercase, and at least one number.',
-          ];
+        const missingPwRules = getPasswordRules(password).filter((r) => !r.met);
+        if (missingPwRules.length > 0) {
+          localErrors.password = [formatMissingPasswordMsg(missingPwRules)];
         }
         if (!dpdpConsent) localErrors.dpdpConsent = ['DPDP privacy consent is required.'];
         if (!riskDisclaimerAccepted) {
@@ -78,9 +90,10 @@ function RegisterFormInner() {
             'You must acknowledge the educational risk disclaimer.',
           ];
         }
-        if (Object.keys(localErrors).length > 0) {
+        const errorMessages = Object.values(localErrors).flat().filter(Boolean);
+        if (errorMessages.length > 0) {
           setFieldErrors(localErrors);
-          setErrorMsg('Please fix the highlighted fields.');
+          setErrorMsg(errorMessages[0]);
           return;
         }
 
@@ -140,8 +153,10 @@ function RegisterFormInner() {
       setRegisteredEmail(result.user.email);
       setDevVerifyPath(result.devVerifyPath || '');
     } catch (err) {
-      setErrorMsg(err.message || 'Registration failed.');
-      setFieldErrors(err.fields || {});
+      const nextFields = err.fields || {};
+      const firstFieldMsg = Object.values(nextFields).flat().filter(Boolean)[0];
+      setFieldErrors(nextFields);
+      setErrorMsg(firstFieldMsg || err.message || 'Registration failed.');
     } finally {
       setSubmitting(false);
     }
@@ -265,14 +280,29 @@ function RegisterFormInner() {
                 autoComplete="new-password"
                 required
               />
-              <span className={ui.muted} style={{ fontSize: '0.8rem' }}>
-                Minimum 10 characters with uppercase, lowercase, and at least one number.
-              </span>
-              {fieldErrors.password && (
-                <span style={{ color: 'var(--color-danger)', fontSize: '0.82rem' }}>
-                  {fieldErrors.password[0]}
-                </span>
-              )}
+              <div className={reg.rulesWrap} role="list" aria-label="Password requirements">
+                {getPasswordRules(password).map((rule) => {
+                  const showMiss = Boolean(fieldErrors.password) && !rule.met;
+                  return (
+                    <span
+                      key={rule.key}
+                      role="listitem"
+                      className={`${reg.rulePill} ${
+                        rule.met ? reg.ruleMet : showMiss ? reg.ruleMiss : ''
+                      }`}
+                    >
+                      {rule.met ? (
+                        <CheckCircle size={14} weight="fill" aria-hidden="true" />
+                      ) : showMiss ? (
+                        <XCircle size={14} weight="fill" aria-hidden="true" />
+                      ) : (
+                        <span className={reg.ruleDot} aria-hidden="true" />
+                      )}
+                      <span>{rule.label}</span>
+                    </span>
+                  );
+                })}
+              </div>
             </div>
 
             <div className={ui.checkboxRow}>

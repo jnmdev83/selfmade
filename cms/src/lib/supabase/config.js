@@ -6,11 +6,12 @@ export const SUPABASE_PUBLISHABLE_KEY = (
 ).trim();
 
 /**
- * Returns true when public Supabase project credentials are configured.
- * Only publishable (or legacy anon) keys may ever be exposed in Next.js client bundles.
+ * Supabase Auth is intentionally disabled for now so all email verification,
+ * sign-in, sign-up, and password resets use the built-in Express/Prisma JWT auth flow.
+ * (Restore `return Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);` to re-enable.)
  */
 export function isSupabaseConfigured() {
-  return Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
+  return false;
 }
 
 /**
