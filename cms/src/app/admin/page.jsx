@@ -1538,6 +1538,7 @@ export default function AdminConsolePage() {
                         { key: 'methodLabel', label: 'Method quote label' },
                         { key: 'credentialsHeading', label: 'Credentials heading' },
                         { key: 'focusAreasLabel', label: 'Focus areas label' },
+                        { key: 'educationLabel', label: 'Education label' },
                         { key: 'certificationsLabel', label: 'Certifications label' },
                         { key: 'externalWebsiteLabel', label: 'External website label' },
                         { key: 'publishedHeadingPrefix', label: 'Published courses prefix' },

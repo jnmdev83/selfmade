@@ -341,6 +341,7 @@ model EducatorProfile {
   teachingExperience     String?                    @map("teaching_experience")
   specialisations        String[]
   methodSummary          String                     @map("method_summary")
+  education              String[]                   @default([])
   certifications         String[]
   sebiRegistered         Boolean                    @default(false) @map("sebi_registered")
   sebiRegistrationNo     String?                    @map("sebi_registration_no")

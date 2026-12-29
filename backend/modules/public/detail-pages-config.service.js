@@ -115,6 +115,7 @@ export const educatorDetailConfigSchema = z.object({
   methodLabel: z.string().trim().min(1).max(60),
   credentialsHeading: z.string().trim().min(1).max(80),
   focusAreasLabel: z.string().trim().min(1).max(60),
+  educationLabel: z.string().trim().min(1).max(60),
   certificationsLabel: z.string().trim().min(1).max(60),
   externalWebsiteLabel: z.string().trim().min(1).max(60),
   publishedHeadingPrefix: z.string().trim().min(1).max(60),

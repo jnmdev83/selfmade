@@ -12,6 +12,7 @@ import {
   Certificate,
   Clock,
   Globe,
+  GraduationCap,
   MapPin,
   SealCheck,
   ShieldCheck,
@@ -271,6 +272,27 @@ function EducatorProfileInner() {
                         {educator.specialisations.map((spec) => (
                           <span key={spec} className={profile.topicTag}>
                             {spec}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {educator.education?.length > 0 && (
+                    <div
+                      style={{
+                        marginBottom:
+                          educator.certifications?.length > 0 || educator.websiteUrl ? '18px' : 0,
+                      }}
+                    >
+                      <div className={ui.muted} style={{ fontSize: '0.82rem', marginBottom: '8px' }}>
+                        {pageConfig.educationLabel}
+                      </div>
+                      <div className={profile.tagRow}>
+                        {educator.education.map((edu) => (
+                          <span key={edu} className={profile.certTag}>
+                            <GraduationCap size={16} color="var(--color-primary)" aria-hidden="true" />
+                            <span>{edu}</span>
                           </span>
                         ))}
                       </div>

@@ -56,6 +56,7 @@ export default function MentorProfilePage() {
   const [teachingExperience, setTeachingExperience] = useState('');
   const [specialisationsText, setSpecialisationsText] = useState('Delivery, Swing, Risk management');
   const [methodSummary, setMethodSummary] = useState('');
+  const [educationText, setEducationText] = useState('');
   const [certificationsText, setCertificationsText] = useState('');
   const [languagesText, setLanguagesText] = useState('English, Hindi');
   const [sebiRegistered, setSebiRegistered] = useState(false);
@@ -73,6 +74,7 @@ export default function MentorProfilePage() {
       setTeachingExperience(ep.teachingExperience || '');
       setSpecialisationsText((ep.specialisations || []).join(', '));
       setMethodSummary(ep.methodSummary || '');
+      setEducationText((ep.education || []).join(', '));
       setCertificationsText((ep.certifications || []).join(', '));
       setLanguagesText((ep.languages || ['English']).join(', '));
       setSebiRegistered(Boolean(ep.sebiRegistered));
@@ -168,6 +170,7 @@ export default function MentorProfilePage() {
       teachingExperience: teachingExperience.trim() || null,
       specialisations: parseCommaList(specialisationsText),
       methodSummary: methodSummary.trim(),
+      education: parseCommaList(educationText),
       certifications: parseCommaList(certificationsText),
       sebiRegistered,
       sebiRegistrationNo: sebiRegistered ? sebiRegistrationNo.trim() : null,
@@ -387,6 +390,18 @@ export default function MentorProfilePage() {
                     value={certificationsText}
                     onChange={(e) => setCertificationsText(e.target.value)}
                     placeholder="NISM Series VIII Equity Derivatives"
+                    disabled={isLocked}
+                  />
+                </div>
+
+                <div className={`${cms.field} ${cms.fullSpan}`}>
+                  <label htmlFor="mp-education">Education &amp; degrees (comma-separated, optional)</label>
+                  <input
+                    id="mp-education"
+                    type="text"
+                    value={educationText}
+                    onChange={(e) => setEducationText(e.target.value)}
+                    placeholder="e.g. MBA Finance — IIM Bangalore, B.Com (Hons) — SRCC"
                     disabled={isLocked}
                   />
                 </div>

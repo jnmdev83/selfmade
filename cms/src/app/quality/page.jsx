@@ -429,6 +429,24 @@ export default function QualityDeskPage() {
                           <strong>Specialisations:</strong>{' '}
                           {(selectedApp.specialisations || []).join(', ')}
                         </div>
+                        {selectedApp.education?.length > 0 && (
+                          <div>
+                            <strong>Education:</strong>{' '}
+                            {selectedApp.education.join(', ')}
+                          </div>
+                        )}
+                        {selectedApp.certifications?.length > 0 && (
+                          <div>
+                            <strong>Certifications:</strong>{' '}
+                            {selectedApp.certifications.join(', ')}
+                          </div>
+                        )}
+                        {selectedApp.teachingExperience && (
+                          <div>
+                            <strong>Teaching experience:</strong>{' '}
+                            {selectedApp.teachingExperience}
+                          </div>
+                        )}
                         <div>
                           <strong>SEBI:</strong>{' '}
                           {selectedApp.sebiRegistered

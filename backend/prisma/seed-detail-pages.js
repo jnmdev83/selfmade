@@ -120,6 +120,7 @@ const EDUCATOR_DETAIL_SEED = {
   methodLabel: 'Risk & chart approach',
   credentialsHeading: 'Specialisations & credentials',
   focusAreasLabel: 'Teaching focus areas',
+  educationLabel: 'Academic education',
   certificationsLabel: 'Declared certifications',
   externalWebsiteLabel: 'Educator external website',
   publishedHeadingPrefix: 'Published programmes by',

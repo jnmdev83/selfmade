@@ -24,6 +24,7 @@ const applySchema = z.object({
   teachingExperience: z.string().trim().max(1500).nullable().optional(),
   specialisations: z.array(z.string().trim().min(2).max(60)).min(1).max(8),
   methodSummary: z.string().trim().min(20, 'Describe your teaching method.').max(2000),
+  education: z.array(z.string().trim().min(2).max(120)).max(10).optional(),
   certifications: z.array(z.string().trim().min(2).max(120)).max(10).optional(),
   sebiRegistered: z.boolean().optional(),
   sebiRegistrationNo: z.string().trim().max(80).nullable().optional(),
