@@ -66,7 +66,7 @@ function formatAuthUser(user) {
  * @param {string} [ipAddress]
  * @returns {Promise<{ user: object, verificationRequired: boolean }>}
  */
-export async function registerUser(input, ipAddress = null) {
+export async function registerUser(input, ipAddress = null, meta = {}) {
   const dob = new Date(`${input.dateOfBirth}T00:00:00.000Z`);
   if (Number.isNaN(dob.getTime()) || !isAdult(dob)) {
     throw new AppError(
@@ -87,8 +87,6 @@ export async function registerUser(input, ipAddress = null) {
   }
 
   const passwordHash = await hashPassword(input.password);
-  const plainVerificationToken = randomToken(32);
-  const verificationExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
   const created = await authRepo.createUserWithProfile({
     email: input.email,
@@ -97,8 +95,7 @@ export async function registerUser(input, ipAddress = null) {
     fullName: input.fullName,
     preferredLanguage: input.preferredLanguage,
     studentRoleId: studentRole.id,
-    verificationTokenHash: sha256(plainVerificationToken),
-    verificationExpiresAt,
+    autoVerify: true,
     ipAddress,
   });
 
@@ -110,18 +107,26 @@ export async function registerUser(input, ipAddress = null) {
     ipAddress,
   });
 
-  const verifyPath = `/verify-email?token=${encodeURIComponent(plainVerificationToken)}`;
-  const verifyUrl = `${env.webOrigin}${verifyPath}`;
-  await sendEmail({
-    to: created.email,
-    subject: 'Verify your LearnNEarn email address',
-    text: `Welcome to LearnNEarn.\n\nVerify your email by opening:\n${verifyUrl}\n\nThis link expires in 24 hours.`,
+  const roles = created.userRoles.map((ur) => ur.role.code);
+  const accessToken = signAccessToken({ id: created.id, email: created.email, roles });
+  const refreshToken = randomToken(48);
+  const refreshExpiresAt = new Date(Date.now() + env.jwtRefreshTtlDays * 24 * 60 * 60 * 1000);
+
+  await authRepo.createRefreshTokenRecord({
+    userId: created.id,
+    tokenHash: sha256(refreshToken),
+    familyId: crypto.randomUUID(),
+    expiresAt: refreshExpiresAt,
+    userAgent: meta.userAgent || null,
+    ipAddress,
   });
 
   return {
+    accessToken,
+    refreshToken,
+    refreshExpiresAt,
     user: formatAuthUser(created),
-    verificationRequired: true,
-    ...(!env.isProduction && !env.smtpHost ? { devVerifyPath: verifyPath } : {}),
+    verificationRequired: false,
   };
 }
 
@@ -175,14 +180,6 @@ export async function loginUser(credentials, meta = {}) {
       403,
       'ACCOUNT_SUSPENDED',
       'Your account is currently suspended. Contact support for assistance.'
-    );
-  }
-
-  if (!user.emailVerifiedAt) {
-    throw new AppError(
-      403,
-      'EMAIL_NOT_VERIFIED',
-      'Please verify your email address before signing in.'
     );
   }
 

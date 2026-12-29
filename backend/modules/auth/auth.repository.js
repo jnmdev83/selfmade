@@ -106,8 +106,9 @@ export function createUserWithProfile({
   fullName,
   preferredLanguage,
   studentRoleId,
-  verificationTokenHash,
-  verificationExpiresAt,
+  verificationTokenHash = null,
+  verificationExpiresAt = null,
+  autoVerify = false,
   ipAddress,
 }) {
   return prisma.$transaction(async (tx) => {
@@ -116,6 +117,7 @@ export function createUserWithProfile({
         email: email.toLowerCase(),
         passwordHash,
         dateOfBirth,
+        ...(autoVerify ? { emailVerifiedAt: new Date() } : {}),
         profile: {
           create: {
             fullName,
@@ -144,12 +146,16 @@ export function createUserWithProfile({
             ],
           },
         },
-        emailVerificationTokens: {
-          create: {
-            tokenHash: verificationTokenHash,
-            expiresAt: verificationExpiresAt,
-          },
-        },
+        ...(!autoVerify && verificationTokenHash && verificationExpiresAt
+          ? {
+              emailVerificationTokens: {
+                create: {
+                  tokenHash: verificationTokenHash,
+                  expiresAt: verificationExpiresAt,
+                },
+              },
+            }
+          : {}),
       },
       include: {
         profile: true,

@@ -150,6 +150,12 @@ function RegisterFormInner() {
         },
         skipAuthRefresh: true,
       });
+      if (result.accessToken) {
+        setAccessToken(result.accessToken);
+        await refreshMe();
+        router.push(safeNext || '/account');
+        return;
+      }
       setRegisteredEmail(result.user.email);
       setDevVerifyPath(result.devVerifyPath || '');
     } catch (err) {

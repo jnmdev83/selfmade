@@ -27,8 +27,17 @@ export async function syncSupabase(req, res) {
 }
 
 export async function register(req, res) {
-  const result = await authService.registerUser(req.body, req.ip);
-  res.status(201).json(result);
+  const result = await authService.registerUser(req.body, req.ip, {
+    userAgent: req.get('user-agent'),
+  });
+  if (result.refreshToken && result.refreshExpiresAt) {
+    setRefreshCookie(res, result.refreshToken, result.refreshExpiresAt);
+  }
+  res.status(201).json({
+    accessToken: result.accessToken,
+    user: result.user,
+    verificationRequired: false,
+  });
 }
 
 export async function verifyEmail(req, res) {

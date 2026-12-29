@@ -277,6 +277,16 @@ function StudioHomePageInner() {
         },
         skipAuthRefresh: true,
       });
+      if (res.accessToken) {
+        setAccessToken(res.accessToken);
+        await refreshMe();
+        const nextParam = nextTarget || '/';
+        if (nextParam !== '/') {
+          writeNextCookie('');
+          router.push(nextParam);
+        }
+        return;
+      }
       setRegSuccessEmail(res.user.email);
     } catch (err) {
       setAuthError(err.message || 'Registration failed.');
