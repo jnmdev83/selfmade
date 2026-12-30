@@ -346,7 +346,6 @@ export default function HomeClient({
                       <Skeleton width="90%" height={13} radius={4} />
                       <div className={s.trackFooter}>
                         <Skeleton width={92} height={15} radius={4} />
-                        <Skeleton width={40} height={13} radius={4} />
                       </div>
                     </div>
                   </div>
@@ -423,9 +422,6 @@ export default function HomeClient({
                       <div className={s.trackFooter}>
                         <span className={s.trackLink}>
                           {tracksSection.explorePathLabel} <span aria-hidden="true">→</span>
-                        </span>
-                        <span className={s.trackFooterCount}>
-                          {String(track.number).padStart(2, '0')} / {String(allTracks.length).padStart(2, '0')}
                         </span>
                       </div>
                     </div>
